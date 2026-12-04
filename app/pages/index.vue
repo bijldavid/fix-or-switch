@@ -107,6 +107,9 @@
 
 <script setup>
 const searching = ref(false)
+let searchViewportBaseline
+let keyboardIsOpen = false
+let keyboardResetTimer
 
 useHead({
     bodyAttrs: {
@@ -130,11 +133,64 @@ function resetScroll() {
     window.scrollTo(0, 0)
 }
 
+function setSearchViewportHeight(active) {
+    const rootStyle = document.documentElement.style
+
+    if (!active) {
+        rootStyle.removeProperty('--search-viewport-height')
+        searchViewportBaseline = undefined
+        keyboardIsOpen = false
+        clearTimeout(keyboardResetTimer)
+        keyboardResetTimer = undefined
+        return
+    }
+
+    const height = window.visualViewport?.height ?? window.innerHeight
+    searchViewportBaseline ??= height
+    rootStyle.setProperty('--search-viewport-height', `${height}px`)
+}
+
+function onViewportResize() {
+    if (!searching.value) return
+
+    setSearchViewportHeight(true)
+
+    const viewport = window.visualViewport
+    const height = viewport?.height ?? window.innerHeight
+    // Keyboard openings shrink the visual viewport much more than browser chrome changes.
+    const nextKeyboardIsOpen = searchViewportBaseline - height > 150
+
+    if (!nextKeyboardIsOpen) {
+        keyboardIsOpen = false
+        clearTimeout(keyboardResetTimer)
+        keyboardResetTimer = undefined
+        return
+    }
+
+    if (!keyboardIsOpen) {
+        keyboardIsOpen = true
+        keyboardResetTimer = window.setTimeout(() => {
+            keyboardResetTimer = undefined
+            if (searching.value && keyboardIsOpen) resetScroll()
+        }, 250)
+    }
+}
+
+onMounted(() => {
+    window.visualViewport?.addEventListener('resize', onViewportResize)
+})
+
+onBeforeUnmount(() => {
+    window.visualViewport?.removeEventListener('resize', onViewportResize)
+    setSearchViewportHeight(false)
+})
+
 function setSearching(next) {
     if (searching.value === next) return
 
     if (!document.startViewTransition) {
         searching.value = next
+        setSearchViewportHeight(next)
         if (next) resetScroll()
         return
     }
@@ -142,7 +198,8 @@ function setSearching(next) {
     document.startViewTransition(async () => {
         searching.value = next
         await nextTick()
-        if (next) resetScroll() // before the browser snapshots the new state
+        setSearchViewportHeight(next)
+        if (next) resetScroll()
     })
 }
 

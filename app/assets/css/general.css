@@ -76,7 +76,7 @@ body {
     }
 
     body.is-searching {
-        height: auto;
+        height: var(--search-viewport-height, auto);
         min-height: 0;
     }
 
