@@ -1,0 +1,142 @@
+:root {
+    /* COLORS */
+
+    --blue: #0084DD;
+    --green: #005C1E;
+    --yellow: #EEDF00;
+
+    --blue-accent: #CDEBFF;
+
+    --pastel-blue: #70AED7;
+    --pastel-green: #98DE8A;
+
+
+    --neutral-100: #FFFDF6;
+    --neutral-200: #F4EDDD;
+    --neutral-300: #EBE5D5;
+    --neutral-400: #DED7C5;
+    --neutral-600: #989289;
+    --neutral-700: #63594D;
+    --neutral-900: #31271C;
+
+    /* PADDING */
+    --inline-padding: 1rem;
+    --block-padding: 2rem;
+
+    /* FONT SIZES */
+    --h1-size: 2.25rem;
+    --h2-size: .875rem;
+    --h3-size: .8rem;
+    --p-size: .725rem;
+    --small-text: .65rem;
+}
+
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
+/* GENERAL STYLING                                     */
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
+
+
+html {
+    scrollbar-gutter: stable;
+    interpolate-size: allow-keywords;
+}
+
+body {
+    background: #1E1E1E;
+    display: grid;
+    place-items: center;
+    height: 100vh;
+}
+
+.app-shell {
+    position: relative;
+    width: 393px;
+    min-height: 852px;
+    background: var(--neutral-200);
+}
+
+@media (max-width: 600px) {
+    .app-shell {
+        width: 100vw;
+        min-height: 100dvh;
+        margin: 0;
+    }
+}
+
+
+
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
+/* TEXT STYLING                                        */
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
+
+h1 {
+    font-family: cal-sans, sans-serif;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 1.15em;
+    color: var(--neutral-900);
+    font-size: var(--h1-size);
+    text-wrap: balance;
+}
+
+h2 {
+    font-family: cal-sans-ui, sans-serif;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 1.15em;
+    color: var(--neutral-900);
+    font-size: var(--h2-size);
+    text-wrap: balance;
+}
+
+h3 {
+    font-family: cal-sans-ui, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 1.15em;
+    color: var(--neutral-900);
+    font-size: var(--h3-size);
+    text-wrap: balance;
+}
+
+.small-text {
+    font-family: cal-sans-ui, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 1.15em;
+    color: var(--neutral-600);
+    font-size: var(--small-text-size);
+    text-wrap: pretty;
+}
+
+p,
+a {
+    font-family: cal-sans-ui, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 1.15em;
+    color: var(--neutral-600);
+    font-size: var(--p-size);
+    text-wrap: pretty;
+}
+
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
+/* SCROLLBAR.                                          */
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--blue) transparent;
+}
+
+/* Container that scrolls */
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
+}

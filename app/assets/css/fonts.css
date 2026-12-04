@@ -1,0 +1,64 @@
+/* - - - - - - - - - - - - - - - - - - - - - - - - -  */
+/* CAL SANS                                           */
+/* - - - - - - - - - - - - - - - - - - - - - - - - -  */
+
+@font-face {
+    font-family: 'cal-sans';
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+    src: url('../fonts/CalSans-Bold.ttf') format('truetype');
+}
+
+
+/* ================================================== */
+/* CAL SANS UI                                      */
+/* ================================================== */
+
+@font-face {
+    font-family: 'cal-sans-ui';
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+    src: url('../fonts/CalSansTextUI-SemiBold.ttf') format('truetype');
+}
+
+@font-face {
+    font-family: 'cal-sans-ui';
+    font-weight: 600;
+    font-style: italic;
+    font-display: swap;
+    src: url('../fonts/CalSansTextUI-SemiBoldItalic.ttf') format('truetype');
+}
+
+@font-face {
+    font-family: 'cal-sans-ui';
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+    src: url('../fonts/CalSansTextUI-Medium.ttf') format('truetype');
+}
+
+@font-face {
+    font-family: 'cal-sans-ui';
+    font-weight: 500;
+    font-style: italic;
+    font-display: swap;
+    src: url('../fonts/CalSansTextUI-MediumItalic.ttf') format('truetype');
+}
+
+@font-face {
+    font-family: 'cal-sans-ui';
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+    src: url('../fonts/CalSansTextUI-Regular.ttf') format('truetype');
+}
+
+@font-face {
+    font-family: 'cal-sans-ui';
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+    src: url('../fonts/CalSansTextUI-Italic.ttf') format('truetype');
+}
