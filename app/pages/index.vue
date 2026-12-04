@@ -319,8 +319,15 @@ main .hero .island search .field input {
     width: 100%;
 }
 
+@supports (-webkit-touch-callout: none) {
+    main .hero .island search .field input {
+        font-size: 16px;
+    }
+}
+
 main .hero .island search .field input::placeholder {
     color: var(--neutral-600);
+    font-size: var(--h3-size);
 }
 
 main .hero .hero-banner {
