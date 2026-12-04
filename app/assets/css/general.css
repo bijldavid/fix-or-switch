@@ -42,7 +42,7 @@ html {
 }
 
 body {
-    background: #1E1E1E;
+    background: #fff;
     display: grid;
     place-items: start center;
     min-height: 100dvh;
@@ -68,6 +68,20 @@ body {
     .app-shell {
         width: 100vw;
         min-height: 100dvh;
+    }
+
+    html:has(body.is-searching),
+    body.is-searching {
+        background: var(--neutral-200);
+    }
+
+    body.is-searching {
+        height: auto;
+        min-height: 0;
+    }
+
+    body.is-searching .app-shell {
+        min-height: 0;
     }
 }
 

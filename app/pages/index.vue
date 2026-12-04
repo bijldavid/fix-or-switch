@@ -108,6 +108,12 @@
 <script setup>
 const searching = ref(false)
 
+useHead({
+    bodyAttrs: {
+        class: computed(() => searching.value ? 'is-searching' : undefined),
+    },
+})
+
 function cancel(e) {
     setSearching(false)
     document.getElementById('item').blur()
@@ -150,6 +156,10 @@ main {
     display: flex;
     flex-direction: column;
     gap: 2rem;
+}
+
+main.searching {
+    flex: none;
 }
 
 main :deep(path) {

@@ -38,6 +38,7 @@
     }
 
     main.searching ~ footer {
+        position: absolute;
         opacity: 0;
         visibility: hidden;
         pointer-events: none;
