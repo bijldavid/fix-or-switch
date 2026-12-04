@@ -44,12 +44,21 @@ html {
 body {
     background: #1E1E1E;
     display: grid;
-    place-items: center;
-    height: 100vh;
+    place-items: start center;
+    min-height: 100dvh;
+}
+
+@media (min-width: 601px) {
+    body {
+        place-items: center;
+        height: 100vh;
+    }
 }
 
 .app-shell {
     position: relative;
+    display: flex;
+    flex-direction: column;
     width: 393px;
     min-height: 852px;
     background: var(--neutral-200);
@@ -59,7 +68,6 @@ body {
     .app-shell {
         width: 100vw;
         min-height: 100dvh;
-        margin: 0;
     }
 }
 

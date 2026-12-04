@@ -145,7 +145,7 @@ function setSearching(next) {
 <style scoped>
 main {
     padding: var(--block-padding) var(--inline-padding);
-    min-height: 100dvh;
+    flex: 1;
 
     display: flex;
     flex-direction: column;
@@ -524,7 +524,6 @@ main .inzichten ul li div p span {
     color: var(--neutral-600);
     margin-top: -.35rem;
 }
-
 </style>
 
 <style>
@@ -543,5 +542,4 @@ main .inzichten ul li div p span {
         animation: none;
     }
 }
-
 </style>
