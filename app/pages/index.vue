@@ -12,10 +12,23 @@
                 <search>
                     <div class="field">
                         <Icon name="tabler:search" class="icon search-icon" />
-                        <input id="item" type="search"
+                        <input id="item" ref="searchInput" type="search"
                             :placeholder="searching ? 'Zoek een item' : 'Start een nieuwe sessie'"
-                            @pointerdown="onSearchPointerDown"
+                            :readonly="!searching"
+                            :tabindex="searching ? 0 : -1"
+                            :aria-hidden="!searching"
                             @focus="setSearching(true)" />
+                        <button
+                            v-if="!searching"
+                            type="button"
+                            class="field-trigger"
+                            aria-label="Start een nieuwe sessie"
+                            @pointerdown="onSearchTriggerPointerDown"
+                            @pointermove="onSearchTriggerPointerMove"
+                            @pointerup="onSearchTriggerPointerUp"
+                            @pointercancel="onSearchTriggerPointerCancel"
+                            @click="onSearchTriggerClick"
+                        ></button>
                         <Icon v-if="!searching" name="tabler:chevron-right" class="icon chevron-right-icon" />
                     </div>
                     <button @click="cancel">Annuleren</button>
@@ -108,7 +121,10 @@
 
 <script setup>
 const searching = ref(false)
+const searchInput = ref(null)
 let requestedSearching = false
+let searchTriggerPointer
+let searchTriggerTapEligible = false
 
 useHead({
     bodyAttrs: {
@@ -132,10 +148,50 @@ function resetScroll() {
     window.scrollTo(0, 0)
 }
 
-function onSearchPointerDown(event) {
-    if (requestedSearching) return
+function onSearchTriggerPointerDown(event) {
+    searchTriggerTapEligible = false
+    searchTriggerPointer = {
+        id: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        startedAt: performance.now(),
+        moved: false,
+    }
+}
 
-    const input = event.currentTarget
+function onSearchTriggerPointerMove(event) {
+    if (!searchTriggerPointer || searchTriggerPointer.id !== event.pointerId) return
+
+    if (Math.hypot(event.clientX - searchTriggerPointer.x, event.clientY - searchTriggerPointer.y) > 8) {
+        searchTriggerPointer.moved = true
+    }
+}
+
+function onSearchTriggerPointerUp(event) {
+    if (!searchTriggerPointer || searchTriggerPointer.id !== event.pointerId) return
+
+    const pointer = searchTriggerPointer
+    searchTriggerPointer = undefined
+    const moved = pointer.moved
+        || Math.hypot(event.clientX - pointer.x, event.clientY - pointer.y) > 8
+    searchTriggerTapEligible = !moved && performance.now() - pointer.startedAt < 500
+}
+
+function onSearchTriggerPointerCancel() {
+    searchTriggerPointer = undefined
+    searchTriggerTapEligible = false
+}
+
+function onSearchTriggerClick(event) {
+    if (event.detail !== 0 && !searchTriggerTapEligible) return
+
+    searchTriggerTapEligible = false
+    const input = searchInput.value
+    if (!input) return
+
+    input.readOnly = false
+    input.tabIndex = 0
+    input.removeAttribute('aria-hidden')
     setSearching(true)
     input.focus({ preventScroll: true })
 }
@@ -290,7 +346,7 @@ main .hero .island search {
 }
 
 /* cancel button hidden by default */
-main .hero .island search button {
+main .hero .island search > button {
     display: none;
 }
 
@@ -327,7 +383,7 @@ main.searching .hero .island search {
     gap: 1rem;
 }
 
-main.searching .hero .island search button {
+main.searching .hero .island search > button {
     display: block;
     font-family: cal-sans-ui, sans-serif;
     font-style: normal;
@@ -350,6 +406,17 @@ main .hero .island search .field {
     background: var(--neutral-100);
     border-radius: 9999px;
     box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.05);
+}
+
+main .hero .island search .field .field-trigger {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border-radius: inherit;
 }
 
 main .hero .island search .field svg {
