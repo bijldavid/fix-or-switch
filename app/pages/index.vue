@@ -122,9 +122,6 @@ const history = [
 
 function resetScroll() {
     window.scrollTo(0, 0)
-    // iOS re-scrolls while the keyboard animates in, so reset again afterwards
-    setTimeout(() => window.scrollTo(0, 0), 50)
-    setTimeout(() => window.scrollTo(0, 0), 350)
 }
 
 function setSearching(next) {
@@ -143,26 +140,6 @@ function setSearching(next) {
     })
 }
 
-// lock/unlock scrolling on the root element
-watch(searching, (on) => {
-    document.documentElement.classList.toggle('no-scroll', on)
-})
-
-// iOS moves the visual viewport when the keyboard opens, so push it back
-function onViewportChange() {
-    if (searching.value) window.scrollTo(0, 0)
-}
-
-onMounted(() => {
-    window.visualViewport?.addEventListener('scroll', onViewportChange)
-    window.visualViewport?.addEventListener('resize', onViewportChange)
-})
-
-onBeforeUnmount(() => {
-    window.visualViewport?.removeEventListener('scroll', onViewportChange)
-    window.visualViewport?.removeEventListener('resize', onViewportChange)
-    document.documentElement.classList.remove('no-scroll') // never leave the app locked
-})
 </script>
 
 <style scoped>
@@ -548,11 +525,6 @@ main .inzichten ul li div p span {
     margin-top: -.35rem;
 }
 
-main.searching {
-    overflow: hidden;
-    touch-action: manipulation;
-    /* keeps taps working, drops pan/pinch gestures on the page */
-}
 </style>
 
 <style>
@@ -572,9 +544,4 @@ main.searching {
     }
 }
 
-html.no-scroll,
-html.no-scroll body {
-    overflow: hidden;
-    overscroll-behavior: none;
-}
 </style>
