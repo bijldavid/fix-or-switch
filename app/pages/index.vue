@@ -14,6 +14,7 @@
                         <Icon name="tabler:search" class="icon search-icon" />
                         <input id="item" type="search"
                             :placeholder="searching ? 'Zoek een item' : 'Start een nieuwe sessie'"
+                            @pointerdown="onSearchPointerDown"
                             @focus="setSearching(true)" />
                         <Icon v-if="!searching" name="tabler:chevron-right" class="icon chevron-right-icon" />
                     </div>
@@ -107,9 +108,7 @@
 
 <script setup>
 const searching = ref(false)
-let searchViewportBaseline
-let keyboardIsOpen = false
-let keyboardResetTimer
+let requestedSearching = false
 
 useHead({
     bodyAttrs: {
@@ -133,20 +132,23 @@ function resetScroll() {
     window.scrollTo(0, 0)
 }
 
+function onSearchPointerDown(event) {
+    if (requestedSearching) return
+
+    const input = event.currentTarget
+    setSearching(true)
+    input.focus({ preventScroll: true })
+}
+
 function setSearchViewportHeight(active) {
     const rootStyle = document.documentElement.style
 
     if (!active) {
         rootStyle.removeProperty('--search-viewport-height')
-        searchViewportBaseline = undefined
-        keyboardIsOpen = false
-        clearTimeout(keyboardResetTimer)
-        keyboardResetTimer = undefined
         return
     }
 
     const height = window.visualViewport?.height ?? window.innerHeight
-    searchViewportBaseline ??= height
     rootStyle.setProperty('--search-viewport-height', `${height}px`)
 }
 
@@ -154,26 +156,6 @@ function onViewportResize() {
     if (!searching.value) return
 
     setSearchViewportHeight(true)
-
-    const viewport = window.visualViewport
-    const height = viewport?.height ?? window.innerHeight
-    // Keyboard openings shrink the visual viewport much more than browser chrome changes.
-    const nextKeyboardIsOpen = searchViewportBaseline - height > 150
-
-    if (!nextKeyboardIsOpen) {
-        keyboardIsOpen = false
-        clearTimeout(keyboardResetTimer)
-        keyboardResetTimer = undefined
-        return
-    }
-
-    if (!keyboardIsOpen) {
-        keyboardIsOpen = true
-        keyboardResetTimer = window.setTimeout(() => {
-            keyboardResetTimer = undefined
-            if (searching.value && keyboardIsOpen) resetScroll()
-        }, 250)
-    }
 }
 
 onMounted(() => {
@@ -186,7 +168,8 @@ onBeforeUnmount(() => {
 })
 
 function setSearching(next) {
-    if (searching.value === next) return
+    if (requestedSearching === next) return
+    requestedSearching = next
 
     if (!document.startViewTransition) {
         searching.value = next
