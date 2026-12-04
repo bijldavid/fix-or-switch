@@ -108,21 +108,6 @@
 <script setup>
 const searching = ref(false)
 
-function setSearching(next) {
-    if (searching.value === next) return
-
-    // Fallback for browsers without View Transitions
-    if (!document.startViewTransition) {
-        searching.value = next
-        return
-    }
-
-    document.startViewTransition(async () => {
-        searching.value = next
-        await nextTick() // wait for Vue to update the DOM before the browser snapshots
-    })
-}
-
 function cancel(e) {
     setSearching(false)
     document.getElementById('item').blur()
