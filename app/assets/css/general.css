@@ -84,7 +84,7 @@ body {
 @media (max-width: 600px) {
     .app-shell {
         width: 100vw;
-        min-height: 100dvh;
+        height: 100dvh;
         border-radius: 0;
         corner-shape: none;
         overflow: auto;
