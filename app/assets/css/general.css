@@ -42,10 +42,13 @@ html {
 }
 
 body {
-    background: #fff;
+    /* background: var(--neutral-200); */
+    background: #222222;
     display: grid;
     place-items: start center;
     min-height: 100dvh;
+    /* overflow: hidden; */
+
 }
 
 @media (min-width: 601px) {
@@ -60,19 +63,31 @@ body {
     display: flex;
     flex-direction: column;
     width: 393px;
-    min-height: 852px;
+    height: 852px;
     background: var(--neutral-200);
+    overflow: scroll;
+    border-radius: 5rem;
+    corner-shape: squircle;
 }
+
+/* .app-shell::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--neutral-200);
+    z-index: -1;
+} */
 
 @media (max-width: 600px) {
     .app-shell {
         width: 100vw;
         min-height: 100dvh;
-    }
-
-    html:has(body.is-searching),
-    body.is-searching {
-        background: var(--neutral-200);
+        border-radius: 0;
+        corner-shape: none;
+        overflow: auto;
     }
 
     body.is-searching {
@@ -146,19 +161,18 @@ a {
 /* SCROLLBAR.                                          */
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
-* {
+/* * {
     scrollbar-width: thin;
     scrollbar-color: var(--blue) transparent;
-}
+} */
 
-/* Container that scrolls */
-.no-scrollbar {
+* {
     -ms-overflow-style: none;
     scrollbar-width: none;
 }
 
-.no-scrollbar::-webkit-scrollbar {
-    width: 0;
+*::-webkit-scrollbar {
     height: 0;
+    width: 0;
     display: none;
 }

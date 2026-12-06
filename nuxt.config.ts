@@ -2,6 +2,6 @@
 export default defineNuxtConfig({
   modules: ['@nuxt/icon'],
   compatibilityDate: '2025-07-15',
-  devtools: { enabled: true },
+  devtools: { enabled: false },
   icon: { mode: 'svg' }
 })
