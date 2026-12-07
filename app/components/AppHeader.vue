@@ -28,8 +28,8 @@ header::before {
     top: calc(-1 * var(--block-padding));
     left: calc(-1 * var(--inline-padding));
     width: calc(100% + (2 * var(--inline-padding)));
-    height: calc(100% + (2 * var(--block-padding)) - 1rem);
-    background: linear-gradient(var(--neutral-200) 50%, transparent);
+    height: calc(100% + (2 * var(--block-padding)));
+    background: linear-gradient(var(--neutral-200) 60%, transparent);
 }
 
 header nav {

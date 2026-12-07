@@ -43,19 +43,16 @@ html {
 }
 
 body {
-    /* background: var(--neutral-200); */
     background: #222222;
     display: grid;
     place-items: start center;
     min-height: 100dvh;
-    /* overflow: hidden; */
-
+    place-items: center;
 }
 
-@media (min-width: 601px) {
+@media (max-width: 600px) {
     body {
-        place-items: center;
-        height: 100vh;
+        background: var(--neutral-200);
     }
 }
 
@@ -228,7 +225,6 @@ svg path {
 }
 
 .btn-disabled {
-    filter: saturate(0.5);
-    opacity: 0.5;
+    filter: brightness(1.6) saturate(0.1);
     cursor: not-allowed;
 }

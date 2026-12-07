@@ -186,6 +186,7 @@ main fieldset label span {
     border-radius: .875rem;
     background: var(--neutral-300);
     color: var(--neutral-600);
+    width: 100%;
 }
 
 .select-field select:has(option:checked:not([value=""])) {
