@@ -7,5 +7,6 @@
 <script setup>
 import '~/assets/css/reset.css'
 import '~/assets/css/general.css'
+import '~/assets/css/page-transitions.css'
 import '~/assets/css/fonts.css'
 </script>

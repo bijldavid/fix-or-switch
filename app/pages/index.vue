@@ -43,7 +43,7 @@
             <h2>Suggesties</h2>
             <ul class="shadow" v-if="suggestions.length">
                 <li v-for="item in suggestions" :key="item.term">
-                    <NuxtLink to="/situatie">
+                    <NuxtLink to="/situatie" @click.capture="prepareForwardTransition">
                         <Icon :name="`tabler:${getIcon(item)}`" class="icon" aria-hidden="true" />
                         {{ item.term }}
                         <Icon name="tabler:chevron-right" class="icon suggestion-chevron" aria-hidden="true" />
@@ -151,6 +151,12 @@ function cancel() {
     query.value = ''
     setSearching(false)
     searchInput.value.blur()
+}
+
+function prepareForwardTransition(event) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
+
+    event.currentTarget.closest('.app-shell')?.classList.add('page-slide-forward')
 }
 
 const history = [
@@ -399,11 +405,6 @@ main.searching .hero .island search>button {
     font-style: normal;
     font-weight: 400;
     font-size: var(--h3-size);
-}
-
-/* the shared element */
-main .hero .island search .field {
-    view-transition-name: search-field;
 }
 
 main .hero .island search .field {
@@ -662,23 +663,5 @@ main .inzichten ul li div p span {
     font-size: var(--p-size);
     color: var(--neutral-600);
     margin-top: -.35rem;
-}
-</style>
-
-<style>
-::view-transition-group(search-field) {
-    animation-duration: 0.25s;
-    animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
-    /* iOS-like ease */
-}
-
-::view-transition-group(root) {
-    animation-duration: 0.25s;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    ::view-transition-group(*) {
-        animation: none;
-    }
 }
 </style>

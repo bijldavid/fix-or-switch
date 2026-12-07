@@ -1,7 +1,7 @@
 <template>
     <header>
         <nav>
-            <NuxtLink to="/" class="shadow">
+            <NuxtLink to="/" class="shadow" @click.capture="prepareBackTransition">
                 <Icon name="tabler:chevron-left" class="icon back-chevron" aria-label="Back" />
             </NuxtLink>
             <h1>Nieuwe sessie</h1>
@@ -10,6 +10,11 @@
 </template>
 
 <script setup>
+function prepareBackTransition(event) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
+
+    event.currentTarget.closest('.app-shell')?.classList.add('page-slide-back')
+}
 
 </script>
 

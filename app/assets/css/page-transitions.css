@@ -1,0 +1,106 @@
+.page-slide-enter-active {
+    transition: transform 300ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.page-slide-enter-from {
+    transform: translateX(100%);
+}
+
+.page-slide-enter-to {
+    transform: translateX(0);
+}
+
+.page-slide-leave-active {
+    transition: none;
+}
+
+.app-shell.page-slide-back {
+    z-index: 1;
+}
+
+#__nuxt:has(> .app-shell.page-slide-back, > .app-shell.page-slide-forward) {
+    display: grid;
+}
+
+#__nuxt:has(> .app-shell.page-slide-back, > .app-shell.page-slide-forward) > .app-shell {
+    grid-area: 1 / 1;
+}
+
+#__nuxt:has(> .app-shell.page-slide-forward) > .app-shell.page-slide-enter-active {
+    z-index: 1;
+    animation: page-slide-in-right 300ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+
+.app-shell.page-slide-forward.page-slide-leave-active {
+    animation: page-slide-forward-hold 300ms steps(1, end) forwards;
+}
+
+@keyframes page-slide-in-right {
+    from {
+        transform: translateX(100%);
+    }
+
+    to {
+        transform: translateX(0);
+    }
+}
+
+@keyframes page-slide-forward-hold {
+    from,
+    to {
+        opacity: 1;
+    }
+}
+
+body:has(.app-shell.page-slide-back) .page-slide-enter-active {
+    transition: none;
+}
+
+body:has(.app-shell.page-slide-back) .page-slide-enter-from {
+    transform: translateX(0);
+}
+
+.app-shell.page-slide-back.page-slide-leave-active {
+    animation: page-slide-out-right 300ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+
+@keyframes page-slide-out-right {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(100%);
+    }
+}
+
+main.home .hero .island search .field {
+    view-transition-name: search-field;
+}
+
+::view-transition-group(search-field) {
+    animation-duration: 0.25s;
+    animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+::view-transition-group(root) {
+    animation-duration: 0.25s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .page-slide-enter-active {
+        transition: none;
+    }
+
+    #__nuxt:has(> .app-shell.page-slide-forward) > .app-shell.page-slide-enter-active {
+        animation: none;
+    }
+
+    .app-shell.page-slide-back.page-slide-leave-active {
+        animation: none;
+    }
+
+    ::view-transition-group(*) {
+        animation: none;
+    }
+}
