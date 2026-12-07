@@ -6,5 +6,9 @@
 </template>
 
 <script setup>
+definePageMeta({
+    layout: 'breadcrumbs',
+})
+
 const route = useRoute()
 </script>

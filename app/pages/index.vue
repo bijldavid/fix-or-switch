@@ -10,25 +10,16 @@
                 <p>Wat wil je fixen of switchen?</p>
                 <label for="item" class="visually-hidden">Vul een item in</label>
                 <search>
-                    <div class="field">
+                    <div class="field shadow">
                         <Icon name="tabler:search" class="icon search-icon" />
-                        <input id="item" ref="searchInput" type="search"
+                        <input id="item" ref="searchInput" v-model="query" type="search"
                             :placeholder="searching ? 'Zoek een item' : 'Start een nieuwe sessie'"
-                            :readonly="!searching"
-                            :tabindex="searching ? 0 : -1"
-                            :aria-hidden="!searching"
+                            :readonly="!searching" :tabindex="searching ? 0 : -1" :aria-hidden="!searching"
                             @focus="setSearching(true)" />
-                        <button
-                            v-if="!searching"
-                            type="button"
-                            class="field-trigger"
-                            aria-label="Start een nieuwe sessie"
-                            @pointerdown="onSearchTriggerPointerDown"
-                            @pointermove="onSearchTriggerPointerMove"
-                            @pointerup="onSearchTriggerPointerUp"
-                            @pointercancel="onSearchTriggerPointerCancel"
-                            @click="onSearchTriggerClick"
-                        ></button>
+                        <button v-if="!searching" type="button" class="field-trigger"
+                            aria-label="Start een nieuwe sessie" @pointerdown="onSearchTriggerPointerDown"
+                            @pointermove="onSearchTriggerPointerMove" @pointerup="onSearchTriggerPointerUp"
+                            @pointercancel="onSearchTriggerPointerCancel" @click="onSearchTriggerClick"></button>
                         <Icon v-if="!searching" name="tabler:chevron-right" class="icon chevron-right-icon" />
                     </div>
                     <button @click="cancel">Annuleren</button>
@@ -36,9 +27,9 @@
             </div>
         </section>
 
-        <section v-if="searching" class="history">
+        <section v-if="searching && !query.trim()" class="history">
             <h2>Zoek geschiedenis</h2>
-            <ul>
+            <ul class="shadow">
                 <li v-for="item in history" :key="item.id">
                     <NuxtLink :to="`/sessies/${item.id}`">
                         <Icon name="tabler:history" class="icon" />
@@ -46,6 +37,20 @@
                     </NuxtLink>
                 </li>
             </ul>
+        </section>
+
+        <section v-else-if="searching" class="history suggestions">
+            <h2>Suggesties</h2>
+            <ul class="shadow" v-if="suggestions.length">
+                <li v-for="item in suggestions" :key="item.term">
+                    <NuxtLink to="/situatie">
+                        <Icon :name="`tabler:${getIcon(item)}`" class="icon" aria-hidden="true" />
+                        {{ item.term }}
+                        <Icon name="tabler:chevron-right" class="icon suggestion-chevron" aria-hidden="true" />
+                    </NuxtLink>
+                </li>
+            </ul>
+            <p v-else role="status">Geen suggesties. Probeer een andere zoekterm.</p>
         </section>
 
         <section class="sessies">
@@ -58,7 +63,7 @@
             </div>
             <ul>
                 <li>
-                    <a href="">
+                    <a href="" class="shadow">
                         <Icon name="tabler:chef-hat" class="icon" />
                         <div>
                             <h3>Waterkoker lekt</h3>
@@ -69,7 +74,7 @@
                     </a>
                 </li>
                 <li>
-                    <a href="">
+                    <a href="" class="shadow">
                         <Icon name="tabler:headphones" class="icon" />
                         <div>
                             <h3>Waterkoker lekt</h3>
@@ -82,32 +87,32 @@
             </ul>
         </section>
 
-        <section class="inzichten">
+        <section class="inzichten shadow">
             <h2>Jouw vooruitgang</h2>
             <p>Goed bezig! Je geeft spullen langer de kans.</p>
             <ul>
-                <li>
+                <li class="shadow">
                     <div>
                         <p>3 <span>items</span></p>
                         <Icon name="tabler:sparkle-highlight" class="icon" />
                     </div>
                     <p>Gerepareerd</p>
                 </li>
-                <li>
+                 <li class="shadow">
                     <div>
                         <p>3 <span>items</span></p>
                         <Icon name="tabler:bandage" class="icon" />
                     </div>
                     <p>Gerepareerd</p>
                 </li>
-                <li>
+                  <li class="shadow">
                     <div>
                         <p>3 <span>items</span></p>
                         <Icon name="tabler:hand-grab" class="icon" />
                     </div>
                     <p>Gerepareerd</p>
                 </li>
-                <li>
+                  <li class="shadow">
                     <div>
                         <p>3 <span>items</span></p>
                         <Icon name="tabler:shopping-bag" class="icon" />
@@ -120,8 +125,12 @@
 </template>
 
 <script setup>
+import { getIcon, searchItems } from '~/data/search-items.js'
+
 const searching = ref(false)
 const searchInput = ref(null)
+const query = ref('')
+const suggestions = computed(() => searchItems(query.value))
 let requestedSearching = false
 let searchTriggerPointer
 let searchTriggerTapEligible = false
@@ -132,9 +141,16 @@ useHead({
     },
 })
 
-function cancel(e) {
+definePageMeta({
+    layout: 'default',
+})
+
+const route = useRoute()
+
+function cancel() {
+    query.value = ''
     setSearching(false)
-    document.getElementById('item').blur()
+    searchInput.value.blur()
 }
 
 const history = [
@@ -246,9 +262,8 @@ function setSearching(next) {
 
 <style scoped>
 main {
-    padding: var(--block-padding) var(--inline-padding);
     flex: 1;
-
+    padding: var(--block-padding) var(--inline-padding);
     display: flex;
     flex-direction: column;
     gap: 2rem;
@@ -256,11 +271,6 @@ main {
 
 main.searching {
     flex: none;
-}
-
-main :deep(path) {
-    vector-effect: non-scaling-stroke;
-    stroke-width: 1.5px;
 }
 
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - */
@@ -346,7 +356,7 @@ main .hero .island search {
 }
 
 /* cancel button hidden by default */
-main .hero .island search > button {
+main .hero .island search>button {
     display: none;
 }
 
@@ -383,7 +393,7 @@ main.searching .hero .island search {
     gap: 1rem;
 }
 
-main.searching .hero .island search > button {
+main.searching .hero .island search>button {
     display: block;
     font-family: cal-sans-ui, sans-serif;
     font-style: normal;
@@ -405,7 +415,6 @@ main .hero .island search .field {
     padding: .75rem 1.5rem;
     background: var(--neutral-100);
     border-radius: 9999px;
-    box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.05);
 }
 
 main .hero .island search .field .field-trigger {
@@ -472,7 +481,6 @@ main .history ul {
     background: var(--neutral-100);
     display: flex;
     flex-direction: column;
-    box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.05);
     padding-inline: 1rem;
     padding-block: .5rem;
     border-radius: 1.5rem;
@@ -498,6 +506,23 @@ main .history ul li:not(:last-of-type) {
 main .history ul li .icon {
     height: 1rem;
     width: 1rem;
+}
+
+main .suggestions ul li a {
+    color: var(--neutral-900);
+}
+
+main .suggestions ul li .icon {
+    height: 1.25rem;
+    width: 1.25rem;
+}
+
+main .suggestions ul li .suggestion-chevron {
+    margin-left: auto;
+}
+
+main .suggestions p {
+    color: var(--neutral-600);
 }
 
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - */
@@ -539,7 +564,6 @@ main .sessies ul li a {
     background: var(--neutral-100);
     padding: .875rem;
     border-radius: 1.25rem;
-    box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.05);
 }
 
 main .sessies ul li a .icon:first-of-type {
@@ -586,7 +610,6 @@ main .inzichten {
     gap: .5rem;
     padding: 1.5rem;
     border-radius: 1.5rem;
-    box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.05);
     background: var(--neutral-100);
 }
 
@@ -604,7 +627,6 @@ main .inzichten ul li {
     padding: .75rem;
     border-radius: 1rem;
     border: 1px solid var(--neutral-300);
-    box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.05);
 }
 
 main .inzichten ul li p {
