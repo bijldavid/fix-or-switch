@@ -20,16 +20,38 @@
             </ul>
         </section>
 
-        <section>
-            <div>
-                <h2>Op basis van jouw situatie, raden wij aan:</h2>
-                <button class="shadow">
-                    <Icon name="tabler:info-circle" class="icon" />
+        <section :aria-busy="isLoading">
+            <div class="suggestion-heading">
+                <DataScanner v-if="isLoading" />
+                <h2 :class="{ thinking: isLoading }" aria-live="polite" aria-atomic="true">
+                    {{ isLoading ? loadingMessages[loadingMessageIndex] : 'Op basis van jouw situatie, raden wij aan:'
+                    }}
+                </h2>
+                <button type="button" class="shadow" popovertarget="suggesties-uitleg"
+                    aria-label="Uitleg bij de suggesties">
+                    <Icon name="tabler:info-circle" class="icon" aria-hidden="true" />
                 </button>
+                <div id="suggesties-uitleg" class="suggesties-popover" popover="auto">
+                    <div>
+                        <Icon name="tabler:sparkles-filled" class="icon" />
+                        <p>Slimme AI functionaliteit</p>
+                    </div>
+                    <p>We baseren deze suggesties op jouw situatie en hoe vaak je het product nodig hebt.</p>
+                </div>
             </div>
-            <ul>
-                <li v-if="situationIsBroken" class="shadow">
-                    <NuxtLink to="/suggesties">
+            <ul v-if="isLoading" class="suggestion-skeletons" aria-hidden="true">
+                <li v-for="placeholder in 5" :key="placeholder" class="suggestion-skeleton shadow">
+                    <span class="skeleton-icon"></span>
+                    <span class="skeleton-copy">
+                        <span class="skeleton-line skeleton-title"></span>
+                        <span class="skeleton-line skeleton-description"></span>
+                    </span>
+                    <span class="skeleton-chevron"></span>
+                </li>
+            </ul>
+            <ul v-else>
+                <li v-if="situationIsBroken">
+                    <NuxtLink to="/suggesties" class="shadow">
                         <Icon name="tabler:sparkle-highlight" class="icon" />
                         <div>
                             <h3>Laten repareren</h3>
@@ -39,8 +61,8 @@
                         <Icon name="tabler:chevron-right" class="chevron" />
                     </NuxtLink>
                 </li>
-                <li class="shadow">
-                    <NuxtLink to="/suggesties">
+                <li>
+                    <NuxtLink to="/suggesties" class="shadow">
                         <Icon name="tabler:hand-grab" class="icon" />
                         <div>
                             <h3>Lenen / huren</h3>
@@ -51,8 +73,8 @@
                         <Icon name="tabler:chevron-right" class="chevron" />
                     </NuxtLink>
                 </li>
-                <li v-if="situationIsBroken" class="shadow">
-                    <NuxtLink to="/suggesties">
+                <li v-if="situationIsBroken">
+                    <NuxtLink to="/suggesties" class="shadow">
                         <Icon name="tabler:hammer" class="icon" />
                         <div>
                             <h3>Zelf repareren</h3>
@@ -61,8 +83,8 @@
                         <Icon name="tabler:chevron-right" class="chevron" />
                     </NuxtLink>
                 </li>
-                <li class="shadow"> 
-                    <NuxtLink to="/suggesties">
+                <li>
+                    <NuxtLink to="/suggesties" class="shadow">
                         <Icon name="tabler:bandage" class="icon" />
                         <div>
                             <h3>Tweedehands kopen</h3>
@@ -72,8 +94,8 @@
                         <Icon name="tabler:chevron-right" class="chevron" />
                     </NuxtLink>
                 </li>
-                <li class="shadow">
-                    <NuxtLink to="/suggesties">
+                <li>
+                    <NuxtLink to="/suggesties" class="shadow">
                         <Icon name="tabler:shopping-bag" class="icon" />
                         <div>
                             <h3>Nieuw kopen</h3>
@@ -88,6 +110,7 @@
 </template>
 
 <script setup>
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { sessionDataKeys } from '~/composables/useSessionStorage'
 
 const { navigateBack } = useBackNavigation()
@@ -96,6 +119,16 @@ const frequentie = useSessionStorage(sessionDataKeys.frequency)
 const merk = useSessionStorage(sessionDataKeys.brand)
 const stuk = useSessionStorage(sessionDataKeys.damage)
 const overig = useSessionStorage(sessionDataKeys.other)
+
+const isLoading = ref(true)
+const loadingMessageIndex = ref(0)
+const loadingMessages = [
+    'Gegevens ophalen...',
+    'Vergelijken...',
+    'Bronnen raadplegen...',
+]
+let loadingMessageInterval
+let loadingTimeout
 
 const situationIsBroken = computed(() => situatie.value === 'optie0')
 const frequencyLabels = {
@@ -120,6 +153,21 @@ const ticketDetails = computed(() => {
     }
 
     return details
+})
+
+onMounted(() => {
+    loadingMessageInterval = window.setInterval(() => {
+        loadingMessageIndex.value = (loadingMessageIndex.value + 1) % loadingMessages.length
+    }, 1000)
+    loadingTimeout = window.setTimeout(() => {
+        window.clearInterval(loadingMessageInterval)
+        isLoading.value = false
+    }, 3000)
+})
+
+onBeforeUnmount(() => {
+    window.clearInterval(loadingMessageInterval)
+    window.clearTimeout(loadingTimeout)
 })
 
 definePageMeta({
@@ -261,11 +309,159 @@ main section>div button .icon :deep(path) {
     stroke: var(--blue);
 }
 
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
+/* POPOVER                                             */
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
+
+.suggesties-popover {
+    width: min(14rem, calc(100vw - 2rem));
+    padding: .875rem;
+    border-radius: .75rem 0 .75rem .75rem;
+    background: var(--neutral-100);
+    border: none;
+    box-shadow: 0 5px 10px rgba(0, 0, 0, .2);
+}
+
+.suggesties-popover div {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin-bottom: .5rem;
+}
+
+.suggesties-popover div p {
+    font-weight: 500;
+    color: var(--blue);
+}
+
+.suggesties-popover div .icon {
+    height: 1.5rem;
+    width: 1.5rem;
+    background: var(--blue-accent);
+    padding: .25rem;
+    border-radius: 9999px;
+}
+
+.suggesties-popover div .icon :deep(path) {
+    fill: var(--blue);
+}
+
+.suggesties-popover p {
+    color: var(--neutral-900);
+    line-height: 1.4em;
+}
+
+@supports (position-area: bottom span-left) {
+    .suggesties-popover {
+        position-area: bottom span-left;
+        margin: .5rem 0;
+        translate: -4px 2px;
+        overflow: visible;
+    }
+
+    .suggesties-popover::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: .75rem;
+        height: .75rem;
+        background: inherit;
+        translate: calc(50% * (1 - sqrt(2))) -50%;
+        rotate: 45deg;
+    }
+}
+
 main section ul {
     display: flex;
     flex-direction: column;
     gap: .5rem;
 }
+
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
+/* SKELETON                                            */
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
+
+main section div>h2.thinking {
+    color: var(--neutral-600);
+    font-weight: 400;
+}
+
+.suggestion-heading {
+    gap: .5rem;
+}
+
+.suggestion-skeleton {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    min-height: 4.5rem;
+    padding: .875rem;
+    border-radius: 1.25rem;
+    background: var(--neutral-100);
+}
+
+.skeleton-icon,
+.skeleton-line,
+.skeleton-chevron {
+    display: block;
+    background: linear-gradient(90deg, var(--neutral-300) 25%, var(--neutral-200) 50%, var(--neutral-300) 75%);
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.5s ease-in-out infinite;
+}
+
+.skeleton-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    flex: 0 0 2.5rem;
+    border-radius: .75rem;
+}
+
+.skeleton-copy {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: .5rem;
+}
+
+.skeleton-line {
+    height: .7rem;
+    border-radius: 9999px;
+}
+
+.skeleton-title {
+    width: 45%;
+}
+
+.skeleton-description {
+    width: 75%;
+}
+
+.skeleton-chevron {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex: 0 0 1.25rem;
+    border-radius: 50%;
+}
+
+@keyframes skeleton-shimmer {
+    to {
+        background-position: -200% 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .skeleton-icon,
+    .skeleton-line,
+    .skeleton-chevron {
+        animation: none;
+    }
+}
+
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
+/* OPTIONS                                             */
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 main section ul li a {
     display: flex;
