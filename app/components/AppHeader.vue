@@ -1,21 +1,16 @@
 <template>
     <header>
         <nav>
-            <NuxtLink to="/" class="shadow" @click.capture="prepareBackTransition">
+            <button type="button" class="back-button shadow" @click="navigateBack">
                 <Icon name="tabler:chevron-left" class="icon back-chevron" aria-label="Back" />
-            </NuxtLink>
+            </button>
             <h1>Nieuwe sessie</h1>
         </nav>
     </header>
 </template>
 
 <script setup>
-function prepareBackTransition(event) {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
-
-    event.currentTarget.closest('.app-shell')?.classList.add('page-slide-back')
-}
-
+const { navigateBack } = useBackNavigation()
 </script>
 
 <style>
@@ -66,16 +61,19 @@ header nav h1 {
     color: var(--neutral-900);
 }
 
-header nav a {
+header nav .back-button {
     height: 40px;
     width: 40px;
     display: grid;
     place-items: center;
+    padding: 0;
+    border: 0;
     border-radius: 9999px;
     background: var(--neutral-100);
+    cursor: pointer;
 }
 
-header nav a .icon {
+header nav .back-button .icon {
     height: 1.25rem;
     width: 1.25rem;
     translate: -1px;

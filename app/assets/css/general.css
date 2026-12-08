@@ -9,6 +9,7 @@
 
     --pastel-blue: #70AED7;
     --pastel-green: #98DE8A;
+    --pastel-brown: #9E937A;
 
 
     --neutral-100: #FFFDF6;
@@ -201,6 +202,7 @@ svg path {
     color: var(--neutral-100);
     font-family: cal-sans-ui, sans-serif;
     font-size: var(--h3-size);
+    text-align: start;
     padding: .875rem;
     border-radius: .875rem;
 }

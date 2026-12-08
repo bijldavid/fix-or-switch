@@ -5,6 +5,10 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
   icon: { mode: 'svg' },
   app: {
+    pageTransition: {
+      name: 'page-slide',
+      mode: 'in-out',
+    },
     layoutTransition: {
       name: 'page-slide',
       mode: 'in-out',

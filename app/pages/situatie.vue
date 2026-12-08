@@ -1,81 +1,85 @@
 <template>
-    <main>
-        <form id="situatie-form" @submit.prevent="showSuggestions">
-            <section class="ticket shadow">
-                <Icon name="tabler:hammer-drill" class="icon" />
-                <div>
-                    <h2>Boormachine</h2>
-                    <p>Geselecteerd item</p>
-                </div>
-            </section>
+    <div class="page-content">
+        <main>
+            <form id="situatie-form" @submit.prevent="showSuggestions">
+                <section class="ticket shadow">
+                    <Icon name="tabler:hammer-drill" class="icon" />
+                    <div>
+                        <h2>Boormachine</h2>
+                        <p>Geselecteerd item</p>
+                    </div>
+                </section>
 
-            <fieldset>
-                <legend class="visually-hidden">Situatie</legend>
-                <label for="situatie">Wat is je situatie?</label>
-                <div class="select-field">
-                    <select id="situatie" name="situatie" v-model="situatie" required>
-                        <option value="" selected disabled hidden>Kies een situatie</option>
-                        <option value="optie0">Mijn boormachine is kapot</option>
-                        <option value="optie1">Ik wil mijn huidige boormachine vervangen</option>
-                        <option value="optie2">Ik heb nog geen boormachine</option>
-                    </select>
-                    <Icon name="tabler:chevron-down" class="select-chevron" aria-hidden="true" />
-                </div>
-            </fieldset>
+                <fieldset>
+                    <legend class="visually-hidden">Situatie</legend>
+                    <label for="situatie">Wat is je situatie?</label>
+                    <div class="select-field">
+                        <select id="situatie" name="situatie" v-model="situatie" required>
+                            <option value="" selected disabled hidden>Kies een situatie</option>
+                            <option value="optie0">Mijn boormachine is kapot</option>
+                            <option value="optie1">Ik wil mijn huidige boormachine vervangen</option>
+                            <option value="optie2">Ik heb nog geen boormachine</option>
+                        </select>
+                        <Icon name="tabler:chevron-down" class="select-chevron" aria-hidden="true" />
+                    </div>
+                </fieldset>
 
-            <fieldset v-if="situatie === 'optie0'">
-                <legend class="visually-hidden">Merk</legend>
-                <label for="merk">Merk of model <span>Optioneel</span></label>
-                <textarea id="merk" name="merk" rows="3" placeholder="Bijv. Bosch EasyDrill"></textarea>
-            </fieldset>
+                <fieldset v-if="situatie === 'optie0'">
+                    <legend class="visually-hidden">Merk</legend>
+                    <label for="merk">Merk of model <span>Optioneel</span></label>
+                    <textarea id="merk" name="merk" rows="3" placeholder="Bijv. Bosch EasyDrill"
+                        v-model="merk"></textarea>
+                </fieldset>
 
-            <fieldset v-if="situatie === 'optie0'">
-                <legend class="visually-hidden">Stuk</legend>
-                <label for="stuk">Wat is er stuk? <span>Optioneel</span></label>
-                <textarea id="stuk" name="stuk" rows="3" placeholder="Bijv. Accu laadt niet op"></textarea>
-            </fieldset>
+                <fieldset v-if="situatie === 'optie0'">
+                    <legend class="visually-hidden">Stuk</legend>
+                    <label for="stuk">Wat is er stuk? <span>Optioneel</span></label>
+                    <textarea id="stuk" name="stuk" rows="3" placeholder="Bijv. Accu laadt niet op"
+                        v-model="stuk"></textarea>
+                </fieldset>
 
-            <span class="hr"></span>
+                <span class="hr"></span>
 
-            <fieldset>
-                <legend class="visually-hidden">Frequentie</legend>
-                <label for="frequentie">Hoe vaak heb je de boormachine nodig?</label>
-                <div class="select-field">
-                    <select id="frequentie" name="frequentie" v-model="frequentie" required>
-                        <option value="" selected disabled hidden>Geef een tijdsindicatie</option>
-                        <option value="optie0">Eenmalig</option>
-                        <option value="optie1">Regelmatig</option>
-                        <option value="optie2">Vaak</option>
-                    </select>
-                    <Icon name="tabler:chevron-down" class="select-chevron" aria-hidden="true" />
-                </div>
-            </fieldset>
+                <fieldset>
+                    <legend class="visually-hidden">Frequentie</legend>
+                    <label for="frequentie">Hoe vaak heb je de boormachine nodig?</label>
+                    <div class="select-field">
+                        <select id="frequentie" name="frequentie" v-model="frequentie" required>
+                            <option value="" selected disabled hidden>Geef een tijdsindicatie</option>
+                            <option value="optie0">Eenmalig</option>
+                            <option value="optie1">Regelmatig</option>
+                            <option value="optie2">Vaak</option>
+                        </select>
+                        <Icon name="tabler:chevron-down" class="select-chevron" aria-hidden="true" />
+                    </div>
+                </fieldset>
 
-            <span class="hr"></span>
+                <span class="hr"></span>
 
-            <fieldset>
-                <legend class="visually-hidden">Overig</legend>
-                <label for="overig">Overig <span>Optioneel</span></label>
-                <textarea id="overig" name="overig" rows="3" placeholder="Geef extra informatie"></textarea>
-            </fieldset>
-        </form>
+                <fieldset>
+                    <legend class="visually-hidden">Overig</legend>
+                    <label for="overig">Overig <span>Optioneel</span></label>
+                    <textarea id="overig" name="overig" rows="3" placeholder="Geef extra informatie"
+                        v-model="overig"></textarea>
+                </fieldset>
+            </form>
+        </main>
 
-    </main>
-
-    <button
-        type="submit"
-        form="situatie-form"
-        class="btn btn-primary"
-        :class="{ 'btn-disabled': !canSubmit }"
-        :disabled="!canSubmit"
-    >
-        Bekijk mijn mogelijkheden
-    </button>
+        <button type="submit" form="situatie-form" class="btn btn-primary" :class="{ 'btn-disabled': !canSubmit }"
+            :disabled="!canSubmit">
+            Bekijk mijn mogelijkheden
+        </button>
+    </div>
 </template>
 
 <script setup>
-const situatie = ref('')
-const frequentie = ref('')
+import { sessionDataKeys } from '~/composables/useSessionStorage'
+
+const situatie = useSessionStorage(sessionDataKeys.situation)
+const frequentie = useSessionStorage(sessionDataKeys.frequency)
+const merk = useSessionStorage(sessionDataKeys.brand)
+const stuk = useSessionStorage(sessionDataKeys.damage)
+const overig = useSessionStorage(sessionDataKeys.other)
 const canSubmit = computed(() => situatie.value !== '' && frequentie.value !== '')
 
 function showSuggestions() {
@@ -88,9 +92,11 @@ definePageMeta({
 </script>
 
 <style scoped>
-.btn {
-    text-align: start;
-    line-height: 1.15;
+.page-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
 }
 
 .hr {
@@ -109,9 +115,10 @@ main form {
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
+    padding-bottom: 1.5rem;
 }
 
-main .ticket {
+main form .ticket {
     background: var(--neutral-100);
     padding: .875rem;
     border-radius: 1.25rem;
@@ -120,7 +127,7 @@ main .ticket {
     gap: .75rem;
 }
 
-main .ticket .icon {
+main form .ticket .icon {
     height: 2.5rem;
     width: 2.5rem;
     background: var(--neutral-300);
@@ -128,25 +135,25 @@ main .ticket .icon {
     border-radius: .75rem;
 }
 
-main .ticket .icon :deep(path) {
+main form .ticket .icon :deep(path) {
     stroke-width: 1.875px;
     stroke: var(--neutral-700);
 }
 
-main .ticket div {
+main form .ticket div {
     height: max-content;
     display: flex;
     flex-direction: column;
     gap: .25rem;
 }
 
-main .ticket h2 {
+main form .ticket h2 {
     font-family: cal-sans, sans-serif;
     font-size: var(--large-text);
     font-weight: 700;
 }
 
-main fieldset label {
+main form fieldset label {
     display: flex;
     align-items: center;
     width: 100%;
@@ -157,7 +164,7 @@ main fieldset label {
     line-height: 1.15em;
 }
 
-main fieldset label span {
+main form fieldset label span {
     font-family: cal-sans-ui, sans-serif;
     font-size: var(--small-text);
     font-weight: 400;
@@ -285,6 +292,12 @@ main fieldset textarea {
     resize: vertical;
 }
 
+@supports (-webkit-touch-callout: none) {
+    main fieldset textarea {
+        font-size: 16px;
+    }
+}
+
 main fieldset textarea::placeholder {
     color: var(--neutral-700);
 }
@@ -298,6 +311,10 @@ main fieldset .select-field select:open {
     outline: 2px dashed var(--blue);
     outline-offset: 2px;
 } */
+
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
+/* BUTOON                                              */
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 .btn {
     position: sticky;

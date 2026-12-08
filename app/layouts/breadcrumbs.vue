@@ -2,7 +2,9 @@
     <div class="app-shell">
         <AppHeader />
         <div class="top-gradient"></div>
-        <slot />
+        <div class="page-container">
+            <slot />
+        </div>
         <div class="top-gradient"></div>
     </div>
 </template>
@@ -14,5 +16,12 @@ import AppHeader from '~/components/AppHeader.vue'
 <style>
 main {
     padding-block: 2rem;
+}
+
+.page-container {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
 }
 </style>

@@ -15,8 +15,8 @@ export const categories = [
 export const items = [
     // Gereedschap
     { term: 'Boormachine', category: 'gereedschap', icon: 'hammer-drill', aliases: ['boor', 'drill'] },
-    { term: 'Accuboormachine', category: 'gereedschap', icon: 'hammer-drill', aliases: ['accuboor', 'schroefboormachine', 'boor'] },
-    { term: 'Boorhamer', category: 'gereedschap', icon: 'hammer-drill', aliases: ['hamerboor', 'klopboor', 'boor'] },
+    { term: 'Accuboormachine', category: 'gereedschap', aliases: ['accuboor', 'schroefboormachine', 'boor'] },
+    { term: 'Boorhamer', category: 'gereedschap', aliases: ['hamerboor', 'klopboor', 'boor'] },
     { term: 'Hamer', category: 'gereedschap', icon: 'hammer', aliases: ['klauwhamer'] },
     { term: 'Schroevendraaier', category: 'gereedschap', aliases: ['schroefmachine'] },
     { term: 'Decoupeerzaag', category: 'gereedschap', aliases: ['zaag'] },

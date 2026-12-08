@@ -1,5 +1,13 @@
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
+/* PAGE SLIDE TRANSITION                               */
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
+
+:root {
+    --page-slide-duration: 300ms;
+}
+
 .page-slide-enter-active {
-    transition: transform 300ms cubic-bezier(0.32, 0.72, 0, 1);
+    transition: transform var(--page-slide-duration) cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .page-slide-enter-from {
@@ -11,8 +19,32 @@
 }
 
 .page-slide-leave-active {
-    transition: none;
+    transition: transform var(--page-slide-duration) cubic-bezier(0.32, 0.72, 0, 1);
 }
+
+.page-container:has(> .page-slide-leave-active, > .page-slide-enter-active) {
+    position: relative;
+}
+
+.page-container:has(> .page-slide-leave-active, > .page-slide-enter-active) > .page-slide-leave-active,
+.page-container:has(> .page-slide-leave-active, > .page-slide-enter-active) > .page-slide-enter-active {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+}
+
+.page-container > .page-slide-leave-active,
+.page-container > .page-slide-enter-active {
+    background: var(--neutral-200);
+}
+
+.page-container:has(> .page-slide-enter-active) > .page-slide-enter-active {
+    z-index: 1;
+}
+
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
+/* APP SHELL LAYERING                                  */
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 .app-shell.page-slide-back {
     z-index: 1;
@@ -26,14 +58,22 @@
     grid-area: 1 / 1;
 }
 
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
+/* FORWARD NAVIGATION                                  */
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
+
 #__nuxt:has(> .app-shell.page-slide-forward) > .app-shell.page-slide-enter-active {
     z-index: 1;
-    animation: page-slide-in-right 300ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+    animation: page-slide-in-right var(--page-slide-duration) cubic-bezier(0.32, 0.72, 0, 1) forwards;
 }
 
 .app-shell.page-slide-forward.page-slide-leave-active {
-    animation: page-slide-forward-hold 300ms steps(1, end) forwards;
+    animation: page-slide-forward-hold var(--page-slide-duration) steps(1, end) forwards;
 }
+
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
+/* PAGE SLIDE KEYFRAMES                                */
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 @keyframes page-slide-in-right {
     from {
@@ -52,6 +92,10 @@
     }
 }
 
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
+/* BACK NAVIGATION                                     */
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
+
 body:has(.app-shell.page-slide-back) .page-slide-enter-active {
     transition: none;
 }
@@ -60,11 +104,34 @@ body:has(.app-shell.page-slide-back) .page-slide-enter-from {
     transform: translateX(0);
 }
 
-.app-shell.page-slide-back.page-slide-leave-active {
-    animation: page-slide-out-right 300ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+body:has(.app-shell.page-slide-back) .page-container > .page-slide-leave-active {
+    z-index: 1;
+    animation: page-slide-out-right var(--page-slide-duration) cubic-bezier(0.32, 0.72, 0, 1) forwards;
 }
 
+body:has(.app-shell.page-slide-back) .page-container > .page-slide-enter-active {
+    z-index: 0;
+}
+
+.app-shell.page-slide-back.page-slide-leave-active {
+    animation: page-shell-slide-out-right var(--page-slide-duration) cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
+/* BACK NAVIGATION KEYFRAMES                           */
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
+
 @keyframes page-slide-out-right {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(calc(100% + var(--inline-padding)));
+    }
+}
+
+@keyframes page-shell-slide-out-right {
     from {
         transform: translateX(0);
     }
@@ -73,6 +140,10 @@ body:has(.app-shell.page-slide-back) .page-slide-enter-from {
         transform: translateX(100%);
     }
 }
+
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
+/* SHARED VIEW TRANSITIONS                             */
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 main.home .hero .island search .field {
     view-transition-name: search-field;
@@ -86,6 +157,10 @@ main.home .hero .island search .field {
 ::view-transition-group(root) {
     animation-duration: 0.25s;
 }
+
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
+/* REDUCED MOTION                                      */
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 @media (prefers-reduced-motion: reduce) {
     .page-slide-enter-active {

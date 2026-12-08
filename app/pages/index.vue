@@ -98,21 +98,21 @@
                     </div>
                     <p>Gerepareerd</p>
                 </li>
-                 <li class="shadow">
+                <li class="shadow">
                     <div>
                         <p>3 <span>items</span></p>
                         <Icon name="tabler:bandage" class="icon" />
                     </div>
                     <p>Gerepareerd</p>
                 </li>
-                  <li class="shadow">
+                <li class="shadow">
                     <div>
                         <p>3 <span>items</span></p>
                         <Icon name="tabler:hand-grab" class="icon" />
                     </div>
                     <p>Gerepareerd</p>
                 </li>
-                  <li class="shadow">
+                <li class="shadow">
                     <div>
                         <p>3 <span>items</span></p>
                         <Icon name="tabler:shopping-bag" class="icon" />
@@ -484,7 +484,7 @@ main .history ul {
     flex-direction: column;
     padding-inline: 1rem;
     padding-block: .5rem;
-    border-radius: 1.5rem;
+    border-radius: 1.25rem;
 }
 
 main .history ul li a {
@@ -505,18 +505,15 @@ main .history ul li:not(:last-of-type) {
 }
 
 main .history ul li .icon {
-    height: 1rem;
-    width: 1rem;
+    height: 1.25rem;
+    width: 1.25rem;
 }
 
 main .suggestions ul li a {
     color: var(--neutral-900);
 }
 
-main .suggestions ul li .icon {
-    height: 1.25rem;
-    width: 1.25rem;
-}
+/* main .suggestions ul li .icon {} */
 
 main .suggestions ul li .suggestion-chevron {
     margin-left: auto;
