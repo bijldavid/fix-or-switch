@@ -36,7 +36,7 @@
                         <Icon name="tabler:sparkles-filled" class="icon" />
                         <p>Slimme AI functionaliteit</p>
                     </div>
-                    <p>We baseren deze suggesties op jouw situatie en hoe vaak je het product nodig hebt.</p>
+                    <p>We rangschikken deze suggesties op jouw situatie en hoe vaak je het product nodig hebt.</p>
                 </div>
             </div>
             <ul v-if="isLoading" class="suggestion-skeletons" aria-hidden="true">

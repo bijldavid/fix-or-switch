@@ -354,6 +354,10 @@ main .hero .island::after {
     pointer-events: none;
 }
 
+main .hero .island > p {
+    color: var(--neutral-700);
+}
+
 main .hero .island search {
     display: flex;
     align-items: center;
