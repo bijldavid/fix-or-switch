@@ -20,7 +20,7 @@
             </ul>
         </section>
 
-        <section :aria-busy="isLoading">
+        <section class="suggestions" :aria-busy="isLoading">
             <div class="suggestion-heading">
                 <DataScanner v-if="isLoading" />
                 <h2 :class="{ thinking: isLoading }" aria-live="polite" aria-atomic="true">
@@ -234,10 +234,15 @@ main .ticket .ticket-upper div h2 {
 }
 
 main .ticket .ticket-upper button {
-    height: 1rem;
-    width: 1rem;
+    height: 1.5rem;
+    width: 1.5rem;
     margin-left: auto;
     align-self: flex-start;
+}
+
+main .ticket .ticket-upper button .edit {
+    height: 1.15rem;
+    width: 1.15rem;
 }
 
 main .ticket .hr {
@@ -279,18 +284,18 @@ main .ticket .ticket-lower li p:first-of-type {
 /* SUGGESTIES                                          */
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
-main section {
+main .suggestions {
     display: flex;
     flex-direction: column;
     gap: .75rem;
 }
 
-main section>div {
+main .suggestions>div {
     display: flex;
     align-items: center;
 }
 
-main section>div button {
+main .suggestions>div button {
     height: 1.5rem;
     width: 1.5rem;
     margin-left: auto;
@@ -300,12 +305,12 @@ main section>div button {
     place-items: center;
 }
 
-main section>div button .icon {
+main .suggestions>div button .icon {
     height: 1.25rem;
     width: 1.25rem;
 }
 
-main section>div button .icon :deep(path) {
+main .suggestions>div button .icon :deep(path) {
     stroke: var(--blue);
 }
 
@@ -372,7 +377,7 @@ main section>div button .icon :deep(path) {
     }
 }
 
-main section ul {
+main .suggestions ul {
     display: flex;
     flex-direction: column;
     gap: .5rem;
@@ -382,7 +387,7 @@ main section ul {
 /* SKELETON                                            */
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
-main section div>h2.thinking {
+main .suggestions div>h2.thinking {
     color: var(--neutral-600);
     font-weight: 400;
 }
@@ -463,7 +468,7 @@ main section div>h2.thinking {
 /* OPTIONS                                             */
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
-main section ul li a {
+main .suggestions ul li a {
     display: flex;
     align-items: center;
     gap: .75rem;
@@ -472,7 +477,7 @@ main section ul li a {
     border-radius: 1.25rem;
 }
 
-main section ul li a .icon {
+main .suggestions ul li a .icon {
     background: var(--blue-accent);
     height: 2.5rem;
     width: 2.5rem;
@@ -481,26 +486,26 @@ main section ul li a .icon {
     flex-shrink: 0;
 }
 
-main section ul li a .icon :deep(path) {
+main .suggestions ul li a .icon :deep(path) {
     stroke-width: 1.875px;
     stroke: var(--blue);
 }
 
-main section ul li a div {
+main .suggestions ul li a div {
     display: flex;
     flex-direction: column;
     gap: .25rem;
 }
 
-main section ul li a div p {
+main .suggestions ul li a div p {
     line-height: 1.4em;
 }
 
-main section ul li a:has(.label) div {
+main .suggestions ul li a:has(.label) div {
     max-width: 22ch;
 }
 
-main section ul li a .label {
+main .suggestions ul li a .label {
     white-space: nowrap;
     text-transform: uppercase;
     letter-spacing: .05em;
@@ -525,16 +530,16 @@ main section ul li a .label {
     color: var(--neutral-100);
 }
 
-main section li a :nth-child(3) {
+main .suggestions li a :nth-child(3) {
     margin-left: auto;
 }
 
-main section ul li a .chevron {
+main .suggestions ul li a .chevron {
     height: 1.25rem;
     width: 1.25rem;
 }
 
-main section ul li a .chevron :deep(path) {
+main .suggestions ul li a .chevron :deep(path) {
     stroke: var(--neutral-900);
 }
 </style>
