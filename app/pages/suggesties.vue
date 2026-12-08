@@ -136,6 +136,10 @@ const frequencyLabels = {
     optie1: 'Regelmatig',
     optie2: 'Vaak',
 }
+const situationLabels = {
+    optie1: 'Ik wil mijn huidige boormachine vervangen',
+    optie2: 'Ik heb nog geen boormachine',
+}
 const ticketDetails = computed(() => {
     const details = []
 
@@ -144,6 +148,8 @@ const ticketDetails = computed(() => {
             { label: 'Kapot:', value: stuk.value.trim() || 'Onbekend' },
             { label: 'Model:', value: merk.value.trim() || 'Onbekend' },
         )
+    } else if (situationLabels[situatie.value]) {
+        details.push({ label: 'Situatie:', value: situationLabels[situatie.value] })
     }
 
     details.push({ label: 'Gebruik:', value: frequencyLabels[frequentie.value] ?? frequentie.value })
@@ -278,6 +284,22 @@ main .ticket .ticket-lower li p:first-of-type {
     font-family: cal-sans-ui, sans-serif;
     font-size: var(--p-size);
     font-weight: 500;
+}
+
+main .ticket .ticket-lower li p:last-of-type {
+    position: relative;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+main .ticket .ticket-lower li p:last-of-type::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 1.5rem;
+    height: 100%;
+    background: linear-gradient(to left, var(--neutral-100), transparent);
 }
 
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - */
