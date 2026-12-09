@@ -5,7 +5,8 @@
         <section id="repair-options" class="options" :class="{ 'options--collapsed': !isOptionsExpanded }">
             <header>
                 <button
-                    class="drag-handle"
+                    class="options-toggle"
+                    :class="{ 'options-toggle--collapsed': !isOptionsExpanded }"
                     type="button"
                     :aria-label="isOptionsExpanded ? 'Verklein reparatie opties' : 'Vergroot reparatie opties'"
                     :aria-expanded="isOptionsExpanded"
@@ -14,7 +15,9 @@
                     @pointerup="onHandlePointerUp"
                     @pointercancel="onHandlePointerCancel"
                     @click="onHandleClick"
-                ></button>
+                >
+                    <Icon name="tabler:chevron-compact-down" class="icon" aria-hidden="true" />
+                </button>
                 <h2>Reparatie opties</h2>
 
                 <fieldset class="filters">
@@ -227,7 +230,7 @@ main .options {
     margin-top: auto;
     margin-left: calc(var(--inline-padding) * -1);
     margin-bottom: calc(var(--block-padding) * -1);
-    height: 22.5rem;
+    height: 25rem;
     overflow-x: hidden;
     overflow-y: auto;
     transition: height .25s ease;
@@ -265,18 +268,34 @@ main .options header::after {
     pointer-events: none;
 }
 
-main .options header .drag-handle {
+main .options header .options-toggle {
     position: absolute;
-    top: .75rem;
+    top: .5rem;
     left: 50%;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 1.5rem;
     transform: translateX(-50%);
-    width: 4rem;
-    height: 4px;
-    background-color: var(--neutral-400);
-    border-radius: 9999px;
+    color: var(--neutral-700);
     cursor: grab;
     touch-action: none;
+    transition: transform .2s ease;
     user-select: none;
+}
+
+main .options header .options-toggle .icon {
+    width: 3rem;
+    height: auto;
+    color: var(--neutral-400);
+}
+
+main .options header .options-toggle .icon :deep(path) {
+    stroke-width: 2.75px;
+}
+
+main .options header .options-toggle--collapsed {
+    transform: translateX(-50%) rotate(180deg);
 }
 
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - */
