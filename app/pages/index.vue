@@ -31,7 +31,7 @@
             <h2>Zoek geschiedenis</h2>
             <ul class="shadow">
                 <li v-for="item in history" :key="item.id">
-                    <NuxtLink :to="`/sessies/${item.id}`">
+                    <NuxtLink :to="`/sessions/${item.id}`">
                         <Icon name="tabler:history" class="icon" />
                         {{ item.term }}
                     </NuxtLink>
@@ -53,7 +53,7 @@
             <p v-else role="status">Geen suggesties. Probeer een andere zoekterm.</p>
         </section>
 
-        <section class="sessies">
+        <section class="sessions">
             <div>
                 <h2>Vorige sessies</h2>
                 <a href="#">
@@ -379,7 +379,7 @@ main.searching .hero {
 main.searching .hero> :not(.island),
 main.searching .hero .island>h1,
 main.searching .hero .island>p,
-main.searching .sessies,
+main.searching .sessions,
 main.searching .inzichten {
     display: none;
 }
@@ -528,38 +528,38 @@ main .suggestions p {
 }
 
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - */
-/* SESSIES                                             */
+/* SESSIONS                                            */
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
-main .sessies {
+main .sessions {
     display: flex;
     flex-direction: column;
     gap: 1rem;
 }
 
-main .sessies>div {
+main .sessions>div {
     display: flex;
     justify-content: space-between;
     align-items: center;
 }
 
-main .sessies>div>a {
+main .sessions>div>a {
     display: flex;
     gap: .25rem;
     align-items: center;
 }
 
-main .sessies>div>a .icon {
+main .sessions>div>a .icon {
     max-height: 100%;
 }
 
-main .sessies ul {
+main .sessions ul {
     display: flex;
     flex-direction: column;
     gap: .5rem;
 }
 
-main .sessies ul li a {
+main .sessions ul li a {
     display: flex;
     gap: .5rem;
     align-items: center;
@@ -568,7 +568,7 @@ main .sessies ul li a {
     border-radius: 1.25rem;
 }
 
-main .sessies ul li a .icon:first-of-type {
+main .sessions ul li a .icon:first-of-type {
     height: 2.5rem;
     width: 2.5rem;
     background: var(--neutral-300);
@@ -576,29 +576,29 @@ main .sessies ul li a .icon:first-of-type {
     border-radius: .75rem;
 }
 
-main .sessies ul li a .icon:first-of-type :deep(path) {
+main .sessions ul li a .icon:first-of-type :deep(path) {
     stroke-width: 1.875px;
     stroke: var(--neutral-700);
 }
 
-main .sessies ul li a>div {
+main .sessions ul li a>div {
     display: flex;
     flex-direction: column;
     gap: .25rem;
 }
 
-main .sessies ul li a .time-elapsed {
+main .sessions ul li a .time-elapsed {
     font-size: var(--small-text);
     margin-left: auto;
     align-self: flex-start;
 }
 
-main .sessies ul li a .icon {
+main .sessions ul li a .icon {
     height: 1.25rem;
     width: 1.25rem;
 }
 
-main .sessies ul li a .icon :deep(path) {
+main .sessions ul li a .icon :deep(path) {
     stroke: var(--neutral-900);
 }
 

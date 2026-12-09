@@ -1,15 +1,7 @@
 <template>
-    <div class="page-content">
+    <div class="page-content" data-ticket-page>
         <main>
             <form id="situatie-form" @submit.prevent="showSuggestions">
-                <section class="ticket shadow">
-                    <Icon name="tabler:hammer-drill" class="icon" />
-                    <div>
-                        <h2>Boormachine</h2>
-                        <p>Geselecteerd item</p>
-                    </div>
-                </section>
-
                 <fieldset>
                     <legend class="visually-hidden">Situatie</legend>
                     <label for="situatie">Wat is je situatie?</label>
@@ -88,10 +80,24 @@ function showSuggestions() {
 
 definePageMeta({
     layout: 'breadcrumbs',
+    selectedItemTicket: 'summary',
+    pageTransition: {
+        mode: 'default',
+    },
 })
 </script>
 
 <style scoped>
+@supports (appearance: base-select) and selector(::picker(select)) {
+    .select-field option {
+        padding-inline-start: 1.75rem;
+    }
+
+    .select-field option::checkmark {
+        left: .625rem;
+    }
+}
+
 .page-content {
     display: flex;
     flex: 1;
@@ -118,41 +124,6 @@ main form {
     padding-bottom: 1.5rem;
 }
 
-main form .ticket {
-    background: var(--neutral-100);
-    padding: .875rem;
-    border-radius: 1.25rem;
-    display: flex;
-    align-items: center;
-    gap: .75rem;
-}
-
-main form .ticket .icon {
-    height: 2.5rem;
-    width: 2.5rem;
-    background: var(--neutral-300);
-    padding: .33rem;
-    border-radius: .75rem;
-}
-
-main form .ticket .icon :deep(path) {
-    stroke-width: 1.875px;
-    stroke: var(--neutral-700);
-}
-
-main form .ticket div {
-    height: max-content;
-    display: flex;
-    flex-direction: column;
-    gap: .25rem;
-}
-
-main form .ticket h2 {
-    font-family: cal-sans, sans-serif;
-    font-size: var(--large-text);
-    font-weight: 700;
-}
-
 main form fieldset label {
     display: flex;
     align-items: center;
@@ -170,105 +141,6 @@ main form fieldset label span {
     font-weight: 400;
     color: var(--neutral-600);
     margin-left: auto;
-}
-
-/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
-/* SELECT                                              */
-/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
-
-.select-field {
-    position: relative;
-    margin-top: .5rem;
-}
-
-.select-field select {
-    font-family: cal-sans-ui, sans-serif;
-    font-size: var(--h3-size);
-    font-weight: 400;
-
-    appearance: none;
-    display: block;
-    padding: .875rem;
-    border: 1px solid var(--neutral-400);
-    border-radius: .875rem;
-    background: var(--neutral-300);
-    color: var(--neutral-600);
-    width: 100%;
-}
-
-.select-field select:has(option:checked:not([value=""])) {
-    color: var(--neutral-900);
-}
-
-.select-field .select-chevron {
-    position: absolute;
-    right: .875rem;
-    top: 50%;
-    translate: 0 -50%;
-    width: 1rem;
-    height: 1rem;
-    pointer-events: none;
-    transition: rotate .2s ease;
-}
-
-.select-field:has(select:open) .select-chevron {
-    rotate: 180deg;
-}
-
-.select-field .select-chevron :deep(path) {
-    stroke: var(--neutral-900);
-}
-
-@supports (appearance: base-select) and selector(::picker(select)) {
-
-    .select-field select,
-    .select-field select::picker(select) {
-        appearance: base-select;
-    }
-
-    .select-field select::picker-icon {
-        display: none;
-    }
-
-    .select-field select::picker(select) {
-        font-family: cal-sans-ui, sans-serif;
-        font-size: var(--h3-size);
-        font-weight: 400;
-
-        inline-size: anchor-size(width);
-        margin-block: .25rem;
-        padding: .75rem;
-        border: 1px solid var(--neutral-400);
-        border-radius: .875rem;
-        background: var(--neutral-300);
-        color: var(--neutral-900);
-        box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.05);
-    }
-
-    .select-field option {
-        position: relative;
-        padding: .5rem .5rem .5rem 2.25rem;
-        border: 0;
-        margin-block: .1rem;
-        border-radius: .5rem;
-        white-space: normal;
-    }
-
-    .select-field option[hidden] {
-        display: none;
-    }
-
-    .select-field option:checked,
-    .select-field option:hover {
-        background: var(--neutral-400);
-    }
-
-    .select-field option::checkmark {
-        position: absolute;
-        left: .875rem;
-        color: var(--blue);
-        font-size: 1rem;
-    }
 }
 
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - */

@@ -1,0 +1,94 @@
+.select-field {
+    position: relative;
+    margin-top: .5rem;
+}
+
+.select-field select {
+    font-family: cal-sans-ui, sans-serif;
+    font-size: var(--h3-size);
+    font-weight: 400;
+
+    appearance: none;
+    display: block;
+    padding: .875rem;
+    border: 1px solid var(--neutral-400);
+    border-radius: .875rem;
+    background: var(--neutral-300);
+    color: var(--neutral-600);
+    width: 100%;
+}
+
+.select-field select:has(option:checked:not([value=""])) {
+    color: var(--neutral-900);
+}
+
+.select-field .select-chevron {
+    position: absolute;
+    right: .875rem;
+    top: 50%;
+    translate: 0 -50%;
+    width: 1rem;
+    height: 1rem;
+    pointer-events: none;
+    transition: rotate .2s ease;
+}
+
+.select-field:has(select:open) .select-chevron {
+    rotate: 180deg;
+}
+
+.select-field .select-chevron path {
+    stroke: var(--neutral-900);
+}
+
+@supports (appearance: base-select) and selector(::picker(select)) {
+
+    .select-field select,
+    .select-field select::picker(select) {
+        appearance: base-select;
+    }
+
+    .select-field select::picker-icon {
+        display: none;
+    }
+
+    .select-field select::picker(select) {
+        font-family: cal-sans-ui, sans-serif;
+        font-size: var(--h3-size);
+        font-weight: 400;
+
+        inline-size: anchor-size(width);
+        margin-block: .25rem;
+        padding: .75rem;
+        border: 1px solid var(--neutral-400);
+        border-radius: .875rem;
+        background: var(--neutral-300);
+        color: var(--neutral-900);
+        box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    .select-field option {
+        position: relative;
+        padding: .5rem .5rem .5rem 2.25rem;
+        border: 0;
+        margin-block: .1rem;
+        border-radius: .5rem;
+        white-space: normal;
+    }
+
+    .select-field option[hidden] {
+        display: none;
+    }
+
+    .select-field option:checked,
+    .select-field option:hover {
+        background: var(--neutral-400);
+    }
+
+    .select-field option::checkmark {
+        position: absolute;
+        left: .875rem;
+        color: var(--blue);
+        font-size: 1rem;
+    }
+}

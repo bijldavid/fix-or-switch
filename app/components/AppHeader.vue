@@ -13,7 +13,7 @@
 const { navigateBack } = useBackNavigation()
 </script>
 
-<style>
+<style scoped>
 header {
     position: sticky;
     top: 0;

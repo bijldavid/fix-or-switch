@@ -1,11 +1,508 @@
 <template>
     <main>
-        <h1>Repareren</h1>
+        <RepairMap class="map-container" :companies="repairs" />
+
+        <section id="repair-options" class="options" :class="{ 'options--collapsed': !isOptionsExpanded }">
+            <header>
+                <button
+                    class="drag-handle"
+                    type="button"
+                    :aria-label="isOptionsExpanded ? 'Verklein reparatie opties' : 'Vergroot reparatie opties'"
+                    :aria-expanded="isOptionsExpanded"
+                    aria-controls="repair-company-list"
+                    @pointerdown="onHandlePointerDown"
+                    @pointerup="onHandlePointerUp"
+                    @pointercancel="onHandlePointerCancel"
+                    @click="onHandleClick"
+                ></button>
+                <h2>Reparatie opties</h2>
+
+                <fieldset class="filters">
+                    <legend class="visually-hidden">Filter opties</legend>
+
+                    <div v-for="f in filterConfig" :key="f.id" class="select-field">
+                        <label :for="f.id" class="visually-hidden">{{ f.label }}</label>
+                        <Icon :name="f.icon" class="select-icon icon" aria-hidden="true" />
+
+                        <select :id="f.id" v-model="filters[f.id]" @change="resetFilter(f.id, $event)">
+                            <option :value="null" selected disabled hidden>{{ f.label }}</option>
+                            <option value="">Alles</option>
+                            <option v-for="o in f.options" :key="o.value" :value="o.value">
+                                {{ o.label }}
+                            </option>
+                        </select>
+
+                        <Icon name="tabler:chevron-down" class="select-chevron icon" aria-hidden="true" />
+                    </div>
+                </fieldset>
+            </header>
+
+            <ul id="repair-company-list">
+                <li v-for="company in filteredRepairs" :key="company.id">
+                    <NuxtLink class="company-card shadow" :to="`/repareren/${company.id}`">
+                        <div class="company-labels">
+                            <div class="company-info">
+                                <img v-if="company.logo" :src="company.logo" :alt="`Logo van ${company.name}`">
+                                <div v-else class="company-logo" aria-hidden="true"
+                                    :style="{ backgroundColor: company.logoBackground, color: company.logoForeground }">
+                                    {{ company.initials }}
+                                </div>
+                                <div class="company-description">
+                                    <h3>{{ company.name }}</h3>
+                                    <p>{{ company.category }}</p>
+                                    <div class="repair-info">
+                                        <div class="price">
+                                            <Icon name="tabler:coin-euro" class="icon" />
+                                            <p>{{ company.priceLabel }}</p>
+                                        </div>
+                                        <div class="delivery">
+                                            <Icon name="tabler:calendar" class="icon" />
+                                            <p>{{ company.deliveryLabel }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="rating">
+                                    <Icon name="tabler:star-filled" class="icon" />
+                                    <p>{{ company.rating }}</p>
+                                </div>
+                            </div>
+                            <div class="label-container">
+                                <div v-if="company.service" class="service">
+                                    <Icon :name="company.service.icon" class="icon" aria-hidden="true" />
+                                    <p>{{ company.service.label }}</p>
+                                </div>
+                                <div class="distance">
+                                    <Icon name="tabler:map-pin-filled" class="icon" />
+                                    <p>{{ formatDistance(company.distanceKm) }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <Icon name="tabler:chevron-right" class="chevron" />
+                    </NuxtLink>
+                </li>
+            </ul>
+
+        </section>
     </main>
 </template>
 
 <script setup>
+import { repairCompanies } from '~/data/repair-companies.js'
+
 definePageMeta({
     layout: 'breadcrumbs',
+    selectedItemTicket: 'details',
+    pageTransition: {
+        mode: 'default',
+    },
 })
+
+const filters = reactive({ afstand: null, prijs: null, snelheid: null })
+const repairs = ref(repairCompanies)
+const isOptionsExpanded = ref(true)
+let handlePointerStart = null
+let ignoreNextPointerClick = false
+
+function toggleOptions() {
+    isOptionsExpanded.value = !isOptionsExpanded.value
+}
+
+function onHandlePointerDown(event) {
+    handlePointerStart = { x: event.clientX, y: event.clientY }
+    ignoreNextPointerClick = false
+    event.currentTarget.setPointerCapture(event.pointerId)
+}
+
+function onHandlePointerUp(event) {
+    if (!handlePointerStart) return
+
+    const deltaX = event.clientX - handlePointerStart.x
+    const deltaY = event.clientY - handlePointerStart.y
+    handlePointerStart = null
+
+    if (Math.abs(deltaY) >= 30 || Math.abs(deltaX) >= 30) {
+        ignoreNextPointerClick = true
+    }
+
+    if (deltaY >= 30 && isOptionsExpanded.value) {
+        isOptionsExpanded.value = false
+    } else if (deltaY <= -30 && !isOptionsExpanded.value) {
+        isOptionsExpanded.value = true
+    }
+}
+
+function onHandlePointerCancel() {
+    handlePointerStart = null
+}
+
+function onHandleClick(event) {
+    if (ignoreNextPointerClick && event.detail > 0) {
+        ignoreNextPointerClick = false
+        return
+    }
+
+    toggleOptions()
+}
+
+function resetFilter(id, event) {
+    const select = event.target
+    if (select.value !== '') return
+
+    filters[id] = null
+    // Reset ook de native select als het filter al uit stond.
+    select.selectedIndex = 0
+}
+
+const filterConfig = [
+    {
+        id: 'afstand',
+        label: 'Afstand',
+        icon: 'tabler:map-pin',
+        options: [
+            { value: '2', label: 'Binnen 2 km' },
+            { value: '5', label: 'Binnen 5 km' },
+            { value: '10', label: 'Binnen 10 km' },
+        ],
+    },
+    {
+        id: 'prijs',
+        label: 'Prijs',
+        icon: 'tabler:coin-euro',
+        options: [
+            { value: '25', label: 'Tot € 25' },
+            { value: '50', label: 'Tot € 50' },
+            { value: '100', label: 'Tot € 100' },
+        ],
+    },
+    {
+        id: 'snelheid',
+        label: 'Snelheid',
+        icon: 'tabler:bolt',
+        options: [
+            { value: '2', label: 'Binnen 2 dagen' },
+            { value: '5', label: 'Binnen 5 dagen' },
+        ],
+    },
+]
+
+// Een filter zonder waarde staat uit.
+const filteredRepairs = computed(() =>
+    repairs.value.filter(company =>
+        (!filters.afstand || company.distanceKm <= +filters.afstand) &&
+        (!filters.prijs || company.priceFrom <= +filters.prijs) &&
+        (!filters.snelheid || company.daysMin <= +filters.snelheid)
+    )
+)
+
+const formatDistance = distanceKm =>
+    `${new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 1 }).format(distanceKm)} km`
 </script>
+
+<style scoped>
+main {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding-bottom: 0;
+}
+
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
+/* OPTIONS                                             */
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
+
+main .options {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    background-color: var(--neutral-200);
+    border-radius: 1.25rem 1.25rem 0 0;
+    box-shadow: 0 -5px 20px rgba(0, 0, 0, .15);
+    width: calc(100% + (var(--inline-padding) * 2));
+    padding: var(--block-padding) var(--inline-padding);
+    padding-top: 0;
+    margin-top: auto;
+    margin-left: calc(var(--inline-padding) * -1);
+    margin-bottom: calc(var(--block-padding) * -1);
+    height: 25rem;
+    overflow-x: hidden;
+    overflow-y: auto;
+    transition: height .25s ease;
+}
+
+main .options.options--collapsed {
+    height: 15rem;
+}
+
+/* main .options * {
+    outline: 1px red solid;
+} */
+
+main .options header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    left: 0;
+    margin-left: calc(var(--inline-padding) * -1);
+    width: calc(100% + (var(--inline-padding) * 2));
+    padding-top: var(--block-padding);
+    padding-inline: var(--inline-padding);
+    background: var(--neutral-200);
+}
+
+main .options header::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 2rem;
+    background: linear-gradient(var(--neutral-200), transparent);
+    translate: 0 100%;
+    pointer-events: none;
+}
+
+main .options header .drag-handle {
+    position: absolute;
+    top: .75rem;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 4rem;
+    height: 4px;
+    background-color: var(--neutral-400);
+    border-radius: 9999px;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+}
+
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
+/* SELECT                                              */
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
+
+main .options .filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .375rem;
+    margin-block-start: .875rem;
+}
+
+.filters .select-field {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    max-inline-size: 100%;
+}
+
+.filters select {
+    field-sizing: content;
+    padding: .25rem 1.125rem .2rem 1.375rem;
+    border-radius: .25rem;
+    color: var(--neutral-900);
+}
+
+.filters .select-icon {
+    position: absolute;
+    inset-inline-start: .375rem;
+    inset-block-start: 50%;
+    translate: 0 -50%;
+    width: .75rem;
+    height: .75rem;
+    color: var(--neutral-900);
+    pointer-events: none;
+}
+
+.filters .select-chevron {
+    right: .375rem;
+    width: .625rem;
+    height: .625rem;
+}
+
+.filters .icon :deep(path) {
+    stroke-width: 1px;
+}
+
+@supports (appearance: base-select) and selector(::picker(select)) {
+    .filters select::picker(select) {
+        position-area: block-end span-inline-end;
+        position-try-fallbacks: flip-inline;
+        inline-size: max(8rem, anchor-size(width));
+        max-inline-size: calc(100vw - 2 * var(--inline-padding));
+        max-block-size: 100%;
+        margin-block: .2rem 0;
+        padding: .2rem;
+        border-radius: .25rem;
+        overflow-y: auto;
+        box-shadow: 0 4px 12px rgb(0 0 0 / 8%);
+    }
+
+    .filters option {
+        margin-block: .1rem;
+        padding: .375rem .375rem .375rem 1.375rem;
+        border-radius: .2rem;
+    }
+
+    .filters option::checkmark {
+        left: .375rem;
+        font-size: .75rem;
+    }
+}
+
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
+/* CARDS                                               */
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
+
+main .options ul {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+}
+
+main .options ul li .company-card .icon {
+    height: 1rem;
+    width: 1rem;
+}
+
+main .options ul li .company-card {
+    background: var(--neutral-100);
+    display: grid;
+    grid-template-columns: 1fr max-content;
+    align-items: center;
+    padding: .875rem;
+    border-radius: 1.25rem;
+}
+
+main .options ul li .company-card .chevron {
+    height: 1.25rem;
+    width: 1.25rem;
+    color: var(--neutral-900)
+}
+
+main .options ul li .company-card .company-labels {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+}
+
+main .options ul li .company-card .company-labels .label-container {
+    display: flex;
+    gap: .5rem;
+}
+
+main .options ul li .company-card .company-labels .label-container>div {
+    display: flex;
+    align-items: center;
+    gap: .25rem;
+    padding: .25rem .5rem;
+    border-radius: 5px;
+}
+
+main .options ul li .company-card .company-labels .label-container>div p {
+    color: var(--neutral-900);
+    line-height: 1em;
+}
+
+.service {
+    background: #dbe4ff;
+}
+
+.distance {
+    background: #fffed0;
+}
+
+:is(.service, .distance) .icon {
+    color: var(--neutral-900);
+}
+
+main .options ul li .company-card .company-labels .company-info {
+    display: flex;
+    gap: .5rem;
+    width: 100%;
+}
+
+main .options ul li .company-card .company-labels .company-info img {
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 1rem;
+    object-fit: cover;
+}
+
+main .options ul li .company-card .company-labels .company-info .company-logo {
+    display: grid;
+    flex: 0 0 3.5rem;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 1rem;
+    font-weight: 700;
+}
+
+main .options ul li .company-card .company-labels .company-info .rating {
+    display: flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: .25rem;
+    margin-left: auto;
+    color: var(--neutral-900);
+}
+
+main .options ul li .company-card .company-labels .company-info .rating .icon {
+    height: .75rem;
+    width: .75rem;
+}
+
+main .options ul li .company-card .company-labels .company-info .rating p {
+    color: var(--neutral-900);
+    line-height: 1em;
+}
+
+main .options ul li .company-card .company-labels .company-info .company-description {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+}
+
+main .options ul li .company-card .company-labels .company-info .company-description .repair-info {
+    display: flex;
+    gap: 1rem;
+}
+
+main .options ul li .company-card .company-labels .company-info .company-description .repair-info>div {
+    display: flex;
+    gap: .25rem;
+    align-items: center;
+    color: var(--neutral-900);
+}
+
+main .options ul li .company-card .company-labels .company-info .company-description .repair-info>div p {
+    color: var(--neutral-900);
+    line-height: 1em;
+}
+
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
+/* MAP                                                 */
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
+
+main .map-container {
+    position: absolute;
+    top: -3rem;
+    left: 0;
+    width: calc(100% + (var(--inline-padding) * 2));
+    height: 30rem;
+    margin-left: calc(var(--inline-padding) * -1);
+}
+
+main .map-container::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
+    height: 4rem;
+    background: linear-gradient(var(--neutral-200), transparent);
+    /* pointer-events: none; */
+}
+</style>
