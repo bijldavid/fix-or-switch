@@ -1,6 +1,11 @@
 <template>
     <div class="repair-map">
-        <div ref="mapElement" class="map-canvas" aria-label="Kaart met reparatieopties in Amsterdam"></div>
+        <div
+            ref="mapElement"
+            class="map-canvas"
+            :class="{ 'map-canvas--ready': ready }"
+            aria-label="Kaart met reparatieopties in Amsterdam"
+        ></div>
         <button v-if="ready" type="button" class="shadow map-reset" aria-label="Terug naar het kaartoverzicht"
             @click="resetView">
             <Icon name="tabler:map-pin" aria-hidden="true" />
@@ -19,12 +24,13 @@ const props = defineProps({
 const mapElement = ref(null)
 const ready = ref(false)
 const unavailable = ref(false)
-const center = [4.895, 52.370]
+const center = [4.895, 52.320]
+const overviewZoom = 11.5
 let map
 let bounds
 
 function resetView() {
-    map.fitBounds(bounds, { padding: 32, maxZoom: 14, duration: 0 })
+    map.fitBounds(bounds, { padding: 48, maxZoom: overviewZoom, duration: 0 })
 }
 
 onMounted(async () => {
@@ -35,7 +41,7 @@ onMounted(async () => {
         map = new Map({
             container: mapElement.value,
             center,
-            zoom: 13,
+            zoom: overviewZoom,
             scrollZoom: false,
             attributionControl: { compact: false },
         })
@@ -93,13 +99,19 @@ onBeforeUnmount(() => map?.remove())
 .map-canvas {
     position: absolute;
     inset: 0;
+    opacity: 0;
+    transition: opacity .2s ease;
+}
+
+.map-canvas--ready {
+    opacity: 1;
 }
 
 .map-reset {
     position: absolute;
     z-index: 2;
-    top: .625rem;
-    left: .625rem;
+    top: 2rem;
+    left: var(--inline-padding);
     display: grid;
     place-items: center;
     width: 2rem;

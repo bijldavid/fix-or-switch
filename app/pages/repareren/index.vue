@@ -1,5 +1,5 @@
 <template>
-    <main>
+    <main data-ticket-page>
         <RepairMap class="map-container" :companies="repairs" />
 
         <section id="repair-options" class="options" :class="{ 'options--collapsed': !isOptionsExpanded }">
