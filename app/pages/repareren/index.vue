@@ -230,14 +230,14 @@ main .options {
     margin-top: auto;
     margin-left: calc(var(--inline-padding) * -1);
     margin-bottom: calc(var(--block-padding) * -1);
-    height: 25rem;
+    height: 23rem;
     overflow-x: hidden;
     overflow-y: auto;
     transition: height .25s ease;
 }
 
 main .options.options--collapsed {
-    height: 10rem;
+    height: 12rem;
 }
 
 /* main .options * {
