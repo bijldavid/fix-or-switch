@@ -171,6 +171,10 @@ main fieldset textarea {
 }
 
 main fieldset textarea::placeholder {
+    font-size: var(--h3-size);
+}
+
+main fieldset textarea::placeholder {
     color: var(--neutral-700);
 }
 
