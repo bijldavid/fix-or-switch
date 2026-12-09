@@ -227,7 +227,7 @@ main .options {
     margin-top: auto;
     margin-left: calc(var(--inline-padding) * -1);
     margin-bottom: calc(var(--block-padding) * -1);
-    height: 20rem;
+    height: 22.5rem;
     overflow-x: hidden;
     overflow-y: auto;
     transition: height .25s ease;
