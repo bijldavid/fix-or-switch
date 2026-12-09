@@ -234,7 +234,7 @@ main .options {
 }
 
 main .options.options--collapsed {
-    height: 15rem;
+    height: 10rem;
 }
 
 /* main .options * {
