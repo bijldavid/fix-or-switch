@@ -6,7 +6,8 @@
                 <h2>Boormachine</h2>
                 <p>Geselecteerd item</p>
             </div>
-            <button v-if="showDetails" type="button" aria-label="Situatie bewerken" @click="editSituation">
+            <button v-if="showDetails" type="button" aria-label="Situatie bewerken"
+                @click="editSituation">
                 <Icon name="tabler:pencil" class="edit" />
             </button>
         </div>
@@ -37,14 +38,15 @@ const props = defineProps({
     },
 })
 
+const { navigateBackTo } = useBackNavigation()
 const situatie = useSessionStorage(sessionDataKeys.situation)
 const frequentie = useSessionStorage(sessionDataKeys.frequency)
 const merk = useSessionStorage(sessionDataKeys.brand)
 const stuk = useSessionStorage(sessionDataKeys.damage)
 const overig = useSessionStorage(sessionDataKeys.other)
 
-function editSituation() {
-    return navigateTo('/situatie')
+function editSituation(event) {
+    return navigateBackTo('/situatie', event)
 }
 
 watch(() => props.showDetails, (showDetails) => {

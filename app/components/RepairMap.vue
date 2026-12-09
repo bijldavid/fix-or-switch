@@ -94,6 +94,7 @@ onBeforeUnmount(() => map?.remove())
 .repair-map {
     position: relative;
     background: var(--neutral-300);
+    overflow: hidden;
 }
 
 .map-canvas {
@@ -101,6 +102,7 @@ onBeforeUnmount(() => map?.remove())
     inset: 0;
     opacity: 0;
     transition: opacity .2s ease;
+    overflow: hidden;
 }
 
 .map-canvas--ready {

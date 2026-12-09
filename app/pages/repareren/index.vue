@@ -227,7 +227,7 @@ main .options {
     margin-top: auto;
     margin-left: calc(var(--inline-padding) * -1);
     margin-bottom: calc(var(--block-padding) * -1);
-    height: 25rem;
+    height: 20rem;
     overflow-x: hidden;
     overflow-y: auto;
     transition: height .25s ease;
@@ -494,6 +494,7 @@ main .map-container {
     width: calc(100% + (var(--inline-padding) * 2));
     height: 30rem;
     margin-left: calc(var(--inline-padding) * -1);
+    overflow: hidden;
 }
 
 main .map-container::after {

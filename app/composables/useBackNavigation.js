@@ -4,6 +4,11 @@ import { clearSessionData } from './useSessionStorage'
 export function useBackNavigation() {
     const router = useRouter()
 
+    function navigateBackTo(destination, event) {
+        prepareBackTransition(event.currentTarget, router, destination)
+        return navigateTo(destination)
+    }
+
     function navigateBack(event) {
         const previousRoute = router.options.history.state.back
         const destination = previousRoute ? router.resolve(previousRoute).fullPath : '/'
@@ -19,7 +24,7 @@ export function useBackNavigation() {
         navigateTo('/')
     }
 
-    return { navigateBack }
+    return { navigateBack, navigateBackTo }
 }
 
 function prepareBackTransition(button, router, destination) {
