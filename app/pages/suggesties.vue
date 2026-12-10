@@ -7,7 +7,7 @@
                     {{ isLoading ? loadingMessages[loadingMessageIndex] : 'Op basis van jouw situatie, raden wij aan:'
                     }}
                 </h2>
-                <button type="button" class="shadow" popovertarget="suggesties-uitleg"
+                <button v-if="!isLoading" type="button" class="shadow" popovertarget="suggesties-uitleg"
                     aria-label="Uitleg bij de suggesties">
                     <Icon name="tabler:info-circle" class="icon" aria-hidden="true" />
                 </button>
@@ -171,11 +171,7 @@ main .suggestions>div {
 }
 
 main .suggestions>div button {
-    height: 1.5rem;
-    width: 1.5rem;
     margin-left: auto;
-    border-radius: 9999px;
-    background: var(--neutral-100);
     display: grid;
     place-items: center;
 }
@@ -186,6 +182,10 @@ main .suggestions>div button .icon {
 }
 
 main .suggestions>div button .icon :deep(path) {
+    stroke: var(--neutral-900);
+}
+
+.suggestion-heading:has(.suggesties-popover:popover-open) button .icon :deep(path) {
     stroke: var(--blue);
 }
 
@@ -196,10 +196,13 @@ main .suggestions>div button .icon :deep(path) {
 .suggesties-popover {
     width: min(14rem, calc(100vw - 2rem));
     padding: .875rem;
-    border-radius: .75rem 0 .75rem .75rem;
+    border-radius: 1rem;
     background: var(--neutral-100);
     border: none;
-    box-shadow: 0 5px 10px rgba(0, 0, 0, .2);
+    outline: 1px solid #fff;
+    box-shadow:
+        inset 0 4px 20px rgba(0, 0, 0, 0.025),
+        0 4px 20px rgba(0, 0, 0, 0.05);
 }
 
 .suggesties-popover div {
@@ -237,18 +240,6 @@ main .suggestions>div button .icon :deep(path) {
         margin: .5rem 0;
         translate: -4px 2px;
         overflow: visible;
-    }
-
-    .suggesties-popover::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        right: 0;
-        width: .75rem;
-        height: .75rem;
-        background: inherit;
-        translate: calc(50% * (1 - sqrt(2))) -50%;
-        rotate: 45deg;
     }
 }
 
@@ -346,7 +337,7 @@ main .suggestions div>h2.thinking {
 main .suggestions .suggestions-list li a {
     position: relative;
     display: grid;
-    grid-template-columns: max-content 22ch 1fr max-content;
+    grid-template-columns: max-content minmax(0, 22ch) 1fr max-content;
     align-items: center;
     gap: .75rem;
     padding: .875rem;

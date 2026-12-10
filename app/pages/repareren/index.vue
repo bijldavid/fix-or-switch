@@ -4,39 +4,41 @@
 
         <section id="repair-options" class="options" :class="{ 'options--collapsed': !isOptionsExpanded }">
             <header>
-                <button
-                    class="options-toggle"
-                    :class="{ 'options-toggle--collapsed': !isOptionsExpanded }"
+                <button class="options-toggle" :class="{ 'options-toggle--collapsed': !isOptionsExpanded }"
                     type="button"
                     :aria-label="isOptionsExpanded ? 'Verklein reparatie opties' : 'Vergroot reparatie opties'"
-                    :aria-expanded="isOptionsExpanded"
-                    aria-controls="repair-company-list"
-                    @pointerdown="onHandlePointerDown"
-                    @pointerup="onHandlePointerUp"
-                    @pointercancel="onHandlePointerCancel"
-                    @click="onHandleClick"
-                >
+                    :aria-expanded="isOptionsExpanded" aria-controls="repair-company-list"
+                    @pointerdown="onHandlePointerDown" @pointerup="onHandlePointerUp"
+                    @pointercancel="onHandlePointerCancel" @click="onHandleClick">
                     <Icon name="tabler:chevron-compact-down" class="icon" aria-hidden="true" />
                 </button>
-                <h2>Reparatie opties</h2>
+                <div class="options-heading">
+                    <h2>Reparatie opties</h2>
+                    <button type="button" class="filter-toggle" popovertarget="repair-filters"
+                        aria-controls="repair-filters" aria-label="Filters openen">
+                        <Icon name="tabler:adjustments-horizontal" class="icon" aria-hidden="true" />
+                    </button>
+                </div>
 
-                <fieldset class="filters">
+                <fieldset id="repair-filters" class="filters" popover="auto">
                     <legend class="visually-hidden">Filter opties</legend>
 
-                    <div v-for="f in filterConfig" :key="f.id" class="select-field">
-                        <label :for="f.id" class="visually-hidden">{{ f.label }}</label>
-                        <Icon :name="f.icon" class="select-icon icon" aria-hidden="true" />
-
-                        <select :id="f.id" v-model="filters[f.id]" @change="resetFilter(f.id, $event)">
-                            <option :value="null" selected disabled hidden>{{ f.label }}</option>
-                            <option value="">Alles</option>
-                            <option v-for="o in f.options" :key="o.value" :value="o.value">
-                                {{ o.label }}
-                            </option>
-                        </select>
-
-                        <Icon name="tabler:chevron-down" class="select-chevron icon" aria-hidden="true" />
-                    </div>
+                    <fieldset v-for="f in filterConfig" :key="f.id" class="filter-group">
+                        <legend>
+                            <Icon :name="f.icon" class="icon" aria-hidden="true" />
+                            <span>{{ f.label }}</span>
+                        </legend>
+                        <label class="filter-option">
+                            <input v-model="filters[f.id]" class="visually-hidden" type="radio" :name="f.id"
+                                :value="null">
+                            <span>Alles</span>
+                        </label>
+                        <label v-for="o in f.options" :key="o.value" class="filter-option">
+                            <input v-model="filters[f.id]" class="visually-hidden" type="radio" :name="f.id"
+                                :value="o.value">
+                            <span>{{ o.label }}</span>
+                        </label>
+                    </fieldset>
                 </fieldset>
             </header>
 
@@ -147,15 +149,6 @@ function onHandleClick(event) {
     toggleOptions()
 }
 
-function resetFilter(id, event) {
-    const select = event.target
-    if (select.value !== '') return
-
-    filters[id] = null
-    // Reset ook de native select als het filter al uit stond.
-    select.selectedIndex = 0
-}
-
 const filterConfig = [
     {
         id: 'afstand',
@@ -230,14 +223,14 @@ main .options {
     margin-top: auto;
     margin-left: calc(var(--inline-padding) * -1);
     margin-bottom: calc(var(--block-padding) * -1);
-    height: 23rem;
+    height: 22rem;
     overflow-x: hidden;
     overflow-y: auto;
     transition: height .25s ease;
 }
 
 main .options.options--collapsed {
-    height: 12rem;
+    height: 10rem;
 }
 
 /* main .options * {
@@ -254,6 +247,34 @@ main .options header {
     padding-top: var(--block-padding);
     padding-inline: var(--inline-padding);
     background: var(--neutral-200);
+}
+
+main .options header .options-heading {
+    display: flex;
+    align-items: center;
+}
+
+main .options header .filter-toggle {
+    position: relative;
+    display: grid;
+    place-items: center;
+    margin-left: auto;
+    color: var(--neutral-900);
+    isolation: isolate;
+    z-index: 1;
+}
+
+main .options header:has(.filters:popover-open) .filter-toggle {
+    color: var(--blue);
+}
+
+main .options header:has(.filters:popover-open) .filter-toggle .icon :deep(path) {
+    stroke: var(--blue);
+}
+
+main .options header .filter-toggle .icon {
+    width: 1.25rem;
+    height: 1.25rem;
 }
 
 main .options header::after {
@@ -299,76 +320,102 @@ main .options header .options-toggle--collapsed {
 }
 
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - */
-/* SELECT                                              */
+/* FILTERS                                             */
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 main .options .filters {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+    width: min(24rem, calc(100vw - 2 * var(--inline-padding)));
+    max-height: min(65dvh, 32rem);
+    overflow-y: auto;
+}
+
+main .options .filters:popover-open {
     display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: .375rem;
-    margin-block-start: .875rem;
 }
 
-.filters .select-field {
-    display: flex;
-    align-items: center;
-    margin: 0;
-    max-inline-size: 100%;
-}
-
-.filters select {
-    field-sizing: content;
-    padding: .25rem 1.125rem .2rem 1.375rem;
-    border-radius: .25rem;
-    color: var(--neutral-900);
-}
-
-.filters .select-icon {
+main .options .filters[popover] {
     position: absolute;
-    inset-inline-start: .375rem;
-    inset-block-start: 50%;
-    translate: 0 -50%;
-    width: .75rem;
-    height: .75rem;
+    inset: auto;
+    margin: .5rem 0;
+    padding: 1rem;
+    border: 0;
+    border-radius: 1rem;
+    background: var(--neutral-100);
+    outline: 1px solid #fff;
+    box-shadow:
+        inset 0 4px 20px rgba(0, 0, 0, 0.025),
+        0 4px 20px rgba(0, 0, 0, 0.05);
+}
+
+@supports (position-area: bottom span-left) {
+    main .options .filters[popover] {
+        position-area: bottom span-left;
+        position-try-fallbacks: flip-block;
+        translate: 0 2px;
+    }
+}
+
+.filters .filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .375rem;
+    border: 0;
+}
+
+.filters .filter-group legend {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    width: 100%;
+    margin-bottom: .5rem;
     color: var(--neutral-900);
-    pointer-events: none;
+    font-family: cal-sans-ui, sans-serif;
+    font-size: var(--p-size);
+    font-weight: 500;
 }
 
-.filters .select-chevron {
-    right: .375rem;
-    width: .625rem;
-    height: .625rem;
+.filters .filter-group legend .icon {
+    width: 1rem;
+    height: 1rem;
 }
 
-.filters .icon :deep(path) {
-    stroke-width: 1px;
+.filters .filter-option {
+    position: relative;
+    cursor: pointer;
 }
 
-@supports (appearance: base-select) and selector(::picker(select)) {
-    .filters select::picker(select) {
-        position-area: block-end span-inline-end;
-        position-try-fallbacks: flip-inline;
-        inline-size: max(8rem, anchor-size(width));
-        max-inline-size: calc(100vw - 2 * var(--inline-padding));
-        max-block-size: 100%;
-        margin-block: .2rem 0;
-        padding: .2rem;
-        border-radius: .25rem;
-        overflow-y: auto;
-        box-shadow: 0 4px 12px rgb(0 0 0 / 8%);
-    }
+.filters .filter-option span {
+    display: block;
+    padding: .4rem .625rem;
+    border: 1px solid var(--neutral-300);
+    border-radius: 5px;
+    background: var(--neutral-100);
+    color: var(--neutral-900);
+    font-family: cal-sans-ui, sans-serif;
+    font-weight: 400;
+    font-size: var(--p-size);
+    line-height: 1.2;
+    transition: background-color .15s ease, border-color .15s ease;
+}
 
-    .filters option {
-        margin-block: .1rem;
-        padding: .375rem .375rem .375rem 1.375rem;
-        border-radius: .2rem;
-    }
+.filters .filter-option input:checked+span {
+    border-color: var(--blue);
+    background: var(--blue-accent);
+}
 
-    .filters option::checkmark {
-        left: .375rem;
-        font-size: .75rem;
-    }
+.filters .filter-option input:focus-visible+span {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+}
+
+.filters .filter-option input {
+    position: absolute;
+    inset: 0;
+    cursor: pointer;
 }
 
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - */
@@ -508,10 +555,10 @@ main .options ul li .company-card .company-labels .company-info .company-descrip
 
 main .map-container {
     position: absolute;
-    top: -3rem;
+    top: -5rem;
     left: 0;
     width: calc(100% + (var(--inline-padding) * 2));
-    height: 30rem;
+    height: 35rem;
     margin-left: calc(var(--inline-padding) * -1);
     overflow: hidden;
 }

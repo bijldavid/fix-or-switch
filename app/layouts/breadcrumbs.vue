@@ -34,7 +34,7 @@ main {
 
 .persistent-ticket {
     z-index: 2;
-    padding-top: 2rem;
+    padding-top: 1.33rem;
     margin-bottom: 1.5rem;
 }
 
