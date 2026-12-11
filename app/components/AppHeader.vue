@@ -4,12 +4,13 @@
             <button type="button" class="back-button shadow" @click="navigateBack">
                 <Icon name="tabler:chevron-left" class="icon back-chevron" aria-label="Back" />
             </button>
-            <h1>Nieuwe sessie</h1>
+            <h1>{{ route.meta.headerTitle ?? 'Nieuwe sessie' }}</h1>
         </nav>
     </header>
 </template>
 
 <script setup>
+const route = useRoute()
 const { navigateBack } = useBackNavigation()
 </script>
 

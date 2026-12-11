@@ -206,21 +206,40 @@ svg path {
     border-radius: .875rem;
 }
 
-.btn::after {
+.btn-primary {
+    background: var(--blue);
+    color: var(--neutral-100);
+}
+
+.btn-primary::after {
     content: "";
     position: absolute;
     right: .875rem;
     width: 1rem;
     height: 1rem;
-    background-image: url('/images/right-arrow.png');
+    background-image: url('/images/arrow-right.png');
     background-size: 80%;
     background-position: center;
     background-repeat: no-repeat;
 }
 
-.btn-primary {
-    background: var(--blue);
-    color: var(--neutral-100);
+.btn-secondary {
+    background: var(--neutral-300);
+    border: 1px solid var(--neutral-400);
+    color: var(--neutral-900);
+    padding-left: 2.875rem;
+}
+
+.btn-secondary::after {
+    content: "";
+    position: absolute;
+    left: .875rem;
+    width: 1rem;
+    height: 1rem;
+    background-image: url('/images/arrow-left.png');
+    background-size: 80%;
+    background-position: center;
+    background-repeat: no-repeat;
 }
 
 .btn-disabled {

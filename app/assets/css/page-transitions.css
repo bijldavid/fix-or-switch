@@ -70,7 +70,8 @@
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 .app-shell.page-slide-back {
-    z-index: 1;
+    z-index: 2;
+    isolation: isolate;
 }
 
 #__nuxt:has(> .app-shell.page-slide-back, > .app-shell.page-slide-forward) {
@@ -79,6 +80,11 @@
 
 #__nuxt:has(> .app-shell.page-slide-back, > .app-shell.page-slide-forward) > .app-shell {
     grid-area: 1 / 1;
+}
+
+#__nuxt:has(> .app-shell.page-slide-back) > .app-shell:not(.page-slide-back) {
+    z-index: 1;
+    isolation: isolate;
 }
 
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - */
@@ -91,6 +97,7 @@
 }
 
 .app-shell.page-slide-forward.page-slide-leave-active {
+    transition: none;
     animation: page-slide-forward-hold var(--page-slide-duration) steps(1, end) forwards;
 }
 
@@ -145,7 +152,12 @@ body:has(.app-shell.page-slide-back) .page-container:has(> .page-slide-leave-act
     animation: ticket-page-slide-in-left var(--page-slide-duration) cubic-bezier(0.32, 0.72, 0, 1) forwards;
 }
 
+.app-shell.page-slide-back.page-slide-leave-to {
+    transform: translateX(100%);
+}
+
 .app-shell.page-slide-back.page-slide-leave-active {
+    transition: none;
     animation: page-shell-slide-out-right var(--page-slide-duration) cubic-bezier(0.32, 0.72, 0, 1) forwards;
 }
 
@@ -227,6 +239,10 @@ main.home .hero .island search .field {
     }
 
     #__nuxt:has(> .app-shell.page-slide-forward) > .app-shell.page-slide-enter-active {
+        animation: none;
+    }
+
+    .app-shell.page-slide-forward.page-slide-leave-active {
         animation: none;
     }
 

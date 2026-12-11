@@ -33,19 +33,32 @@ function prepareBackTransition(button, router, destination) {
     const shell = button.closest('.app-shell')
     if (!shell) return
 
+    const currentLayout = router.currentRoute.value.meta.layout ?? 'default'
+    const destinationLayout = router.resolve(destination).meta.layout ?? 'default'
+    const isFullShellBack = currentLayout !== destinationLayout
+
     shell.classList.add('page-slide-back')
     let waitingForBackNavigation = true
     let removeNavigationGuard
+    let removeNavigationAfter
 
-    const clearTransitionMarker = () => {
-        shell.classList.remove('page-slide-back')
+    const removeNavigationListeners = () => {
         shell.removeEventListener('animationend', onAnimationEnd)
         removeNavigationGuard?.()
+        removeNavigationAfter?.()
+    }
+
+    const clearTransitionMarker = () => {
+        if (!isFullShellBack || waitingForBackNavigation) {
+            shell.classList.remove('page-slide-back')
+        }
+        removeNavigationListeners()
     }
 
     const onAnimationEnd = (event) => {
-        if (event.animationName === 'page-slide-out-right'
-            || event.animationName === 'page-shell-slide-out-right') {
+        if (event.animationName === 'page-shell-slide-out-right') {
+            removeNavigationListeners()
+        } else if (event.animationName === 'page-slide-out-right' && !isFullShellBack) {
             clearTransitionMarker()
         }
     }
@@ -57,6 +70,13 @@ function prepareBackTransition(button, router, destination) {
         }
 
         clearTransitionMarker()
+    })
+
+    removeNavigationAfter = router.afterEach((_to, _from, failure) => {
+        if (failure) {
+            shell.classList.remove('page-slide-back')
+            removeNavigationListeners()
+        }
     })
 
     shell.addEventListener('animationend', onAnimationEnd)

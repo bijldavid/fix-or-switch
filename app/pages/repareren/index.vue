@@ -44,7 +44,8 @@
 
             <ul id="repair-company-list">
                 <li v-for="company in filteredRepairs" :key="company.id">
-                    <NuxtLink class="company-card shadow" :to="`/repareren/${company.id}`">
+                    <NuxtLink class="company-card shadow" :to="`/repareren/${company.id}`"
+                        @click.capture="prepareDetailTransition">
                         <div class="company-labels">
                             <div class="company-info">
                                 <img v-if="company.logo" :src="company.logo" :alt="`Logo van ${company.name}`">
@@ -86,7 +87,6 @@
                     </NuxtLink>
                 </li>
             </ul>
-
         </section>
     </main>
 </template>
@@ -110,6 +110,12 @@ let ignoreNextPointerClick = false
 
 function toggleOptions() {
     isOptionsExpanded.value = !isOptionsExpanded.value
+}
+
+function prepareDetailTransition(event) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
+
+    event.currentTarget.closest('.app-shell')?.classList.add('page-slide-forward')
 }
 
 function onHandlePointerDown(event) {
@@ -255,6 +261,7 @@ main .options header .options-heading {
 }
 
 main .options header .filter-toggle {
+    anchor-name: --repair-filter-toggle;
     position: relative;
     display: grid;
     place-items: center;
@@ -337,6 +344,7 @@ main .options .filters:popover-open {
 }
 
 main .options .filters[popover] {
+    position-anchor: --repair-filter-toggle;
     position: absolute;
     inset: auto;
     margin: .5rem 0;
@@ -485,6 +493,7 @@ main .options ul li .company-card .company-labels .label-container>div p {
 }
 
 main .options ul li .company-card .company-labels .company-info {
+    position: relative;
     display: flex;
     gap: .5rem;
     width: 100%;
@@ -508,11 +517,12 @@ main .options ul li .company-card .company-labels .company-info .company-logo {
 }
 
 main .options ul li .company-card .company-labels .company-info .rating {
+    position: absolute;
+    top: 0;
+    right: 0;
     display: flex;
     align-items: center;
-    align-self: flex-start;
     gap: .25rem;
-    margin-left: auto;
     color: var(--neutral-900);
 }
 

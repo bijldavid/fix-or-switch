@@ -112,7 +112,7 @@ onBeforeUnmount(() => map?.remove())
 .map-reset {
     position: absolute;
     z-index: 2;
-    top: 2rem;
+    top: 4rem;
     left: var(--inline-padding);
     display: grid;
     place-items: center;
@@ -121,6 +121,12 @@ onBeforeUnmount(() => map?.remove())
     border-radius: 50%;
     background: var(--neutral-100);
     color: var(--neutral-900);
+}
+
+.map-reset svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--blue)
 }
 
 .map-message {
