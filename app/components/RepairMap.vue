@@ -24,8 +24,8 @@ const props = defineProps({
 const mapElement = ref(null)
 const ready = ref(false)
 const unavailable = ref(false)
-const center = [4.895, 52.320]
-const overviewZoom = 11.5
+const center = [4.895, 52.380]
+const overviewZoom = 11;
 let map
 let bounds
 

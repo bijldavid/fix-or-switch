@@ -203,11 +203,13 @@ const formatDistance = distanceKm =>
 <style scoped>
 main {
     position: relative;
-    display: flex;
+    display: grid;
     flex: 1;
-    flex-direction: column;
-    gap: 1.5rem;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 2fr);
     padding-bottom: 0;
+    margin-top: -5rem;
+    transition: grid-template-rows 250ms ease;
 }
 
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - */
@@ -220,28 +222,20 @@ main .options {
     display: flex;
     flex-direction: column;
     gap: 1rem;
+    height: calc(100% + var(--block-padding));
     background-color: var(--neutral-200);
-    border-radius: 1.25rem 1.25rem 0 0;
+    border-radius: 2rem 2rem 0 0;
     box-shadow: 0 -5px 20px rgba(0, 0, 0, .15);
     width: calc(100% + (var(--inline-padding) * 2));
-    padding: var(--block-padding) var(--inline-padding);
-    padding-top: 0;
-    margin-top: auto;
+    padding-inline: var(--inline-padding);
     margin-left: calc(var(--inline-padding) * -1);
-    margin-bottom: calc(var(--block-padding) * -1);
-    height: 22rem;
-    overflow-x: hidden;
-    overflow-y: auto;
-    transition: height .25s ease;
+    overflow: hidden;
+    min-height: 0;
 }
 
-main .options.options--collapsed {
-    height: 10rem;
+main:has(.options--collapsed) {
+    grid-template-rows: minmax(0, 10fr) minmax(0, 2fr);
 }
-
-/* main .options * {
-    outline: 1px red solid;
-} */
 
 main .options header {
     position: sticky;
@@ -433,7 +427,10 @@ main .options .filters[popover] {
 main .options ul {
     display: flex;
     flex-direction: column;
+    flex: 1;
     gap: .5rem;
+    min-height: 0;
+    overflow-y: auto;
 }
 
 main .options ul li .company-card .icon {
@@ -564,13 +561,10 @@ main .options ul li .company-card .company-labels .company-info .company-descrip
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 main .map-container {
-    position: absolute;
-    top: -5rem;
-    left: 0;
+    position: relative;
     width: calc(100% + (var(--inline-padding) * 2));
-    height: 35rem;
+    height: calc(100% + 2rem);
     margin-left: calc(var(--inline-padding) * -1);
-    overflow: hidden;
 }
 
 main .map-container::after {
