@@ -11,19 +11,22 @@
 </template>
 
 <script setup>
+import { formatRating } from '~/data/repair-companies.js'
 import { navigateTo } from '#app'
 import 'maplibre-gl/dist/maplibre-gl.css'
 
 const props = defineProps({
     companies: { type: Array, required: true },
+    visibleCompanies: { type: Array, required: true },
 })
-const emit = defineEmits(['select'])
+const emit = defineEmits(['select', 'clear'])
 
 const mapElement = ref(null)
 const ready = ref(false)
 const unavailable = ref(false)
 const center = [4.895, 52.380]
-const overviewZoom = 11;
+const overviewZoom = 11
+const dots = new Map()
 let map
 let bounds
 let pendingSelection
@@ -35,42 +38,32 @@ function animateSelection() {
     const selection = pendingSelection
     if (!selection) return
 
-    if (!selection.resizeComplete) map.resize()
+    map.resize()
 
     const progress = Math.min((performance.now() - selection.startedAt) / selection.duration, 1)
     const easedProgress = 1 - Math.pow(1 - progress, 3)
-    map.setCenter([
-        selection.start.lng + (selection.target.lng - selection.start.lng) * easedProgress,
-        selection.start.lat + (selection.target.lat - selection.start.lat) * easedProgress,
-    ])
-    selection.centered = progress === 1
+    // On short maps leave room for the ticket and popup above the pin, and the panel below it.
+    const height = mapElement.value.clientHeight
+    const offsetY = Math.max(0, Math.min(160, height - 48) - height / 2)
+    map.easeTo({
+        center: [
+            selection.start.lng + (selection.target.lng - selection.start.lng) * easedProgress,
+            selection.start.lat + (selection.target.lat - selection.start.lat) * easedProgress,
+        ],
+        offset: [0, offsetY * easedProgress],
+        duration: 0,
+    })
 
-    if (selection.resizeComplete && selection.centered) {
-        showPendingPopup()
+    const resizing = mainElement.getAnimations().some(animation => animation.transitionProperty === 'grid-template-rows')
+    if (progress === 1 && !resizing) {
+        activePopup = selection.popup
+        pendingSelection = null
         selectionFrame = null
+        activePopup.addTo(map)
         return
     }
 
     selectionFrame = requestAnimationFrame(animateSelection)
-}
-
-function showPendingPopup() {
-    if (!pendingSelection?.resizeComplete || !pendingSelection.centered) return
-
-    activePopup = pendingSelection.popup
-    pendingSelection = null
-    activePopup.addTo(map)
-}
-
-function onMainTransitionEnd(event) {
-    if (event.propertyName !== 'grid-template-rows' || !pendingSelection) return
-
-    const selection = pendingSelection
-    map.resize()
-    if (pendingSelection !== selection) return
-
-    selection.resizeComplete = true
-    if (selectionFrame === null) selectionFrame = requestAnimationFrame(animateSelection)
 }
 
 function getMainTransitionDuration() {
@@ -114,7 +107,7 @@ function createCompanyPopupContent(company) {
 
     const rating = document.createElement('span')
     rating.className = 'repair-map-popup-rating'
-    rating.setAttribute('aria-label', `Beoordeling ${company.rating} van 5`)
+    rating.setAttribute('aria-label', `Beoordeling ${formatRating(company.rating)} van 5`)
 
     const stars = document.createElement('span')
     stars.className = 'repair-map-popup-stars'
@@ -123,20 +116,22 @@ function createCompanyPopupContent(company) {
         const star = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
         star.setAttribute('viewBox', '0 0 24 24')
         star.setAttribute('focusable', 'false')
-        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
-        path.setAttribute(
-            'd',
-            'm8.243 7.34l-6.38.925l-.113.023a1 1 0 0 0-.44 1.684l4.622 4.499l-1.09 6.355l-.013.11a1 1 0 0 0 1.464.944l5.706-3l5.693 3l.1.046a1 1 0 0 0 1.352-1.1l-1.091-6.355l4.624-4.5l.078-.085a1 1 0 0 0-.633-1.62l-6.38-.926l-2.852-5.78a1 1 0 0 0-1.794 0z',
-        )
-        star.append(path)
+        // Tabler star. Only clip the fill, keeping the complete outline visible.
+        const outline = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+        outline.setAttribute('d', 'm12 17.75l-6.172 3.245l1.179-6.873l-5-4.867l6.9-1l3.086-6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873z')
+        const fill = outline.cloneNode()
+        outline.setAttribute('fill', 'none')
+        outline.setAttribute('stroke', 'currentColor')
+        outline.setAttribute('stroke-width', '2')
+        outline.setAttribute('stroke-linejoin', 'round')
+        const fraction = Math.max(0, Math.min(1, company.rating - index))
+        fill.style.clipPath = `inset(0 ${100 - fraction * 100}% 0 0)`
+        star.append(fill, outline)
         stars.append(star)
     }
 
     const score = document.createElement('span')
-    score.textContent = company.rating.toLocaleString('nl-NL', {
-        minimumFractionDigits: 1,
-        maximumFractionDigits: 1,
-    })
+    score.textContent = formatRating(company.rating)
 
     rating.append(stars, score)
     details.append(name, category, rating)
@@ -155,51 +150,49 @@ function createCompanyPopupContent(company) {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
 
         event.preventDefault()
-        mainElement?.closest('.app-shell')?.classList.add('page-slide-forward')
         navigateTo(href)
     })
 
     return link
 }
 
-function resetView() {
-    map.fitBounds(bounds, { padding: 48, maxZoom: overviewZoom, duration: 0 })
-}
-
-function centerOnCompany(coordinates, popup) {
+function clearSelection() {
     cancelAnimationFrame(selectionFrame)
     selectionFrame = null
     pendingSelection = null
+    if (activePopup) activePopup.remove()
+    else emit('clear')
+}
+
+function resetView() {
+    clearSelection()
+    map.fitBounds(bounds, { padding: 48, maxZoom: overviewZoom, duration: 0 })
+}
+
+function centerOnCompany(company, popup) {
+    clearSelection()
     map.stop()
-    activePopup?.remove()
-    activePopup = null
-
-    const target = { lng: coordinates[0], lat: coordinates[1] }
-    const options = mainElement?.querySelector('.options')
-    const resizeInProgress = mainElement?.getAnimations()
-        .some(animation => animation.transitionProperty === 'grid-template-rows')
-    const resizeExpected = options && (
-        !options.classList.contains('options--collapsed') || resizeInProgress
-    )
-    const centered = map.getCenter().distanceTo(target) < 1
-
+    const [lng, lat] = company.mapCoordinates
     pendingSelection = {
-        target,
+        target: { lng, lat },
         start: map.getCenter(),
         popup,
         startedAt: performance.now(),
-        duration: getMainTransitionDuration(),
-        resizeComplete: !resizeExpected,
-        centered,
+        duration: Math.max(1, getMainTransitionDuration()),
     }
-    emit('select')
+    emit('select', company.id)
+    selectionFrame = requestAnimationFrame(animateSelection)
+}
 
-    if (!resizeExpected && centered) {
-        showPendingPopup()
-    } else {
-        selectionFrame = requestAnimationFrame(animateSelection)
+function updateVisibleCompanies() {
+    const visibleIds = new Set(props.visibleCompanies.map(company => company.id))
+    for (const [id, { dot, popup }] of dots) {
+        dot.hidden = !visibleIds.has(id)
+        if (dot.hidden && (popup === activePopup || popup === pendingSelection?.popup)) clearSelection()
     }
 }
+
+watch(() => props.visibleCompanies, updateVisibleCompanies)
 
 onMounted(async () => {
     try {
@@ -207,7 +200,6 @@ onMounted(async () => {
         if (!mapElement.value) return
 
         mainElement = mapElement.value.closest('main')
-        mainElement?.addEventListener('transitionend', onMainTransitionEnd)
 
         map = new Map({
             container: mapElement.value,
@@ -253,7 +245,13 @@ onMounted(async () => {
                 .setLngLat(company.mapCoordinates)
                 .setDOMContent(createCompanyPopupContent(company))
 
-            dot.addEventListener('click', () => centerOnCompany(company.mapCoordinates, popup))
+            dots.set(company.id, { dot, popup })
+            popup.on('close', () => {
+                if (activePopup !== popup) return
+                activePopup = null
+                emit('clear')
+            })
+            dot.addEventListener('click', () => centerOnCompany(company, popup))
 
             new Marker({ element: dot })
                 .setLngLat(company.mapCoordinates)
@@ -261,6 +259,7 @@ onMounted(async () => {
 
             bounds.extend(company.mapCoordinates)
         }
+        updateVisibleCompanies()
         resetView()
     } catch {
         if (mapElement.value) unavailable.value = true
@@ -269,7 +268,12 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
     cancelAnimationFrame(selectionFrame)
-    mainElement?.removeEventListener('transitionend', onMainTransitionEnd)
+})
+
+onUnmounted(async () => {
+    // Vue unmounts before the outgoing page has finished sliding off screen.
+    const leaving = mainElement?.closest('[class*="-leave-active"]')
+    if (leaving) await Promise.allSettled(leaving.getAnimations().map(animation => animation.finished))
     map?.remove()
 })
 </script>
@@ -311,6 +315,13 @@ onBeforeUnmount(() => {
     width: 1.25rem;
     height: 1.25rem;
     color: var(--blue)
+}
+
+@media (max-height: 700px) {
+    .map-canvas:has(.maplibregl-popup) + .map-reset {
+        top: auto;
+        bottom: 2.5rem;
+    }
 }
 
 .map-message {
@@ -396,6 +407,12 @@ onBeforeUnmount(() => {
     padding: .75rem;
     color: var(--neutral-900);
     text-decoration: none;
+}
+
+@media (max-height: 620px) {
+    :deep(.repair-map-popup) {
+        padding-block: .25rem;
+    }
 }
 
 :deep(.repair-map-popup:focus-visible) {

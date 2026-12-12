@@ -1,6 +1,7 @@
 import { onMounted, ref, watch } from 'vue'
 
 export const sessionDataKeys = {
+    item: 'fix-or-switch:item',
     situation: 'fix-or-switch:situation',
     frequency: 'fix-or-switch:frequency',
     brand: 'fix-or-switch:brand',
@@ -20,17 +21,29 @@ export function clearSessionData() {
 
 export function useSessionStorage(key, initialValue = '') {
     const value = ref(initialValue)
+    if (import.meta.server) return value
 
-    if (import.meta.client) {
-        watch(value, storedValue => {
-            window.sessionStorage.setItem(key, storedValue)
-        }, { flush: 'sync' })
-
-        onMounted(() => {
-            const storedValue = window.sessionStorage.getItem(key)
-            if (storedValue !== null) value.value = storedValue
-        })
+    function restore() {
+        const stored = window.sessionStorage.getItem(key)
+        if (stored === null) return
+        if (typeof initialValue === 'string') {
+            value.value = stored
+            return
+        }
+        try {
+            const parsed = JSON.parse(stored)
+            if (Array.isArray(parsed)) value.value = parsed
+        } catch {
+            window.sessionStorage.removeItem(key)
+        }
     }
+
+    if (useNuxtApp().isHydrating) onMounted(restore)
+    else restore()
+
+    watch(value, stored => {
+        window.sessionStorage.setItem(key, typeof stored === 'string' ? stored : JSON.stringify(stored))
+    }, { flush: 'sync' })
 
     return value
 }

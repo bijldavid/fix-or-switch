@@ -1,26 +1,39 @@
 <template>
     <header>
         <nav>
-            <button type="button" class="back-button shadow" @click="navigateBack">
+            <button type="button" class="back-button shadow" @click="$emit('back')">
                 <Icon name="tabler:chevron-left" class="icon back-chevron" aria-label="Back" />
             </button>
-            <h1>{{ route.meta.headerTitle ?? 'Nieuwe sessie' }}</h1>
+            <h1>{{ headerTitle }}</h1>
         </nav>
     </header>
 </template>
 
 <script setup>
+defineEmits(['back'])
 const route = useRoute()
-const { navigateBack } = useBackNavigation()
+const router = useRouter()
+
+function getTitle(page) {
+    const title = page.meta.headerTitle
+    return typeof title === 'function' ? title(page) : title
+}
+
+const headerTitle = computed(() => {
+    const { parentPage } = route.meta
+    if (!parentPage) return getTitle(route)
+
+    // Resolve from this route so the parent uses the same slug, even on a direct link.
+    const parent = router.resolve({ name: parentPage }, route)
+    return `${getTitle(parent)} › ${getTitle(route)}`
+})
 </script>
 
 <style scoped>
 header {
-    position: sticky;
-    top: 0;
+    position: relative;
     z-index: 10;
-    left: 0;
-    width: 100%;
+    margin-inline: var(--inline-padding);
 }
 
 header::before {
@@ -30,7 +43,8 @@ header::before {
     left: calc(-1 * var(--inline-padding));
     width: calc(100% + (2 * var(--inline-padding)));
     height: calc(100% + (2 * var(--block-padding)));
-    background: linear-gradient(var(--neutral-200) 60%, transparent);
+    background: linear-gradient(var(--neutral-200) calc(100% - var(--block-padding)), transparent);
+    pointer-events: none;
 }
 
 header nav {
@@ -56,6 +70,7 @@ header nav > :nth-child(3) {
 }
 
 header nav h1 {
+    text-align: center;
     font-family: cal-sans-ui, sans-serif;
     font-size: var(--p-size);
     font-weight: 300;

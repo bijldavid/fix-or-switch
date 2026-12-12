@@ -1,5 +1,5 @@
 <template>
-    <div class="page-content" data-ticket-page>
+    <div class="page-content">
         <main>
             <form id="situatie-form" @submit.prevent="showSuggestions">
                 <fieldset>
@@ -8,9 +8,7 @@
                     <div class="select-field">
                         <select id="situatie" name="situatie" v-model="situatie" required>
                             <option value="" selected disabled hidden>Kies een situatie</option>
-                            <option value="optie0">Mijn boormachine is kapot</option>
-                            <option value="optie1">Ik wil mijn huidige boormachine vervangen</option>
-                            <option value="optie2">Ik heb nog geen boormachine</option>
+                            <option v-for="(label, value) in situationLabels" :key="value" :value="value">{{ label }}</option>
                         </select>
                         <Icon name="tabler:chevron-down" class="select-chevron" aria-hidden="true" />
                     </div>
@@ -19,14 +17,14 @@
                 <fieldset v-if="situatie === 'optie0'">
                     <legend class="visually-hidden">Merk</legend>
                     <label for="merk">Merk of model <span>Optioneel</span></label>
-                    <textarea id="merk" name="merk" rows="3" placeholder="Bijv. Bosch EasyDrill"
+                    <textarea id="merk" name="merk" rows="3" placeholder="Vul het merk of model in"
                         v-model="merk"></textarea>
                 </fieldset>
 
                 <fieldset v-if="situatie === 'optie0'">
                     <legend class="visually-hidden">Stuk</legend>
                     <label for="stuk">Wat is er stuk? <span>Optioneel</span></label>
-                    <textarea id="stuk" name="stuk" rows="3" placeholder="Bijv. Accu laadt niet op"
+                    <textarea id="stuk" name="stuk" rows="3" placeholder="Beschrijf wat er misgaat"
                         v-model="stuk"></textarea>
                 </fieldset>
 
@@ -34,13 +32,11 @@
 
                 <fieldset>
                     <legend class="visually-hidden">Frequentie</legend>
-                    <label for="frequentie">Hoe vaak heb je de boormachine nodig?</label>
+                    <label for="frequentie">Hoe vaak heb je jouw {{ product }} nodig?</label>
                     <div class="select-field">
                         <select id="frequentie" name="frequentie" v-model="frequentie" required>
                             <option value="" selected disabled hidden>Geef een tijdsindicatie</option>
-                            <option value="optie0">Eenmalig</option>
-                            <option value="optie1">Regelmatig</option>
-                            <option value="optie2">Vaak</option>
+                            <option v-for="(label, value) in frequencyLabels" :key="value" :value="value">{{ label }}</option>
                         </select>
                         <Icon name="tabler:chevron-down" class="select-chevron" aria-hidden="true" />
                     </div>
@@ -67,6 +63,7 @@
 <script setup>
 import { sessionDataKeys } from '~/composables/useSessionStorage'
 
+const { product, situationLabels } = useSelectedItem()
 const situatie = useSessionStorage(sessionDataKeys.situation)
 const frequentie = useSessionStorage(sessionDataKeys.frequency)
 const merk = useSessionStorage(sessionDataKeys.brand)
@@ -80,10 +77,8 @@ function showSuggestions() {
 
 definePageMeta({
     layout: 'breadcrumbs',
+    headerTitle: 'Nieuwe sessie',
     selectedItemTicket: 'summary',
-    pageTransition: {
-        mode: 'default',
-    },
 })
 </script>
 

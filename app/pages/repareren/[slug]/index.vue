@@ -1,58 +1,52 @@
 <template>
     <main>
         <div class="banner">
-            <img src="/images/toolfix.png" alt="Toolfix Amsterdam">
+            <img :src="company.banner ?? defaultBanner" alt="">
         </div>
 
         <section class="company-title">
             <div>
-                <h2>Toolfix Amsterdam</h2>
-                <button class="shadow">
-                    <Icon name="tabler:heart" class="icon" />
+                <h2>{{ company.name }}</h2>
+                <button class="shadow" type="button" aria-label="Favoriet" :aria-pressed="isFavorite"
+                    @click="toggleFavorite(company.id)">
+                    <Icon :name="isFavorite ? 'tabler:heart-filled' : 'tabler:heart'" class="icon" />
                 </button>
             </div>
             <div>
                 <div class="rating">
                     <Icon name="tabler:star-filled" class="icon" />
-                    <p>4.5 <span>(1.500+)</span></p>
+                    <p>{{ formatRating(company.rating) }} <span>({{ formatRatingCount(company.ratingCount) }})</span></p>
                 </div>
-                <p>1,8 km</p>
+                <p>{{ formatDistance(company.distanceKm) }}</p>
             </div>
         </section>
 
         <ul class="actions">
-            <li>
-                <a href="" class="shadow">
-                    <Icon name="tabler:phone" class="icon" />
-                    Bel
+            <li v-for="action in actions" :key="action.id">
+                <a v-if="action.href" :href="action.href" class="shadow">
+                    <Icon :name="action.icon" class="icon" />
+                    {{ action.label }}
                 </a>
-            </li>
-            <li>
-                <a href="" class="shadow">
-                    <Icon name="tabler:map-pin" class="icon" />
-                    Locatie
-                </a>
-            </li>
-            <li>
-                <a href="" class="shadow">
-                    <Icon name="tabler:calendar" class="icon" />
-                    Afspraak
-                </a>
-            </li>
-            <li>
-                <a href="" class="shadow">
-                    <Icon name="tabler:external-link" class="icon" />
-                    Website
-                </a>
+                <template v-else>
+                    <button class="shadow" type="button" :popovertarget="action.id">
+                        <Icon :name="action.icon" class="icon" />
+                        {{ action.label }}
+                    </button>
+                    <div :id="action.id" popover>
+                        <h3>{{ company.name }}</h3>
+                        <p>{{ action.message }}</p>
+                    </div>
+                </template>
             </li>
         </ul>
 
         <section class="company-match">
-            <h3>Waarom Toolfix Amsterdam past</h3>
+            <h3>Waarom {{ company.shortName ?? company.name }} past</h3>
             <ul class="shadow">
-                <li>Je gebruikt je boormachine af en toe</li>
-                <li>Toolfix repareerd accu problemen</li>
-                <li>Toolfix zit op 1,8 km afstand en heeft een korte doorlooptijd</li>
+                <li v-if="frequencyLabels[frequency]">Je hebt je {{ product }} {{ frequencyLabels[frequency].toLowerCase() }} nodig.</li>
+                <li v-else>De prijsindicatie is {{ formatPrice(company, true).toLowerCase() }}.</li>
+                <li>{{ company.benefit }}</li>
+                <li>Op {{ formatDistance(company.distanceKm) }} afstand, met een reparatieduur van {{ formatDuration(company) }}.</li>
             </ul>
         </section>
 
@@ -60,31 +54,12 @@
 
         <section class="company-info">
             <h3>Praktische info</h3>
-            <p>Toolfix Amsterdam helpt bij het repareren van gereedschap en kleine elektrische apparaten. Of het nu gaat
-                om een kapotte accu, een defecte oplader of een technische storing, je kunt hier terecht om je apparaat
-                te laten nakijken en herstellen. De kosten en reparatieduur zijn afhankelijk van het probleem en de
-                benodigde onderdelen.
-            </p>
+            <p>{{ company.description }}</p>
             <ul>
-                <li>
-                    <Icon name="tabler:coin-euro-filled" class="icon" />
-                    <p>Prijsindicatie</p>
-                    <p>€25,00 - 45,00</p>
-                </li>
-                <li>
-                    <Icon name="tabler:clock-filled" class="icon" />
-                    <p>Reparatieduur</p>
-                    <p>1 - 4 dagen</p>
-                </li>
-                <li>
-                    <Icon name="tabler:location-filled" class="icon" />
-                    <p>Afstand</p>
-                    <p>1,8 km</p>
-                </li>
-                <li>
-                    <Icon name="tabler:map-pin-filled" class="icon" />
-                    <p>Adres</p>
-                    <p>Peterstraat 21, Amsterdam</p>
+                <li v-for="info in getPracticalInfo(company)" :key="info.label">
+                    <span class="info-icon"><Icon :name="info.icon" class="icon" aria-hidden="true" /></span>
+                    <p>{{ info.label }}</p>
+                    <p>{{ info.value }}</p>
                 </li>
             </ul>
         </section>
@@ -93,41 +68,66 @@
 
         <section class="reviews">
             <h3>Reviews</h3>
-            <NuxtLink
-                :to="{ name: 'repareren-slug-reviews', params: { slug: route.params.slug } }"
-                @click="prepareReviewTransition"
-            >
-                <p>4.5</p>
+            <NuxtLink :to="{ name: 'repareren-slug-reviews', params: { slug: company.id } }">
+                <p>{{ formatRating(company.rating) }}</p>
                 <div>
-                    <ul>
+                    <ul aria-hidden="true">
                         <li v-for="star in 5" :key="star">
-                            <Icon name="tabler:star-filled" class="icon" />
+                            <Icon :name="starIcon(company.rating, star)" class="icon" />
                         </li>
                     </ul>
-                    <p>1,500+ ratings • 32 reviews</p>
+                    <p>{{ formatRatingCount(company.ratingCount) }} ratings • {{ company.reviewCount }} reviews</p>
                 </div>
                 <Icon name="tabler:chevron-right" class="icon" />
             </NuxtLink>
         </section>
 
-        <button class="btn btn-secondary" type="button">
+        <button class="btn btn-secondary" type="button" @click="showOptions">
             Bekijk andere opties
         </button>
     </main>
 </template>
 
 <script setup>
+import {
+    defaultBanner, formatDistance, formatDuration, formatPrice, formatRating, formatRatingCount,
+    getPracticalInfo, getRepairCompany, starIcon,
+} from '~/data/repair-companies.js'
+
 definePageMeta({
-    layout: 'repair-detail',
-    pageTransition: false,
+    layout: 'breadcrumbs',
+    validate: route => !!getRepairCompany(route.params.slug),
+    headerTitle: route => getRepairCompany(route.params.slug)?.name,
+    parentPage: 'repareren',
 })
 
 const route = useRoute()
+const company = computed(() => getRepairCompany(route.params.slug))
+const router = useRouter()
+const { item, product } = useSelectedItem()
+const frequency = useSessionStorage(sessionDataKeys.frequency)
+const { favorites, toggleFavorite, recordVisit } = useRepairHistory()
+const isFavorite = computed(() => favorites.value.includes(company.value.id))
 
-function prepareReviewTransition(event) {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
+onMounted(() => recordVisit(company.value.id, item.term, frequency.value))
 
-    event.currentTarget.closest('.app-shell')?.classList.add('page-slide-forward')
+const actions = computed(() => {
+    const { phone, address, openingHours, appointment, bookingUrl, website, routeUrl } = company.value
+    return [
+        { id: 'call', label: 'Bel', icon: 'tabler:phone', href: phone && `tel:${phone}`,
+            message: `Geen telefoonnummer beschikbaar in de demo. Open op ${openingHours}.` },
+        { id: 'directions', label: 'Route', icon: 'tabler:map-pin', href: routeUrl,
+            message: `Voorbeeldadres — ${address}` },
+        { id: 'booking', label: 'Afspraak', icon: 'tabler:calendar', href: bookingUrl,
+            message: `Op afspraak · ${appointment}. Online reserveren is niet beschikbaar in de demo.` },
+        { id: 'website', label: 'Website', icon: 'tabler:external-link', href: website,
+            message: 'Voor dit voorbeeldbedrijf is geen website beschikbaar.' },
+    ]
+})
+
+function showOptions() {
+    if (router.options.history.state.back === '/repareren') return router.back()
+    return navigateTo('/repareren')
 }
 </script>
 
@@ -189,13 +189,39 @@ main .company-title>div h2 {
 }
 
 main .company-title>div button {
-    margin-left: auto;
+    flex-shrink: 0;
     height: 1.5rem;
     width: 1.5rem;
     background: var(--neutral-100);
     border-radius: 50%;
     display: grid;
     place-items: center;
+}
+
+main .company-title h2 {
+    margin-right: auto;
+}
+
+button[aria-pressed="true"] {
+    color: var(--blue);
+}
+
+[popover] {
+    margin: auto;
+    max-width: min(18rem, 85vw);
+    padding: 1rem;
+    border: 1px solid var(--neutral-400);
+    border-radius: 1rem;
+    background: var(--neutral-100);
+    color: var(--neutral-900);
+}
+
+[popover]::backdrop {
+    background: #31271c33;
+}
+
+[popover] p {
+    margin-top: .5rem;
 }
 
 main .company-title>div .rating {
@@ -227,19 +253,21 @@ main .actions {
     gap: .33rem;
 }
 
-main .actions li a {
+main .actions li :is(a, button) {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: .33rem;
-    padding: .5rem 1rem;
+    width: 100%;
+    padding: .5rem .125rem;
+    font: 400 var(--p-size)/1.2 cal-sans-ui, sans-serif;
     border-radius: .875rem;
     background: var(--neutral-100);
     color: var(--neutral-900);
 }
 
-main .actions li a .icon {
+main .actions li :is(a, button) .icon {
     width: 1.25rem;
     height: 1.25rem;
 }
@@ -319,8 +347,8 @@ main .company-info p {
 
 main .company-info ul {
     display: grid;
-    grid-template-columns: max-content max-content max-content;
-    column-gap: 1rem;
+    grid-template-columns: max-content max-content minmax(0, 1fr);
+    column-gap: .6rem;
     row-gap: .5rem;
 }
 
@@ -331,13 +359,25 @@ main .company-info ul li {
     align-items: center;
 }
 
-main .company-info ul li .icon {
-    padding: .1rem .5rem;
+main .company-info li p {
+    color: var(--neutral-900);
+    overflow-wrap: anywhere;
+}
+
+.info-icon {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 1.35rem;
+    color: var(--neutral-900);
     background: var(--neutral-300);
     border: 1px solid var(--neutral-400);
     border-radius: 5px;
-    width: max-content;
-    height: max-content;
+}
+
+.info-icon .icon {
+    width: .9rem;
+    height: .9rem;
 }
 
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - */

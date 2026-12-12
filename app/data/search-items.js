@@ -41,7 +41,7 @@ export const items = [
     { term: 'Tablet', category: 'elektronica', icon: 'device-tablet', aliases: ['ipad'] },
     { term: 'Televisie', category: 'elektronica', icon: 'device-tv', aliases: ['tv'] },
     { term: 'Smartwatch', category: 'elektronica', icon: 'device-watch', aliases: ['apple watch'] },
-    { term: 'Oortjes', category: 'elektronica', aliases: ['oordopjes', 'earbuds', 'airpods'] },
+    { term: 'Oortjes', plural: true, category: 'elektronica', aliases: ['oordopjes', 'earbuds', 'airpods'] },
     { term: 'Koptelefoon', category: 'elektronica', aliases: ['hoofdtelefoon'] },
     { term: 'Headset', category: 'elektronica', icon: 'headset' },
     { term: 'Speaker', category: 'elektronica', icon: 'device-speaker', aliases: ['luidspreker', 'box'] },
@@ -94,16 +94,16 @@ export const items = [
     { term: 'Jurk', category: 'kleding', aliases: ['jurkje'] },
     { term: 'Rok', category: 'kleding' },
     { term: 'Pak', category: 'kleding', aliases: ['kostuum'] },
-    { term: 'Sokken', category: 'kleding', icon: 'sock' },
-    { term: 'Schoenen', category: 'kleding', icon: 'shoe', aliases: ['schoen', 'sneakers'] },
-    { term: 'Laarzen', category: 'kleding', icon: 'shoe', aliases: ['boots'] },
+    { term: 'Sokken', plural: true, category: 'kleding', icon: 'sock' },
+    { term: 'Schoenen', plural: true, category: 'kleding', icon: 'shoe', aliases: ['schoen', 'sneakers'] },
+    { term: 'Laarzen', plural: true, category: 'kleding', icon: 'shoe', aliases: ['boots'] },
     { term: 'Rugzak', category: 'kleding', icon: 'backpack', aliases: ['schooltas', 'tas'] },
     { term: 'Handtas', category: 'kleding', aliases: ['tas'] },
     { term: 'Koffer', category: 'kleding', icon: 'luggage', aliases: ['trolley'] },
     { term: 'Zonnebril', category: 'kleding', icon: 'sunglasses' },
     { term: 'Bril', category: 'kleding', icon: 'eyeglass' },
     { term: 'Horloge', category: 'kleding', icon: 'device-watch', aliases: ['klokje'] },
-    { term: 'Sieraden', category: 'kleding', icon: 'diamond', aliases: ['ring', 'ketting', 'armband'] },
+    { term: 'Sieraden', plural: true, category: 'kleding', icon: 'diamond', aliases: ['ring', 'ketting', 'armband'] },
 
     // Meubels & wonen
     { term: 'Bank', category: 'meubels', icon: 'sofa', aliases: ['zitbank', 'sofa', 'zetel'] },
@@ -121,7 +121,7 @@ export const items = [
     { term: 'Hanglamp', category: 'meubels', icon: 'bulb', aliases: ['plafondlamp'] },
     { term: 'Spiegel', category: 'meubels' },
     { term: 'Vloerkleed', category: 'meubels', aliases: ['tapijt'] },
-    { term: 'Gordijnen', category: 'meubels' },
+    { term: 'Gordijnen', plural: true, category: 'meubels' },
 
     // Tuin
     { term: 'Grasmaaier', category: 'tuin', icon: 'lawn-mower', aliases: ['maaier'] },
@@ -150,12 +150,12 @@ export const items = [
     // Sport & outdoor
     { term: 'Voetbal', category: 'sport', icon: 'ball-football' },
     { term: 'Tennisracket', category: 'sport', icon: 'ball-tennis', aliases: ['racket'] },
-    { term: 'Golfclubs', category: 'sport', icon: 'golf' },
-    { term: 'Dumbbells', category: 'sport', icon: 'barbell', aliases: ['gewichten', 'halters'] },
+    { term: 'Golfclubs', plural: true, category: 'sport', icon: 'golf' },
+    { term: 'Dumbbells', plural: true, category: 'sport', icon: 'barbell', aliases: ['gewichten', 'halters'] },
     { term: 'Loopband', category: 'sport', icon: 'treadmill' },
     { term: 'Hometrainer', category: 'sport' },
     { term: 'Skateboard', category: 'sport', icon: 'skateboard' },
-    { term: 'Ski’s', category: 'sport', aliases: ['ski'] },
+    { term: 'Ski’s', plural: true, category: 'sport', aliases: ['ski'] },
     { term: 'Tent', category: 'sport', icon: 'tent' },
     { term: 'Slaapzak', category: 'sport' },
     { term: 'Hengel', category: 'sport', aliases: ['vishengel'] },
@@ -211,3 +211,8 @@ export function searchItems(query) {
         .slice(0, 3)
         .map(match => match.item)
 }
+
+export const findItem = term => items.find(item => item.term === term)
+
+// De zoeklijst blijft volledig, maar het prototype werkt alleen de boormachine uit.
+export const prototypeItem = findItem('Boormachine')

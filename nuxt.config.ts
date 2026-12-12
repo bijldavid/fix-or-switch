@@ -4,14 +4,19 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: false },
   icon: { mode: 'svg' },
+  vue: {
+    compilerOptions: {
+      // Render the native <search> element consistently on the server and client.
+      isCustomElement: tag => tag === 'search',
+    },
+  },
   app: {
     pageTransition: {
       name: 'page-slide',
-      mode: 'in-out',
+      type: 'animation',
     },
     layoutTransition: {
-      name: 'page-slide',
-      mode: 'in-out',
+      name: 'shell-slide',
     },
   },
 })

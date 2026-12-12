@@ -1,5 +1,5 @@
 <template>
-    <main data-ticket-page>
+    <main>
         <section class="suggestions" :aria-busy="isLoading">
             <div class="suggestion-heading">
                 <DataScanner v-if="isLoading" />
@@ -31,15 +31,15 @@
             </ul>
             <ul class="suggestions-list" v-else>
                 <li v-if="situationIsBroken">
-                    <NuxtLink to="/repareren" class="shadow">
+                    <NuxtLink :to="repairSuggestion.path" class="shadow">
                         <Icon name="tabler:sparkle-highlight" class="icon" />
                         <div>
-                            <h3>Laten repareren</h3>
-                            <p>Laat jouw product nakijken of herstellen</p>
+                            <h3>{{ repairSuggestion.meta.headerTitle }}</h3>
+                            <p>Laat jouw {{ product }} nakijken of herstellen</p>
                         </div>
                         <div class="label-container">
                             <p class="label best-match">Best match</p>
-                            <p class="opties">12 opties</p>
+                            <p class="opties">{{ repairCompanies.length }} {{ repairCompanies.length === 1 ? 'optie' : 'opties' }}</p>
                         </div>
                         <Icon name="tabler:chevron-right" class="chevron" />
                     </NuxtLink>
@@ -54,7 +54,6 @@
                         <div class="label-container">
                             <p v-if="situationIsBroken" class="label duurzaam">Duurzaam</p>
                             <p v-else class="label best-match">Best match</p>
-                            <p class="opties">12 opties</p>
                         </div>
                         <Icon name="tabler:chevron-right" class="chevron" />
                     </NuxtLink>
@@ -65,9 +64,6 @@
                         <div>
                             <h3>Zelf repareren</h3>
                             <p>Volg een do-it-yourself stappenplan</p>
-                        </div>
-                        <div class="label-container">
-                            <p class="opties">12 opties</p>
                         </div>
                         <Icon name="tabler:chevron-right" class="chevron" />
                     </NuxtLink>
@@ -81,7 +77,6 @@
                         </div>
                         <div class="label-container">
                             <p class="label budget">Budget</p>
-                            <p class="opties">12 opties</p>
                         </div>
                         <Icon name="tabler:chevron-right" class="chevron" />
                     </NuxtLink>
@@ -92,9 +87,6 @@
                         <div>
                             <h3>Nieuw kopen</h3>
                             <p>Als repareren of lenen niet past</p>
-                        </div>
-                        <div class="label-container">
-                            <p class="opties">12 opties</p>
                         </div>
                         <Icon name="tabler:chevron-right" class="chevron" />
                     </NuxtLink>
@@ -107,8 +99,11 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { sessionDataKeys } from '~/composables/useSessionStorage'
+import { repairCompanies } from '~/data/repair-companies.js'
 
+const { product } = useSelectedItem()
 const situatie = useSessionStorage(sessionDataKeys.situation)
+const repairSuggestion = useRouter().resolve({ name: 'repareren' })
 
 const isLoading = ref(true)
 const loadingMessageIndex = ref(0)
@@ -139,10 +134,9 @@ onBeforeUnmount(() => {
 
 definePageMeta({
     layout: 'breadcrumbs',
+    headerTitle: 'Suggesties',
+    parentPage: 'situatie',
     selectedItemTicket: 'details',
-    pageTransition: {
-        mode: 'default',
-    },
 })
 </script>
 

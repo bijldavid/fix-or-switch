@@ -1,9 +1,13 @@
 <template>
-    <main data-ticket-page>
-        <RepairMap class="map-container" :companies="repairs" @select="isOptionsExpanded = false" />
+    <main @transitionend.self="onLayoutTransitionEnd">
+        <RepairMap class="map-container" :companies="repairs" :visible-companies="filteredRepairs"
+            @select="selectCompany" @clear="selectedCompanyId = null" />
 
-        <section id="repair-options" class="options" :class="{ 'options--collapsed': !isOptionsExpanded }">
-            <header>
+        <section id="repair-options" class="options" :class="{
+            'options--collapsed': !isOptionsExpanded,
+            'options--preview': !isOptionsExpanded && selectedCompanyId,
+        }">
+            <header :class="{ 'is-scrolled': isListScrolled }">
                 <button class="options-toggle" :class="{ 'options-toggle--collapsed': !isOptionsExpanded }"
                     type="button"
                     :aria-label="isOptionsExpanded ? 'Verklein reparatie opties' : 'Vergroot reparatie opties'"
@@ -42,10 +46,11 @@
                 </fieldset>
             </header>
 
-            <ul id="repair-company-list">
+            <ul id="repair-company-list" ref="companyList" :inert="!isOptionsExpanded && !selectedCompanyId"
+                @scroll.passive="isListScrolled = $event.currentTarget.scrollTop > 0">
                 <li v-for="company in filteredRepairs" :key="company.id">
                     <NuxtLink class="company-card shadow" :to="`/repareren/${company.id}`"
-                        @click.capture="prepareDetailTransition">
+                        :aria-current="company.id === selectedCompanyId ? 'true' : undefined">
                         <div class="company-labels">
                             <div class="company-info">
                                 <img v-if="company.logo" :src="company.logo" :alt="`Logo van ${company.name}`">
@@ -59,17 +64,17 @@
                                     <div class="repair-info">
                                         <div class="price">
                                             <Icon name="tabler:coin-euro" class="icon" />
-                                            <p>{{ company.priceLabel }}</p>
+                                            <p>{{ formatPrice(company, true) }}</p>
                                         </div>
                                         <div class="delivery">
                                             <Icon name="tabler:calendar" class="icon" />
-                                            <p>{{ company.deliveryLabel }}</p>
+                                            <p>{{ formatDuration(company) }}</p>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="rating">
                                     <Icon name="tabler:star-filled" class="icon" />
-                                    <p>{{ company.rating }}</p>
+                                    <p>{{ formatRating(company.rating) }}</p>
                                 </div>
                             </div>
                             <div class="label-container">
@@ -92,30 +97,54 @@
 </template>
 
 <script setup>
-import { repairCompanies } from '~/data/repair-companies.js'
+import { formatDistance, formatDuration, formatPrice, formatRating, repairCompanies } from '~/data/repair-companies.js'
 
 definePageMeta({
     layout: 'breadcrumbs',
+    headerTitle: 'Laten repareren',
+    parentPage: 'suggesties',
     selectedItemTicket: 'details',
-    pageTransition: {
-        mode: 'default',
-    },
 })
 
 const filters = reactive({ afstand: null, prijs: null, snelheid: null })
 const repairs = ref(repairCompanies)
 const isOptionsExpanded = ref(true)
+const isListScrolled = ref(false)
+const companyList = ref(null)
+const selectedCompanyId = ref(null)
 let handlePointerStart = null
 let ignoreNextPointerClick = false
 
-function toggleOptions() {
-    isOptionsExpanded.value = !isOptionsExpanded.value
+async function selectCompany(id) {
+    selectedCompanyId.value = id
+    isOptionsExpanded.value = false
+    await nextTick()
+
+    // The last card can only scroll into position once the list has shrunk.
+    const main = companyList.value?.closest('main')
+    if (!main?.getAnimations().some(animation => animation.transitionProperty === 'grid-template-rows')) {
+        scrollToSelectedCompany()
+    }
 }
 
-function prepareDetailTransition(event) {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
+function onLayoutTransitionEnd(event) {
+    if (event.propertyName === 'grid-template-rows' && !isOptionsExpanded.value) scrollToSelectedCompany()
+}
 
-    event.currentTarget.closest('.app-shell')?.classList.add('page-slide-forward')
+function scrollToSelectedCompany() {
+    const list = companyList.value
+    const card = list?.querySelector('[aria-current="true"]')
+    if (!card) return
+
+    const offset = card.getBoundingClientRect().top - list.getBoundingClientRect().top
+    list.scrollTo({
+        top: list.scrollTop + offset - (list.clientHeight - card.offsetHeight) / 2,
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    })
+}
+
+function toggleOptions() {
+    isOptionsExpanded.value = !isOptionsExpanded.value
 }
 
 function onHandlePointerDown(event) {
@@ -196,12 +225,14 @@ const filteredRepairs = computed(() =>
     )
 )
 
-const formatDistance = distanceKm =>
-    `${new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 1 }).format(distanceKm)} km`
+watch(filteredRepairs, scrollToSelectedCompany, { flush: 'post' })
+
 </script>
 
 <style scoped>
 main {
+    --options-heading-height: 1.25rem;
+    --options-gap: 1rem;
     position: relative;
     display: grid;
     flex: 1;
@@ -221,7 +252,7 @@ main .options {
     z-index: 2;
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: var(--options-gap);
     height: calc(100% + var(--block-padding));
     background-color: var(--neutral-200);
     border-radius: 2rem 2rem 0 0;
@@ -234,7 +265,15 @@ main .options {
 }
 
 main:has(.options--collapsed) {
-    grid-template-rows: minmax(0, 10fr) minmax(0, 2fr);
+    /* The panel already extends by the same amount as the header's top padding. */
+    --collapsed-height: calc(var(--options-heading-height) + var(--options-gap));
+    grid-template-rows: minmax(0, 10fr) minmax(var(--collapsed-height), 0fr);
+}
+
+/* Keep one complete card visible beneath the options header. */
+main:has(.options--preview) {
+    --preview-height: 11rem;
+    grid-template-rows: minmax(0, 10fr) minmax(var(--preview-height), 2fr);
 }
 
 main .options header {
@@ -274,20 +313,53 @@ main .options header:has(.filters:popover-open) .filter-toggle .icon :deep(path)
 }
 
 main .options header .filter-toggle .icon {
-    width: 1.25rem;
-    height: 1.25rem;
+    width: var(--options-heading-height);
+    height: var(--options-heading-height);
 }
 
 main .options header::after {
     content: '';
     position: absolute;
-    bottom: -1rem;
+    bottom: calc(-1 * var(--options-gap));
     left: 0;
     width: 100%;
     height: 2rem;
     background: linear-gradient(var(--neutral-200), transparent);
     translate: 0 100%;
     pointer-events: none;
+    opacity: 0;
+    transition: opacity 250ms ease;
+}
+
+main .options header.is-scrolled::after {
+    opacity: 1;
+}
+
+main .options--preview header::after {
+    height: .5rem;
+}
+
+@media (max-height: 620px) {
+    main:has(.options--preview) {
+        --preview-height: 9.75rem;
+    }
+
+    main .options--preview {
+        --options-gap: .5rem;
+    }
+
+    main .options--preview header {
+        display: grid;
+        align-items: center;
+        height: 2.5rem;
+        padding-top: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    main .options header::after {
+        transition: none;
+    }
 }
 
 main .options header .options-toggle {
@@ -446,6 +518,11 @@ main .options ul li .company-card {
     align-items: center;
     padding: .875rem;
     border-radius: 1.25rem;
+}
+
+main .options ul li .company-card[aria-current="true"] {
+    outline: 2px solid var(--blue);
+    outline-offset: -2px;
 }
 
 main .options ul li .company-card .chevron {

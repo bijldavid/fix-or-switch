@@ -4,19 +4,19 @@
             <div>
                 <h2>Totaal beoordelingen</h2>
                 <div class="summary-value">
-                    <p>1,5k</p>
-                    <span class="growth">21%
+                    <p>{{ formatRatingCount(company.ratingCount) }}</p>
+                    <span class="growth">{{ company.growth }}%
                         <Icon name="tabler:trending-up" aria-hidden="true" />
                     </span>
                 </div>
-                <p>Van klanten van Toolfix</p>
+                <p>Van klanten van {{ company.name }}</p>
             </div>
             <div>
                 <h2>Gemiddelde score</h2>
                 <div class="summary-value">
-                    <p>4,5</p>
+                    <p>{{ formatRating(company.rating) }}</p>
                     <div class="stars" aria-hidden="true">
-                        <Icon v-for="star in 5" :key="star" name="tabler:star-filled" />
+                        <Icon v-for="star in 5" :key="star" :name="starIcon(company.rating, star)" />
                     </div>
                 </div>
                 <p>Op een schaal van 1 tot 5</p>
@@ -26,6 +26,7 @@
         <span class="hr"></span>
 
         <section class="reviews">
+            <p>{{ sortedReviews.length }} van {{ company.reviewCount }} reviews · Fictieve voorbeelden</p>
             <div class="select-field">
                 <label for="review-sort">Sorteer op:</label>
                 <select id="review-sort" v-model="sortOrder">
@@ -42,11 +43,11 @@
                         <Icon name="tabler:user-filled" class="avatar" aria-hidden="true" />
                         <div>
                             <p>{{ review.name }}</p>
-                            <time datetime="2026-11-14">14 Nov 2026</time>
+                            <time :datetime="review.date">{{ dateFormat.format(new Date(review.date)) }}</time>
                         </div>
                         <span class="visually-hidden">{{ review.rating }} van 5 sterren</span>
                         <div class="stars" aria-hidden="true">
-                            <Icon v-for="star in 5" :key="star" :name="star <= review.rating ? 'tabler:star-filled' : 'tabler:star'" />
+                            <Icon v-for="star in 5" :key="star" :name="starIcon(review.rating, star)" />
                         </div>
                     </header>
                     <span class="hr"></span>
@@ -61,41 +62,26 @@
 </template>
 
 <script setup>
+import { formatRating, formatRatingCount, getRepairCompany, getReviews, starIcon } from '~/data/repair-companies.js'
+
 definePageMeta({
     layout: 'breadcrumbs',
-    pageTransition: false,
-    headerTitle: 'Toolfix Amsterdam › Reviews',
+    validate: route => !!getRepairCompany(route.params.slug),
+    headerTitle: 'Reviews',
+    parentPage: 'repareren-slug',
 })
 
+const route = useRoute()
+const company = computed(() => getRepairCompany(route.params.slug))
 const sortOrder = ref('recent')
-const reviews = [
-    {
-        name: "Zoe Sedney",
-        rating: 5,
-        title: "Boormachine reparatie",
-        text: "Mijn boormachine laadde niet meer op. Bleek uiteindelijk aan de accu te liggen. Snel geholpen en een stuk goedkoper dan een nieuwe kopen!",
-    },
-    {
-        name: "Thomas v Veen",
-        rating: 4,
-        title: "Reparatie elektrisch gereedschap",
-        text: "Supervriendelijke medewerkers! Ze legden duidelijk uit wat er mis was en wat de reparatie zou kosten. Fijn dat ik mijn apparaat gewoon kan blijven gebruiken.",
-    },
-    {
-        name: "Mark Donker",
-        rating: 4,
-        text: "Prima service en een eerlijke prijs. Het duurde iets langer dan verwacht voordat het onderdeel binnen was, maar verder helemaal tevreden.",
-    },
-    {
-        name: "Sophie Rieten",
-        rating: 4,
-        text: "Mijn schuurmachine werkt weer als nieuw! Kon hem na twee dagen ophalen. Zeker een aanrader als je niet meteen iets nieuws wilt aanschaffen.",
-    },
-]
+const dateFormat = new Intl.DateTimeFormat('nl-NL', {
+    day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+})
 
 const sortedReviews = computed(() => {
-    if (sortOrder.value === 'highest') return [...reviews].sort((a, b) => b.rating - a.rating)
-    if (sortOrder.value === 'lowest') return [...reviews].sort((a, b) => a.rating - b.rating)
+    const reviews = getReviews(company.value)
+    if (sortOrder.value === 'highest') return reviews.sort((a, b) => b.rating - a.rating)
+    if (sortOrder.value === 'lowest') return reviews.sort((a, b) => a.rating - b.rating)
     return reviews
 })
 </script>

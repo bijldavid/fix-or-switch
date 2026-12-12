@@ -28,10 +28,10 @@
         </section>
 
         <section v-if="searching && !query.trim()" class="history">
-            <h2>Zoek geschiedenis</h2>
+            <h2>Zoekgeschiedenis</h2>
             <ul class="shadow">
-                <li v-for="item in history" :key="item.id">
-                    <NuxtLink :to="`/sessions/${item.id}`">
+                <li v-for="item in history.slice(0, 4)" :key="item.term">
+                    <NuxtLink to="/situatie" @click="startSession($event, item)">
                         <Icon name="tabler:history" class="icon" />
                         {{ item.term }}
                     </NuxtLink>
@@ -43,7 +43,7 @@
             <h2>Suggesties</h2>
             <ul class="shadow" v-if="suggestions.length">
                 <li v-for="item in suggestions" :key="item.term">
-                    <NuxtLink to="/situatie" @click.capture="prepareForwardTransition">
+                    <NuxtLink to="/situatie" @click="startSession($event, item)">
                         <Icon :name="`tabler:${getIcon(item)}`" class="icon" aria-hidden="true" />
                         {{ item.term }}
                         <Icon name="tabler:chevron-right" class="icon suggestion-chevron" aria-hidden="true" />
@@ -56,33 +56,23 @@
         <section class="sessions">
             <div>
                 <h2>Vorige sessies</h2>
-                <a href="#">
-                    <p>Alle sessies</p>
-                    <Icon name="tabler:chevron-right" class="icon" />
-                </a>
+                <button v-if="sessions.length > 2" type="button" @click="showAll = !showAll" :aria-expanded="showAll">
+                    {{ showAll ? 'Toon minder' : 'Alle sessies' }}
+                    <Icon :name="showAll ? 'tabler:chevron-up' : 'tabler:chevron-down'" class="icon" />
+                </button>
             </div>
             <ul>
-                <li>
-                    <a href="" class="shadow">
-                        <Icon name="tabler:chef-hat" class="icon" />
+                <li v-for="session in showAll ? sessions : sessions.slice(0, 2)" :key="session.id + session.term">
+                    <NuxtLink :to="`/repareren/${session.id}`" class="shadow"
+                        @click="startSession($event, session.item, session.frequency)">
+                        <Icon :name="`tabler:${getIcon(session.item)}`" class="icon" />
                         <div>
-                            <h3>Waterkoker lekt</h3>
-                            <p>Reparatie • Toolfix Amsterdam</p>
+                            <h3>{{ session.term }}</h3>
+                            <p>Reparatie • {{ session.company.name }}</p>
                         </div>
-                        <p class="time-elapsed">2d geleden</p>
+                        <Icon v-if="favorites.includes(session.id)" name="tabler:heart-filled" aria-label="Favoriet" />
                         <Icon name="tabler:chevron-right" class="icon" />
-                    </a>
-                </li>
-                <li>
-                    <a href="" class="shadow">
-                        <Icon name="tabler:headphones" class="icon" />
-                        <div>
-                            <h3>Waterkoker lekt</h3>
-                            <p>Reparatie • Toolfix Amsterdam</p>
-                        </div>
-                        <p class="time-elapsed">2d geleden</p>
-                        <Icon name="tabler:chevron-right" class="icon" />
-                    </a>
+                    </NuxtLink>
                 </li>
             </ul>
         </section>
@@ -91,33 +81,12 @@
             <h2>Jouw vooruitgang</h2>
             <p>Goed bezig! Je geeft spullen langer de kans.</p>
             <ul>
-                <li class="shadow">
+                <li v-for="stat in progress" :key="stat.label" class="shadow">
                     <div>
-                        <p>3 <span>items</span></p>
-                        <Icon name="tabler:sparkle-highlight" class="icon" />
+                        <p>{{ stat.count }}</p>
+                        <Icon :name="stat.icon" class="icon" />
                     </div>
-                    <p>Gerepareerd</p>
-                </li>
-                <li class="shadow">
-                    <div>
-                        <p>3 <span>items</span></p>
-                        <Icon name="tabler:bandage" class="icon" />
-                    </div>
-                    <p>Gerepareerd</p>
-                </li>
-                <li class="shadow">
-                    <div>
-                        <p>3 <span>items</span></p>
-                        <Icon name="tabler:hand-grab" class="icon" />
-                    </div>
-                    <p>Gerepareerd</p>
-                </li>
-                <li class="shadow">
-                    <div>
-                        <p>3 <span>items</span></p>
-                        <Icon name="tabler:shopping-bag" class="icon" />
-                    </div>
-                    <p>Gerepareerd</p>
+                    <p>{{ stat.label }}</p>
                 </li>
             </ul>
         </section>
@@ -145,26 +114,20 @@ definePageMeta({
     layout: 'default',
 })
 
-const route = useRoute()
-
 function cancel() {
     query.value = ''
     setSearching(false)
     searchInput.value.blur()
 }
 
-function prepareForwardTransition(event) {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
-
-    event.currentTarget.closest('.app-shell')?.classList.add('page-slide-forward')
-}
-
-const history = [
-    { id: 1, term: 'Waterkoker' },
-    { id: 2, term: 'Telefoon' },
-    { id: 3, term: 'Oortjes' },
-    { id: 4, term: 'Wasmachine' },
-]
+const showAll = ref(false)
+const { history, sessions, startSession, favorites } = useRepairHistory()
+const progress = computed(() => [
+    { label: 'Items gezocht', count: history.value.length, icon: 'tabler:search' },
+    { label: 'Sessies', count: sessions.value.length, icon: 'tabler:receipt' },
+    { label: 'Bedrijven bekeken', count: new Set(sessions.value.map(s => s.id)).size, icon: 'tabler:building-store' },
+    { label: 'Favorieten', count: favorites.value.length, icon: 'tabler:heart' },
+])
 
 function resetScroll() {
     window.scrollTo(0, 0)
@@ -543,13 +506,13 @@ main .sessions>div {
     align-items: center;
 }
 
-main .sessions>div>a {
+main .sessions>div>button {
     display: flex;
     gap: .25rem;
     align-items: center;
 }
 
-main .sessions>div>a .icon {
+main .sessions>div>button .icon {
     max-height: 100%;
 }
 
@@ -582,15 +545,10 @@ main .sessions ul li a .icon:first-of-type :deep(path) {
 }
 
 main .sessions ul li a>div {
+    margin-right: auto;
     display: flex;
     flex-direction: column;
     gap: .25rem;
-}
-
-main .sessions ul li a .time-elapsed {
-    font-size: var(--small-text);
-    margin-left: auto;
-    align-self: flex-start;
 }
 
 main .sessions ul li a .icon {
@@ -658,11 +616,5 @@ main .inzichten ul li div p {
     font-weight: 400;
 }
 
-main .inzichten ul li div p span {
-    display: block;
-    font-weight: 400;
-    font-size: var(--p-size);
-    color: var(--neutral-600);
-    margin-top: -.35rem;
-}
+
 </style>

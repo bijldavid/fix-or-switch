@@ -1,204 +1,94 @@
-/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
-/* PAGE SLIDE TRANSITION                               */
-/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
-
 :root {
     --page-slide-duration: 300ms;
+    --page-slide-easing: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-.page-slide-enter-active {
-    transition: transform var(--page-slide-duration) cubic-bezier(0.32, 0.72, 0, 1);
-}
-
-.page-slide-enter-from {
-    transform: translateX(100%);
-}
-
-.page-slide-enter-to {
-    transform: translateX(0);
-}
-
-.page-slide-leave-active {
-    transition: transform var(--page-slide-duration) cubic-bezier(0.32, 0.72, 0, 1);
-}
-
-.page-container:has(> .page-slide-leave-active, > .page-slide-enter-active) {
-    position: relative;
-}
-
-.page-container:has(> .page-slide-leave-active, > .page-slide-enter-active) > .page-slide-leave-active,
-.page-container:has(> .page-slide-leave-active, > .page-slide-enter-active) > .page-slide-enter-active {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-}
-
-.page-container > .page-slide-leave-active,
-.page-container > .page-slide-enter-active {
-    background: var(--neutral-200);
-}
-
-.page-container:has(> .page-slide-enter-active) > .page-slide-enter-active {
-    z-index: 1;
-}
-
-.page-container:has(> .page-slide-leave-active[data-ticket-page]):has(> .page-slide-enter-active[data-ticket-page]) > .page-slide-leave-active[data-ticket-page] {
-    transition: transform var(--page-slide-duration) cubic-bezier(0.32, 0.72, 0, 1),
-        opacity var(--page-slide-duration) cubic-bezier(0.32, 0.72, 0, 1);
-}
-
-.page-container:has(> .page-slide-leave-active[data-ticket-page]):has(> .page-slide-enter-active[data-ticket-page]) > .page-slide-enter-active[data-ticket-page] {
-    transition: transform var(--page-slide-duration) cubic-bezier(0.32, 0.72, 0, 1),
-        opacity var(--page-slide-duration) cubic-bezier(0.32, 0.72, 0, 1);
-}
-
-.page-container:has(> .page-slide-leave-active[data-ticket-page]):has(> .page-slide-enter-active[data-ticket-page]) > .page-slide-enter-active[data-ticket-page].page-slide-enter-from {
-    opacity: .2;
-}
-
-.page-container:has(> .page-slide-leave-active[data-ticket-page]):has(> .page-slide-enter-active[data-ticket-page]) > .page-slide-enter-active[data-ticket-page].page-slide-enter-to {
-    opacity: 1;
-}
-
-.page-container:has(> .page-slide-leave-active[data-ticket-page]):has(> .page-slide-enter-active[data-ticket-page]) > .page-slide-leave-active[data-ticket-page].page-slide-leave-to {
-    transform: translateX(-100%);
-    opacity: .2;
-}
-
-/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
-/* APP SHELL LAYERING                                  */
-/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
-
-.app-shell.page-slide-back {
-    z-index: 2;
-    isolation: isolate;
-}
-
-#__nuxt:has(> .app-shell.page-slide-back, > .app-shell.page-slide-forward) {
+/* The home page and the session overlap only when switching layouts. */
+#__nuxt {
     display: grid;
 }
 
-#__nuxt:has(> .app-shell.page-slide-back, > .app-shell.page-slide-forward) > .app-shell {
-    grid-area: 1 / 1;
-}
-
-#__nuxt:has(> .app-shell.page-slide-back) > .app-shell:not(.page-slide-back) {
-    z-index: 1;
+.app-shell,
+.page-panel {
     isolation: isolate;
 }
 
-/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
-/* FORWARD NAVIGATION                                  */
-/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
+.app-shell {
+    grid-area: 1 / 1;
+}
 
-#__nuxt:has(> .app-shell.page-slide-forward) > .app-shell.page-slide-enter-active {
+/* Slide over the previous screen, or reveal the screen underneath on back. */
+.shell-slide-leave-active,
+.panel-slide-leave-active,
+.page-slide-leave-active {
+    pointer-events: none;
+}
+
+.shell-slide-leave-active,
+.panel-slide-leave-active {
+    animation: hold-page var(--page-slide-duration);
+}
+
+.breadcrumbs.shell-slide-enter-active,
+.breadcrumbs:not(.is-back) > .panel-slide-enter-active {
     z-index: 1;
-    animation: page-slide-in-right var(--page-slide-duration) cubic-bezier(0.32, 0.72, 0, 1) forwards;
+    animation: slide-from-right var(--page-slide-duration) var(--page-slide-easing) both;
 }
 
-.app-shell.page-slide-forward.page-slide-leave-active {
-    transition: none;
-    animation: page-slide-forward-hold var(--page-slide-duration) steps(1, end) forwards;
-}
-
-/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
-/* PAGE SLIDE KEYFRAMES                                */
-/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
-
-@keyframes page-slide-in-right {
-    from {
-        transform: translateX(100%);
-    }
-
-    to {
-        transform: translateX(0);
-    }
-}
-
-@keyframes page-slide-forward-hold {
-    from,
-    to {
-        opacity: 1;
-    }
-}
-
-/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
-/* BACK NAVIGATION                                     */
-/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
-
-body:has(.app-shell.page-slide-back) .page-slide-enter-active {
-    transition: none;
-}
-
-body:has(.app-shell.page-slide-back) .page-slide-enter-from {
-    transform: translateX(0);
-}
-
-body:has(.app-shell.page-slide-back) .page-container > .page-slide-leave-active {
+.breadcrumbs.shell-slide-leave-active,
+.breadcrumbs.is-back > .panel-slide-leave-active {
     z-index: 1;
-    animation: page-slide-out-right var(--page-slide-duration) cubic-bezier(0.32, 0.72, 0, 1) forwards;
+    animation: slide-to-right var(--page-slide-duration) var(--page-slide-easing) both;
 }
 
-body:has(.app-shell.page-slide-back) .page-container > .page-slide-enter-active {
-    z-index: 0;
+@keyframes hold-page {
+    from, to { opacity: 1; }
 }
 
-body:has(.app-shell.page-slide-back) .page-container:has(> .page-slide-leave-active[data-ticket-page]):has(> .page-slide-enter-active[data-ticket-page]) > .page-slide-leave-active[data-ticket-page] {
-    z-index: 0;
+@keyframes slide-from-right {
+    from { transform: translateX(100%); }
 }
 
-body:has(.app-shell.page-slide-back) .page-container:has(> .page-slide-leave-active[data-ticket-page]):has(> .page-slide-enter-active[data-ticket-page]) > .page-slide-enter-active[data-ticket-page] {
-    z-index: 1;
-    animation: ticket-page-slide-in-left var(--page-slide-duration) cubic-bezier(0.32, 0.72, 0, 1) forwards;
+@keyframes slide-to-right {
+    to { transform: translateX(100%); }
 }
 
-.app-shell.page-slide-back.page-slide-leave-to {
-    transform: translateX(100%);
+/* Inside the shared ticket panel, swap only the content below the ticket. */
+.page-container > .page-slide-leave-active {
+    position: absolute;
+    inset: 0;
+    animation: slide-out-and-fade var(--page-slide-duration) var(--page-slide-easing) both;
 }
 
-.app-shell.page-slide-back.page-slide-leave-active {
-    transition: none;
-    animation: page-shell-slide-out-right var(--page-slide-duration) cubic-bezier(0.32, 0.72, 0, 1) forwards;
+.page-slide-enter-active {
+    animation: slide-in-and-fade var(--page-slide-duration) var(--page-slide-easing) both;
 }
 
-/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
-/* BACK NAVIGATION KEYFRAMES                           */
-/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
+.page-slide-enter-active,
+.is-back .page-slide-leave-active {
+    --slide-offset: calc(100% + var(--inline-padding));
+}
 
-@keyframes page-slide-out-right {
+.page-slide-leave-active,
+.is-back .page-slide-enter-active {
+    --slide-offset: calc(-100% - var(--inline-padding));
+}
+
+@keyframes slide-in-and-fade {
     from {
-        transform: translateX(0);
-    }
-
-    to {
-        transform: translateX(calc(100% + var(--inline-padding)));
+        transform: translateX(var(--slide-offset));
+        opacity: .2;
     }
 }
 
-@keyframes ticket-page-slide-in-left {
-    from {
-        transform: translateX(calc(-100% - var(--inline-padding)));
-    }
-
+@keyframes slide-out-and-fade {
     to {
-        transform: translateX(0);
+        transform: translateX(var(--slide-offset));
+        opacity: .2;
     }
 }
 
-@keyframes page-shell-slide-out-right {
-    from {
-        transform: translateX(0);
-    }
-
-    to {
-        transform: translateX(100%);
-    }
-}
-
-/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
-/* SHARED VIEW TRANSITIONS                             */
-/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
-
+/* Home search */
 main.home .hero .island search .field {
     view-transition-name: search-field;
 }
@@ -212,42 +102,9 @@ main.home .hero .island search .field {
     animation-duration: 0.25s;
 }
 
-/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
-/* REDUCED MOTION                                      */
-/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
-
 @media (prefers-reduced-motion: reduce) {
-    .page-slide-enter-active {
-        transition: none;
-    }
-
-    .page-container:has(> .page-slide-leave-active[data-ticket-page]):has(> .page-slide-enter-active[data-ticket-page]) > .page-slide-leave-active[data-ticket-page] {
-        transition: none;
-    }
-
-    .page-container:has(> .page-slide-leave-active[data-ticket-page]):has(> .page-slide-enter-active[data-ticket-page]) > .page-slide-enter-active[data-ticket-page] {
-        transition: none;
-    }
-
-    .page-container:has(> .page-slide-leave-active[data-ticket-page]):has(> .page-slide-enter-active[data-ticket-page]) > .page-slide-leave-active[data-ticket-page].page-slide-leave-to {
-        transform: translateX(0);
-        opacity: 1;
-    }
-
-    .page-container:has(> .page-slide-leave-active[data-ticket-page]):has(> .page-slide-enter-active[data-ticket-page]) > .page-slide-enter-active[data-ticket-page].page-slide-enter-from {
-        opacity: 1;
-    }
-
-    #__nuxt:has(> .app-shell.page-slide-forward) > .app-shell.page-slide-enter-active {
-        animation: none;
-    }
-
-    .app-shell.page-slide-forward.page-slide-leave-active {
-        animation: none;
-    }
-
-    .app-shell.page-slide-back.page-slide-leave-active {
-        animation: none;
+    :root {
+        --page-slide-duration: 0s;
     }
 
     ::view-transition-group(*) {

@@ -1,13 +1,13 @@
 <template>
     <section class="ticket shadow" :class="{ 'ticket--summary': !showDetails }">
         <div class="ticket-upper">
-            <Icon name="tabler:hammer-drill" class="icon" />
+            <Icon :name="`tabler:${icon}`" class="icon" />
             <div>
-                <h2>Boormachine</h2>
+                <h2>{{ item.term }}</h2>
                 <p>Geselecteerd item</p>
             </div>
             <button v-if="showDetails" type="button" aria-label="Situatie bewerken"
-                @click="editSituation">
+                @click="$emit('edit')">
                 <Icon name="tabler:pencil" class="edit" />
             </button>
         </div>
@@ -38,16 +38,13 @@ const props = defineProps({
     },
 })
 
-const { navigateBackTo } = useBackNavigation()
+defineEmits(['edit'])
+const { item, icon, situationLabels } = useSelectedItem()
 const situatie = useSessionStorage(sessionDataKeys.situation)
 const frequentie = useSessionStorage(sessionDataKeys.frequency)
 const merk = useSessionStorage(sessionDataKeys.brand)
 const stuk = useSessionStorage(sessionDataKeys.damage)
 const overig = useSessionStorage(sessionDataKeys.other)
-
-function editSituation(event) {
-    return navigateBackTo('/situatie', event)
-}
 
 watch(() => props.showDetails, (showDetails) => {
     if (!showDetails || !import.meta.client) return
@@ -59,15 +56,6 @@ watch(() => props.showDetails, (showDetails) => {
     overig.value = window.sessionStorage.getItem(sessionDataKeys.other) ?? ''
 })
 
-const frequencyLabels = {
-    optie0: 'Eenmalig',
-    optie1: 'Regelmatig',
-    optie2: 'Vaak',
-}
-const situationLabels = {
-    optie1: 'Ik wil mijn huidige boormachine vervangen',
-    optie2: 'Ik heb nog geen boormachine',
-}
 const ticketDetails = computed(() => {
     const details = []
 
@@ -80,7 +68,7 @@ const ticketDetails = computed(() => {
         details.push({ label: 'Situatie:', value: situationLabels[situatie.value] })
     }
 
-    details.push({ label: 'Gebruik:', value: frequencyLabels[frequentie.value] ?? frequentie.value })
+    details.push({ label: 'Gebruik:', value: frequencyLabels[frequentie.value] ?? 'Onbekend' })
 
     if (overig.value.trim()) {
         details.push({ label: 'Overig:', value: overig.value })
@@ -98,7 +86,7 @@ const ticketDetails = computed(() => {
     display: flex;
     flex-direction: column;
     gap: 1rem;
-    transition: gap var(--page-slide-duration) cubic-bezier(0.32, 0.72, 0, 1);
+    transition: gap var(--page-slide-duration) var(--page-slide-easing);
 }
 
 .ticket--summary {
@@ -111,8 +99,8 @@ const ticketDetails = computed(() => {
     overflow: hidden;
     opacity: 1;
     transition:
-        height var(--page-slide-duration) cubic-bezier(0.32, 0.72, 0, 1),
-        opacity var(--page-slide-duration) cubic-bezier(0.32, 0.72, 0, 1);
+        height var(--page-slide-duration) var(--page-slide-easing),
+        opacity var(--page-slide-duration) var(--page-slide-easing);
 }
 
 .ticket-details-enter-from,
