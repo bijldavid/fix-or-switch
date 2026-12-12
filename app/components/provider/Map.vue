@@ -1,7 +1,7 @@
 <template>
     <div class="repair-map">
         <div ref="mapElement" class="map-canvas" :class="{ 'map-canvas--ready': ready }"
-            aria-label="Kaart met reparatieopties in Amsterdam"></div>
+            :aria-label="label"></div>
         <button v-if="ready" type="button" class="shadow map-reset" aria-label="Terug naar het kaartoverzicht"
             @click="resetView">
             <Icon name="tabler:map-pin" aria-hidden="true" />
@@ -11,13 +11,14 @@
 </template>
 
 <script setup>
-import { formatRating } from '~/data/repair-companies.js'
+import { formatRating } from '~/utils/provider-display.js'
 import { navigateTo } from '#app'
 import 'maplibre-gl/dist/maplibre-gl.css'
 
 const props = defineProps({
-    companies: { type: Array, required: true },
-    visibleCompanies: { type: Array, required: true },
+    label: { type: String, required: true },
+    providers: { type: Array, required: true },
+    visibleProviders: { type: Array, required: true },
 })
 const emit = defineEmits(['select', 'clear'])
 
@@ -72,42 +73,10 @@ function getMainTransitionDuration() {
     return duration.endsWith('ms') ? value : value * 1000
 }
 
-function createCompanyPopupContent(company) {
-    const href = `/repareren/${company.id}`
-    const link = document.createElement('a')
-    link.className = 'repair-map-popup'
-    link.href = href
-    link.setAttribute('aria-label', `Bekijk ${company.name}`)
-
-    if (company.logo) {
-        const logo = document.createElement('img')
-        logo.className = 'repair-map-popup-logo'
-        logo.src = company.logo
-        logo.alt = ''
-        link.append(logo)
-    } else {
-        const logo = document.createElement('span')
-        logo.className = 'repair-map-popup-logo repair-map-popup-initials'
-        logo.textContent = company.initials
-        logo.style.backgroundColor = company.logoBackground
-        logo.style.color = company.logoForeground
-        link.append(logo)
-    }
-
-    const details = document.createElement('span')
-    details.className = 'repair-map-popup-details'
-
-    const name = document.createElement('span')
-    name.className = 'repair-map-popup-name'
-    name.textContent = company.name
-
-    const category = document.createElement('span')
-    category.className = 'repair-map-popup-category'
-    category.textContent = company.category
-
+function createRating(value) {
     const rating = document.createElement('span')
     rating.className = 'repair-map-popup-rating'
-    rating.setAttribute('aria-label', `Beoordeling ${formatRating(company.rating)} van 5`)
+    rating.setAttribute('aria-label', `Beoordeling ${formatRating(value)} van 5`)
 
     const stars = document.createElement('span')
     stars.className = 'repair-map-popup-stars'
@@ -124,17 +93,54 @@ function createCompanyPopupContent(company) {
         outline.setAttribute('stroke', 'currentColor')
         outline.setAttribute('stroke-width', '2')
         outline.setAttribute('stroke-linejoin', 'round')
-        const fraction = Math.max(0, Math.min(1, company.rating - index))
+        const fraction = Math.max(0, Math.min(1, value - index))
         fill.style.clipPath = `inset(0 ${100 - fraction * 100}% 0 0)`
         star.append(fill, outline)
         stars.append(star)
     }
 
     const score = document.createElement('span')
-    score.textContent = formatRating(company.rating)
+    score.textContent = formatRating(value)
 
     rating.append(stars, score)
-    details.append(name, category, rating)
+    return rating
+}
+
+function createProviderPopupContent(provider) {
+    const href = provider.to
+    const link = document.createElement('a')
+    link.className = 'repair-map-popup'
+    link.href = href
+    link.setAttribute('aria-label', `Bekijk ${provider.name}`)
+
+    if (provider.logo) {
+        const logo = document.createElement('img')
+        logo.className = 'repair-map-popup-logo'
+        logo.src = provider.logo
+        logo.alt = ''
+        link.append(logo)
+    } else {
+        const logo = document.createElement('span')
+        logo.className = 'repair-map-popup-logo repair-map-popup-initials'
+        logo.textContent = provider.initials
+        logo.style.backgroundColor = provider.logoBackground
+        logo.style.color = provider.logoForeground
+        link.append(logo)
+    }
+
+    const details = document.createElement('span')
+    details.className = 'repair-map-popup-details'
+
+    const name = document.createElement('span')
+    name.className = 'repair-map-popup-name'
+    name.textContent = provider.name
+
+    const category = document.createElement('span')
+    category.className = 'repair-map-popup-category'
+    category.textContent = provider.category
+
+    details.append(name, category)
+    if (provider.rating != null) details.append(createRating(provider.rating))
     link.append(details)
 
     const arrow = document.createElement('span')
@@ -169,10 +175,10 @@ function resetView() {
     map.fitBounds(bounds, { padding: 48, maxZoom: overviewZoom, duration: 0 })
 }
 
-function centerOnCompany(company, popup) {
+function centerOnProvider(provider, popup) {
     clearSelection()
     map.stop()
-    const [lng, lat] = company.mapCoordinates
+    const [lng, lat] = provider.mapCoordinates
     pendingSelection = {
         target: { lng, lat },
         start: map.getCenter(),
@@ -180,19 +186,19 @@ function centerOnCompany(company, popup) {
         startedAt: performance.now(),
         duration: Math.max(1, getMainTransitionDuration()),
     }
-    emit('select', company.id)
+    emit('select', provider.id)
     selectionFrame = requestAnimationFrame(animateSelection)
 }
 
-function updateVisibleCompanies() {
-    const visibleIds = new Set(props.visibleCompanies.map(company => company.id))
+function updateVisibleProviders() {
+    const visibleIds = new Set(props.visibleProviders.map(provider => provider.id))
     for (const [id, { dot, popup }] of dots) {
         dot.hidden = !visibleIds.has(id)
         if (dot.hidden && (popup === activePopup || popup === pendingSelection?.popup)) clearSelection()
     }
 }
 
-watch(() => props.visibleCompanies, updateVisibleCompanies)
+watch(() => props.visibleProviders, updateVisibleProviders)
 
 onMounted(async () => {
     try {
@@ -228,13 +234,13 @@ onMounted(async () => {
         })
 
         bounds = new LngLatBounds(center, center)
-        for (const company of props.companies) {
-            if (!company.mapCoordinates) continue
+        for (const provider of props.providers) {
+            if (!provider.mapCoordinates) continue
 
             const dot = document.createElement('button')
             dot.type = 'button'
             dot.className = 'repair-map-dot'
-            dot.setAttribute('aria-label', company.name)
+            dot.setAttribute('aria-label', provider.name)
 
             const popup = new Popup({
                 offset: 14,
@@ -242,24 +248,24 @@ onMounted(async () => {
                 focusAfterOpen: false,
                 maxWidth: 'none',
             })
-                .setLngLat(company.mapCoordinates)
-                .setDOMContent(createCompanyPopupContent(company))
+                .setLngLat(provider.mapCoordinates)
+                .setDOMContent(createProviderPopupContent(provider))
 
-            dots.set(company.id, { dot, popup })
+            dots.set(provider.id, { dot, popup })
             popup.on('close', () => {
                 if (activePopup !== popup) return
                 activePopup = null
                 emit('clear')
             })
-            dot.addEventListener('click', () => centerOnCompany(company, popup))
+            dot.addEventListener('click', () => centerOnProvider(provider, popup))
 
             new Marker({ element: dot })
-                .setLngLat(company.mapCoordinates)
+                .setLngLat(provider.mapCoordinates)
                 .addTo(map)
 
-            bounds.extend(company.mapCoordinates)
+            bounds.extend(provider.mapCoordinates)
         }
-        updateVisibleCompanies()
+        updateVisibleProviders()
         resetView()
     } catch {
         if (mapElement.value) unavailable.value = true

@@ -62,15 +62,15 @@
                 </button>
             </div>
             <ul>
-                <li v-for="session in showAll ? sessions : sessions.slice(0, 2)" :key="session.id + session.term">
-                    <NuxtLink :to="`/repareren/${session.id}`" class="shadow"
-                        @click="startSession($event, session.item, session.frequency)">
+                <li v-for="session in showAll ? sessions : sessions.slice(0, 2)" :key="session.key + session.term">
+                    <NuxtLink :to="session.to" class="shadow"
+                        @click="startSession($event, session.item, session)">
                         <Icon :name="`tabler:${getIcon(session.item)}`" class="icon" />
                         <div>
                             <h3>{{ session.term }}</h3>
-                            <p>Reparatie • {{ session.company.name }}</p>
+                            <p>{{ session.label }} • {{ session.provider.name }}</p>
                         </div>
-                        <Icon v-if="favorites.includes(session.id)" name="tabler:heart-filled" aria-label="Favoriet" />
+                        <Icon v-if="favorites.includes(session.key)" name="tabler:heart-filled" aria-label="Favoriet" />
                         <Icon name="tabler:chevron-right" class="icon" />
                     </NuxtLink>
                 </li>
@@ -121,11 +121,11 @@ function cancel() {
 }
 
 const showAll = ref(false)
-const { history, sessions, startSession, favorites } = useRepairHistory()
+const { history, sessions, startSession, favorites } = useProviderHistory()
 const progress = computed(() => [
     { label: 'Items gezocht', count: history.value.length, icon: 'tabler:search' },
     { label: 'Sessies', count: sessions.value.length, icon: 'tabler:receipt' },
-    { label: 'Bedrijven bekeken', count: new Set(sessions.value.map(s => s.id)).size, icon: 'tabler:building-store' },
+    { label: 'Bedrijven bekeken', count: new Set(sessions.value.map(s => s.key)).size, icon: 'tabler:building-store' },
     { label: 'Favorieten', count: favorites.value.length, icon: 'tabler:heart' },
 ])
 

@@ -1,0 +1,48 @@
+# Gegevens voor de vijf richtingen
+
+[Projectcontext](../PROJECT_CONTEXT.md) · [Flows](USER_FLOWS.md) · [Componenten](COMPONENTS.md) · [Stappenplan](ROADMAP.md)
+
+## Huidige bronnen
+
+| Bron | Inhoud |
+| --- | --- |
+| [search-items.js](../app/data/search-items.js) en [useSelectedItem.js](../app/composables/useSelectedItem.js) | Zoektermen en iconen. `prototypeItem` bepaalt de vaste boormachine. |
+| [repair-companies.js](../app/data/repair-companies.js) | Zes reparateurs met slug als `id`, coördinaten, tarieven, duur, praktische info en voorbeeldreviews. |
+| [provider-flows.js](../app/data/provider-flows.js) | Register van richtingen met titel, label voor de geschiedenis, overzichtspad en aanbieders. |
+| [repair-options.js](../app/data/repair-options.js) | Filtergroepen met hun vergelijkingsfunctie, kaartkenmerken, redenen en acties. |
+| [provider-display.js](../app/utils/provider-display.js) | Gedeelde opmaak van afstand, score en sterren en de standaardbanner. |
+| [useSessionStorage.js](../app/composables/useSessionStorage.js) | De huidige situatie, frequentie, merk, schade, overige tekst en productkeuze per tabblad. |
+| [useProviderHistory.js](../app/composables/useProviderHistory.js) | Zoekgeschiedenis, bezoeken en favorieten. Deze blijven bewaard bij een nieuwe sessie in hetzelfde tabblad. |
+
+## Voorstel voor uitbreiding
+
+Houd één gegevensbestand per soort aanbod. Definieer per richting welke filters en kenmerken relevant zijn. Geef het overzicht en de detailpagina dezelfde aanbieder uit dezelfde bron. Laat een kleine functie per richting de zichtbare kenmerken, redenen en praktische rijen afleiden van de ingevoerde waarden.
+
+| Vraag | Gedeeld | Per richting |
+| --- | --- | --- |
+| Wie biedt het aan? | `id`, naam, categorie, logo of initialen, beschrijving, type locatie of online | Dezelfde organisatie kan in meerdere richtingen een ander aanbod hebben. |
+| Waar is het? | Coördinaten, afstand, adres en openingstijden als die van toepassing zijn | Een online resultaat blijft in de lijst zonder pin of fictieve afstand. |
+| Wat kost het? | Gebruik getallen voor filters en formatteer bij het tonen. | Reparatie vanaf een bedrag, huren per periode met aparte borg, koopprijs of prijsbereik. Een onbekende prijs is geen nul. |
+| Welke actie past? | Optionele hoofdactie, toelichting, lijst van contactacties en eventueel een appstorelink | Beschikbaarheid navragen, assortiment openen of extern naar de boormachine zoeken. |
+| Welke beoordeling is er? | Score, aantal beoordelingen en eventueel lokale reviews | Een platform kan een score tonen zonder reviewpagina. Gebruik reparatieteksten alleen bij reparateurs. |
+
+Een aanbieder kan dus tegelijk een fysiek uitleenpunt zijn, een website hebben en telefonisch beschikbaarheid bevestigen. De actie volgt uit het aanbod. Het type bepaalt alleen de presentatie en de relevante locatiegegevens.
+
+## Navigatie en geschiedenis
+
+Een bezoek bevat de richting, aanbieder, het product en de sessiekeuzes. Dezelfde combinatie van richting, aanbieder en product komt bij een volgend bezoek weer bovenaan.
+
+```json
+{ "flow": "repareren", "id": "fix-go", "term": "Boormachine", "frequency": "optie0", "situation": "optie0" }
+```
+
+- De functie `providerPath(flow, id)` maakt de detailbestemming. De lijst en popup krijgen die als `to`. Hetzelfde geldt voor eerdere sessies.
+- Bezoeken zonder `flow` worden als reparaties gelezen. De zoekgeschiedenis bewaart de echte zoekterm, terwijl de actieve casus Boormachine blijft.
+- Favorieten gebruiken een sleutel per richting en aanbieder, bijvoorbeeld `repareren:fix-go`. Oude losse ID's blijven bruikbaar. Dezelfde slug mag in twee richtingen voorkomen.
+- De detail- en reviewroutes controleren of een reparateur bestaat. Een onbekende slug geeft een 404. Valideer bij nieuwe richtingen ook of de aanbieder een reviewpagina heeft.
+
+## Wat moet meeveranderen tijdens een sessie?
+
+De huidige opslag geeft per aanroep een eigen Vue-ref. Het ticket leest opnieuw wanneer `showDetails` verandert. Bij 231 → 230 blijft het ticket al open. Gebruik bij die uitbreiding één gedeelde reactieve sessie voor formulier en ticket, zodat een aanvulling meteen zichtbaar is. Houd het herstellen uit `sessionStorage` veilig bij serverrendering en wis de gedeelde waarden ook bij een nieuwe sessie.
+
+Bewaar leendatum en duur bij terugkeer uit het aanbod. Houd filterkeuzes, actieve marker, paneelhoogte, scrollpositie en reviewsortering lokaal zolang er geen gebruikerswens is om ze te bewaren. Een wisseling naar een volgende pagina begint bovenaan.

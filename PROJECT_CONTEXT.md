@@ -1,87 +1,45 @@
-# Fix or Switch project context
+# Fix or Switch
 
-## 1. Project overview
+Stand op 12 december 2026. Fix or Switch is een Nederlandstalig mobiel prototype voor een CMD-afstudeerproject met CirCollab. Het helpt mensen afwegen of ze een product kunnen repareren, lenen of tweedehands kopen voordat ze nieuw kopen.
 
-Fix or Switch is a Dutch-language, mobile-first interactive prototype for a CMD graduation project on sufficiency, developed in collaboration with CirCollab. It helps users explore repair, borrowing, and buying second-hand as alternatives to buying new products. The goal is a realistic, testable high-fidelity prototype. The student is the primary developer and favors simple, understandable solutions.
+**De werkende app is het uitgangspunt voor bestaand gedrag en vormgeving.** De 30 ontwerpen in `design/` laten de gebruikerskeuzes en schermvarianten zien. Sommige ontwerpen zijn ouder dan de code. Vooral het opnieuw gemaakte scherm 040 is een globale referentie. Neem afwijkende teksten, cijfers, iconen en knoppen daaruit niet automatisch over.
 
-## 2. Current tech stack
-
-- Nuxt 4.7.0, Vue 3.5.46, and Vue Router 5.5.3 (npm lockfile versions). UI logic uses Vue single-file components and JavaScript with `<script setup>`.
-- `@nuxt/icon` 2.6.3 in SVG mode with the local Tabler icon set. Nuxt DevTools are disabled.
-- Plain CSS and local TTF fonts. `nuxt.config.ts` holds framework configuration, and `tsconfig.json` references Nuxt-generated TypeScript configs.
-- npm scripts provide `dev`, `build`, `generate`, and `preview`. The README is the Nuxt starter guide.
-
-## 3. File and folder structure
-
-| Location | Role |
+| Vraag | Document |
 | --- | --- |
-| `app/app.vue` | Renders `NuxtPage` inside `NuxtLayout` and imports the global CSS. |
-| `app/layouts/default.vue` | Wraps page content in the shared app shell with header and footer. |
-| `app/pages/` | Home, situation and suggestion pages, plus repair route placeholders. |
-| `app/components/` | Shared `AppHeader.vue` and `AppFooter.vue`. |
-| `app/assets/css/`, `app/assets/fonts/` | CSS reset, global styles and tokens, font definitions, and font files. |
-| `public/` | Static images, favicon, and `robots.txt`. |
-| Root configs | `package.json`, `package-lock.json`, `nuxt.config.ts`, and `tsconfig.json`. |
+| Welke keuzes leiden naar welk scherm? | [Gebruikersroutes en alle ontwerpnummers](docs/USER_FLOWS.md) |
+| Wat kunnen de vijf flows delen? | [Gedeelde componenten](docs/COMPONENTS.md) |
+| Waar horen gegevens, filters en sessiestatus thuis? | [Gegevensmodel](docs/DATA_STRUCTURE.md) |
+| In welke volgorde kunnen we verbouwen en wat moet blijven werken? | [Stappen en controles](docs/ROADMAP.md) |
 
-## 4. Pages and routes
+## Wat werkt nu?
 
-| Path | Current implementation |
+| Route | Gedrag |
 | --- | --- |
-| `/` | Home screen with hero, search-mode interaction, and mock activity. |
-| `/situatie` | Heading-only page displaying “Situatie”. |
-| `/suggesties` | Heading-only page displaying “Suggesties”. |
-| `/repareren` | Heading-only page displaying “Repareren”. |
-| `/repareren/:slug` | Placeholder displaying “Reparatie” and the route slug. |
-| `/repareren/:slug/reviews` | Placeholder displaying “Reviews” and the route slug. |
-| `/sessies/:id` | Linked from mock search history. There is no matching page file. |
+| `/` | Home, zoeken, zoekgeschiedenis, eerdere bezoeken en tellers. Iedere zoekkeuze start de uitgewerkte casus **Boormachine**. |
+| `/situatie` | Situatie en gebruiksfrequentie zijn verplicht. Bij een defect komen optioneel merk/model en schade in beeld. |
+| `/suggesties` | Na de laadanimatie volgen vijf opties bij een defect en drie bij vervangen of nog geen bezit. Alleen Laten repareren opent al een vervolgroute. |
+| `/repareren` | Kaart en lijst met zes reparateurs, filters, selectie, popup en drie standen van het resultatenpaneel. |
+| `/repareren/:slug` | Details per aanbieder, hartje, acties, redenen, praktische info, reviews en terug naar het overzicht. |
+| `/repareren/:slug/reviews` | Beoordelingen en zes sorteerbare voorbeeldreviews per aanbieder. Beide detailroutes controleren de slug. |
 
-## 5. Implemented features
+De overige suggesties verwijzen nog naar `/suggesties`. De links in de footer zijn placeholders. Bezoeken aan een aanbieder zijn geen bevestigde reparaties of aankopen. Bedrijfsgegevens en reviews zijn fictieve voorbeelden.
 
-- Home shows an illustrated hero, previous-session cards, and a progress grid. The cards and counters display static examples.
-- Activating the “Start een nieuwe sessie” button opens search mode and focuses the item input with `preventScroll`. Search mode changes the placeholder, shows mock history and “Annuleren”, and hides the hero artwork, activity sections, and footer. Cancel exits search mode and blurs the input.
-- The search trigger accepts keyboard activation and pointer taps under 500 ms with no more than 8px of movement. Pointer cancellation clears tap eligibility.
-- Search mode uses the browser View Transitions API when available, with an immediate state update as fallback. The page disables the view-transition animation for reduced motion.
+## Waar zit het gedrag?
 
-## 6. Features in progress
+- [Home](app/pages/index.vue) gebruikt de View Transitions API bij het openen en sluiten van zoeken, met een alternatief zonder animatie. Het invoerveld krijgt focus tijdens de gebruikersactie. De mobiele viewport volgt het toetsenbord.
+- [De standaardlayout](app/layouts/default.vue) bevat de footer. [De breadcrumbslayout](app/layouts/breadcrumbs.vue) houdt één header in beeld en regelt het ticket, paneelwissels en scrollherstel. [AppHeader](app/components/AppHeader.vue) leest `headerTitle` en `parentPage` uit de routemetadata.
+- [De transities](app/assets/css/page-transitions.css) onderscheiden de hele layout, het paneel onder de header en alleen de inhoud onder het ticket. [Terugnavigatie](app/composables/useBackNavigation.js) bepaalt de richting, ook bij het bewerken van de situatie.
+- [De zoekcatalogus](app/data/search-items.js) bepaalt de zoekresultaten en het vaste prototypeproduct. [Reparatiebedrijven](app/data/repair-companies.js) levert gegevens, opmaakfuncties en reviewteksten. [ProviderMap](app/components/provider/Map.vue) gebruikt MapLibre met een externe OpenFreeMap-kaartstijl.
+- [Sessieopslag](app/composables/useSessionStorage.js) bewaart keuzes per tabblad. [De geschiedenis](app/composables/useProviderHistory.js) beheert zoektermen, bezoeken en favorieten. Er is geen backend voor aanbieders, reserveringen of beschikbaarheid.
 
-- The item input in search mode accepts text, but has no query binding, filtering, submit handler, or navigation into a session flow.
-- Situation and suggestion screens contain only headings. The repair routes render headings, with the detail and reviews routes also displaying the slug. They have no provider lookup, repair details, or review data. Borrowing and second-hand are part of the project brief and have no implemented flows.
-- Session history, progress counts, and footer navigation are visual placeholders. Footer links point to `#`, as does “Alle sessies”. Previous-session cards have empty link targets.
+## Opbouw van de reparatieflow
 
-## 7. Reusable components
+De pagina's onder [repareren](app/pages/repareren/) koppelen routes en gegevens aan zeven [gedeelde componenten](app/components/provider/). [provider-flows.js](app/data/provider-flows.js) bevat de overzichtsroute en maakt de detailbestemming voor lijst, kaartpopup en eerdere sessies. Alleen Laten repareren is aangesloten. [repair-options.js](app/data/repair-options.js) beschrijft de filters, kenmerken, redenen en acties voor reparatie.
 
-- `AppHeader.vue` renders an empty header.
-- `AppFooter.vue` renders a sticky, translucent bottom bar with Home, Sessies, and Profiel items. Its global CSS hides it and takes it out of flow when a preceding sibling matches `main.searching`.
-- The Nuxt `Icon` component supplies Tabler icons. The search field, history rows, session cards, and progress tiles are inline in the home page.
+De kaart volgt de huidige filters. Het idee om daarnaast locaties uit andere richtingen te laten zien staat als [open ontwerpkeuze](docs/USER_FLOWS.md) genoteerd.
 
-## 8. State management and data flow
+## Techniek en conventies
 
-- Home owns a local `searching` ref and tracks the requested state to avoid duplicate transitions. The trigger makes the input editable and focuses it immediately. `setSearching()` waits for Vue's DOM update with `nextTick()` in the view-transition path. The ref drives conditional markup, `main.searching`, and `body.is-searching` via `useHead()`.
-- On entry, home calls `window.scrollTo(0, 0)`. It updates the root `--search-viewport-height` from `visualViewport.height` or `innerHeight` and refreshes it on Visual Viewport resize while searching. Cancel clears the property. Unmount clears it and removes the listener.
-- The input value stays in the DOM. Cancel blurs the input and leaves the text in place while the page remains mounted.
-- A local history array supplies IDs and labels to `NuxtLink`. Session and progress examples are literal template markup. There is no shared store, cross-page session state, persistence, or application backend.
+Nuxt 4, Vue 3, Vue Router, JavaScript met `<script setup>`, gewone CSS en lokale Cal Sans-lettertypen. Nuxt Icon gebruikt Tabler in SVG-modus. De app laadt de globale stijlen in [app.vue](app/app.vue). [general.css](app/assets/css/general.css) bevat onder andere kleuren, afstanden en tekstgroottes. Boven 600 px is het voorbeeldscherm 393 × 852 px. Op mobiel vult het de viewport.
 
-## 9. Styling conventions and design tokens
-
-- `reset.css` handles baseline styling and includes a `.visually-hidden` utility. `general.css` contains global typography, scrollbars, and `:root` tokens. `fonts.css` loads Cal Sans Bold for headings and Cal Sans Text UI for interface copy.
-- Above 600px the shell is a centered, scrollable 393 × 852px flex column with rounded corners and `corner-shape: squircle`. At 600px or less it uses `100vw` by `100dvh` with square corners and automatic overflow. Scrollbars are hidden globally. On mobile, search mode sets the body height from `--search-viewport-height`.
-- The palette uses warm neutrals for canvas, surfaces, and text (`--neutral-200` `#F4EDDD`, `--neutral-100` `#FFFDF6`, `--neutral-900` `#31271C`), with blue `#0084DD`, light blue `#CDEBFF`, and green, yellow, and pastel tokens.
-- Shared padding uses `--inline-padding` (1rem) and `--block-padding` (2rem). Type sizes use `--h1-size`, `--h2-size`, `--h3-size`, `--p-size`, and `--small-text`. Home styles are mostly scoped, with global view-transition rules.
-
-## 10. Mock data and external integrations
-
-- Search history is a four-item array in `app/pages/index.vue` with Waterkoker, Telefoon, Oortjes, and Wasmachine.
-- Both previous-session cards repeat the same kettle repair example, provider, and relative time. All four progress tiles show “3 items” and “Gerepareerd”.
-- Home loads `blue-noise.png` and `floating-items-fs.png` locally. There are no application API calls, live provider results, or third-party service integrations in the source.
-
-## 11. Known issues and limitations
-
-- The implemented interaction ends at search mode. History links lead to an undefined session route, and the other placeholder links do not open their named screens.
-- Search mode resets the window scroll position, while the app shell scrolls independently. The mobile search viewport value sizes the body, while the shell retains its `100dvh` height. Keyboard and scroll behavior remain unverified on devices.
-- Global `.small-text` uses undefined `--small-text-size`. The defined token is `--small-text`, which the session timestamps already use.
-- The home search input has a visually hidden label. The reset removes native input outlines, and the page styles supply no dedicated focus outline.
-- This snapshot is based on source inspection. Build and browser behavior were not verified, and there is no test suite or test script in the project.
-
-## 12. Last updated
-
-2026-12-07
+Gebruik `npm run dev` voor lokaal ontwikkelen en `npm run build` gevolgd door `npm run preview` voor de productieversie. Met `node --test tests/providers.test.js` controleer je de [gegevens en bestemmingen](tests/providers.test.js). De [controlelijst](docs/ROADMAP.md) beschrijft de belangrijkste interacties.

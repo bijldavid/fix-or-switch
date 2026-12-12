@@ -31,15 +31,15 @@
             </ul>
             <ul class="suggestions-list" v-else>
                 <li v-if="situationIsBroken">
-                    <NuxtLink :to="repairSuggestion.path" class="shadow">
+                    <NuxtLink :to="repairFlow.overviewPath" class="shadow">
                         <Icon name="tabler:sparkle-highlight" class="icon" />
                         <div>
-                            <h3>{{ repairSuggestion.meta.headerTitle }}</h3>
+                            <h3>{{ repairFlow.title }}</h3>
                             <p>Laat jouw {{ product }} nakijken of herstellen</p>
                         </div>
                         <div class="label-container">
                             <p class="label best-match">Best match</p>
-                            <p class="opties">{{ repairCompanies.length }} {{ repairCompanies.length === 1 ? 'optie' : 'opties' }}</p>
+                            <p class="opties">{{ repairCount }} {{ repairCount === 1 ? 'optie' : 'opties' }}</p>
                         </div>
                         <Icon name="tabler:chevron-right" class="chevron" />
                     </NuxtLink>
@@ -99,11 +99,11 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { sessionDataKeys } from '~/composables/useSessionStorage'
-import { repairCompanies } from '~/data/repair-companies.js'
+import { repairFlow } from '~/data/provider-flows.js'
 
 const { product } = useSelectedItem()
 const situatie = useSessionStorage(sessionDataKeys.situation)
-const repairSuggestion = useRouter().resolve({ name: 'repareren' })
+const repairCount = repairFlow.providers.length
 
 const isLoading = ref(true)
 const loadingMessageIndex = ref(0)

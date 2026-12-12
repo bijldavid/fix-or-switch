@@ -1,0 +1,81 @@
+# Van zoekopdracht naar oplossing
+
+[Projectcontext](../PROJECT_CONTEXT.md) · [Componenten](COMPONENTS.md) · [Gegevens](DATA_STRUCTURE.md) · [Stappenplan](ROADMAP.md)
+
+De drie cijfers in `design/` staan voor **flow, scherm en variant**. Zo zijn 130, 131 en 132 drie toestanden van één keuze. De nummering bepaalt geen klikvolgorde. Bij ontbrekende informatie kan 231 bijvoorbeeld vóór 230 komen.
+
+## Overzicht van het ontwerp
+
+Iedere nieuwe sessie doorloopt dezelfde basis. Na Suggesties kiest de gebruiker één van de beschikbare richtingen. De route via Laten repareren werkt al tot en met Reviews. De andere richtingen hieronder zijn ontwerpvoorstellen.
+
+```mermaid
+flowchart TD
+    H["Home en zoeken"] --> S["Situatie"]
+    S --> K["Suggesties"]
+    K --> R["Laten repareren"]
+    K --> L["Lenen of huren"]
+    K --> Z["Zelf repareren"]
+    K --> T["Tweedehands kopen"]
+    K --> N["Nieuw kopen"]
+    L --> B["Bericht maken, kopiëren of delen"]
+    L --> D["Zelf zoeken met datum en duur"]
+    D --> O["Aanbieders op kaart en in lijst"]
+    R --> O
+    T --> O
+    N --> O
+    O --> P["Fysieke locatie"]
+    O --> A["Online aanbieder"]
+    P --> V["Reviews indien beschikbaar"]
+    A --> E["Extern zoeken of app openen"]
+    Z --> I{"Voldoende informatie?"}
+    I -->|Nee| F["Informatie aanvullen"]
+    I -->|Ja| G["Handleidingen en video's"]
+    F --> G
+    G -->|Toch laten repareren| R
+```
+
+Het overzicht in het diagram is één gedeelde weergave. Elke richting behoudt zijn eigen URL, aanbod en filters. Bij repareren staan er nu uitsluitend fysieke locaties in de lijst.
+
+## Alle 30 schermen
+
+| Nummer(s) | Wat de gebruiker ziet of doet | Betekenis voor de opbouw |
+| --- | --- | --- |
+| 000, 001, 002 | Home, zoeken met geschiedenis, zoeken met resultaten | Eén pagina met drie toestanden. Annuleren sluit zoeken. |
+| 010, 011, 110 | Leeg formulier, defect product of nog geen product | Eén situatieformulier. Ook vervangen is een keuze. De huidige code bepaalt welke velden verschijnen. |
+| 020, 120, 220, 221, 320, 420 | Suggesties met uiteenlopende tickets, volgorde en labels | Eén pagina. 221 toont ontbrekende informatie. 320 en 420 delen dezelfde koopkeuzes. |
+| 030 | Reparateurs op kaart en in lijst | Afstand, prijs en snelheid. Het huidige inklapgedrag en filtermenu blijven leidend. |
+| 040, 050 | Reparateur en reviews | Detail met contactacties, praktische informatie en een link naar beoordelingen. |
+| 130 | Keuze tussen iemand vragen en zelf zoeken | Begin van Lenen of huren. De gebruiker hoeft nog geen aanbieder te kiezen. |
+| 131 | Wanneer en waarvoor, met een voorbeeldbericht | Kopiëren of delen kan de flow afronden. Er volgt geen verplichte kaartstap. |
+| 132 | Datum en leenduur kiezen | Deze tak leidt naar 140. Bewaar de keuzes bij terugkeer uit het overzicht. |
+| 140 | Uitleenpunten en deelplatforms | Lijst met locaties en apps. Filters voor type, afstand, prijs en leenperiode. |
+| 150, 151 | Hetzelfde fysieke uitleenpunt met twee mogelijke hoofdacties | Beschikbaarheid navragen met toelichting of assortiment openen. Eén detailroute. |
+| 152 | Peerby | Compacte kop, extern zoeken en een winkel- of applink. Geen lokale kaartpin. |
+| 230, 231 | Hulpbronnen of eerst meer informatie vragen | Eén eigen pagina met twee toestanden. Na aanvullen kan het ticket mee veranderen. Bij 230 staan filters voor type en moeilijkheid, een waarschuwing en een overstap naar Laten repareren. |
+| 330, 340, 341 | Tweedehands overzicht, fysieke winkel en Marktplaats | Filter op type, afstand en prijs. Toon informatie over onder meer garantie en assortiment. |
+| 430, 440, 441 | Nieuw overzicht, fysieke winkel en online winkel | Dezelfde opbouw als tweedehands, met eigen aanbod, prijzen, argumenten en garanties. |
+
+## Welke keuzes staan nog open?
+
+- **Suggesties.** De code gebruikt de situatie om opties te tonen. De ontwerpen suggereren ook een andere volgorde bij een koopwens. Uit 320 en 420 volgt geen vaste regel voor het interpreteren van vrije tekst. Houd de huidige volgorde aan tot daar een expliciete keuze over is.
+- **Zelf repareren.** 220 toont beide velden ingevuld en 221 toont beide leeg. Bij slechts één ingevuld veld is nog te bepalen wanneer 231 verschijnt. Dit raakt alleen de toegang tot de hulpbronnen.
+- **Lenen.** Gebruik voor 150 en 151 voorlopig de actie die bij de aanbieder is opgegeven. De ontwerpen geven geen betrouwbare bron voor actuele voorraad. Een assortiment kunnen bekijken zegt op zichzelf niets over beschikbaarheid op de gekozen datum.
+
+## Verschillen die bij de uitwerking aandacht verdienen
+
+De nummering is consistent. De punten hieronder gaan over inhoud of gedrag. Ze blokkeren de herstructurering niet.
+
+| Schermen | Wat opvalt | Voorstel voor de uitwerking |
+| --- | --- | --- |
+| 030, 040, 050 | In 030 lijken de logo's van Toolfix en RepairLab verwisseld. In 040 staat bovenaan 4,8 en bij Reviews 4,5. | Blijf logo en score uit het huidige bedrijfsrecord halen. Behoud op de detailpagina alleen het hartje naast de titel. |
+| 110, 120 | Bij ‘Ik heb nog geen boormachine’ is op 110 nog een veld voor schade zichtbaar. Dat past bij het andere scenario. | Behoud de huidige voorwaardelijke velden. Vraag alleen bij een defect naar schade. |
+| 120, 130, 150–152 | Het ticket zegt ‘Eenmalig’. De uitleg spreekt op meerdere plekken over ‘af en toe’. | Leid de motivatie af van dezelfde frequentie als het ticket. |
+| 140, 150, 151 | Blue Thumb vraagt volgens het kaartje geen borg en volgens beide details €10. ‘Direct beschikbaar’ op 140 botst ook met de onbekende voorraad op 150. | Kies één borgbedrag voor hetzelfde aanbod. Toon ‘Direct beschikbaar’ alleen bij een bevestigde beschikbaarheid. ‘Open’ beschrijft de openingstijden. |
+| 320 → 330 en 420 → 430 | De vergelijking tussen nieuw en tweedehands verdwijnt uit het ticket. Er verschijnt een accuprobleem. | Houd dezelfde sessie aan, tenzij de gebruiker zelf de situatie bewerkt. |
+| 340, 341 | De fysieke tweedehandswinkel heet in de praktische info nog een ‘Fysiek leenpunt’. De beschrijving van Marktplaats noemt De Gereedschapsbank. | Gebruik type en beschrijving van het gekozen aanbod. |
+
+## Open ontwerpkeuze voor de kaart
+
+De kaart blijft voorlopig de filters van het huidige overzicht volgen. Voor de volgende gebruikstest is het interessant om te onderzoeken of andere locaties de gebruiker helpen. Denk aan iemand die een boormachine wil kopen en naast de verre winkels ook een uitleenpunt om de hoek ziet.
+
+Een mogelijkheid is om relevante locaties te benadrukken en alternatieven herkenbaar maar rustiger weer te geven. Bij uitsluitend online resultaten is een grotere lijst ook een optie. De keuze staat nog open. Onderzoek daarbij hoe iemand een alternatief kan verkennen en met behoud van de eigen filters kan terugkeren.
