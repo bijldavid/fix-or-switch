@@ -1,6 +1,6 @@
 <template>
     <main data-ticket-page>
-        <RepairMap class="map-container" :companies="repairs" />
+        <RepairMap class="map-container" :companies="repairs" @select="isOptionsExpanded = false" />
 
         <section id="repair-options" class="options" :class="{ 'options--collapsed': !isOptionsExpanded }">
             <header>
@@ -206,7 +206,7 @@ main {
     display: grid;
     flex: 1;
     min-height: 0;
-    grid-template-rows: minmax(0, 1fr) minmax(0, 2fr);
+    grid-template-rows: minmax(0, 3fr) minmax(0, 5fr);
     padding-bottom: 0;
     margin-top: -5rem;
     transition: grid-template-rows 250ms ease;
