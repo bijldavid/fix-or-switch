@@ -367,9 +367,24 @@ onBeforeUnmount(() => {
     box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.05);
 }
 
-:deep(.maplibregl-popup-tip) {
-    border-top-color: var(--neutral-100);
+:deep(.maplibregl-popup-anchor-top .maplibregl-popup-tip),
+:deep(.maplibregl-popup-anchor-top-left .maplibregl-popup-tip),
+:deep(.maplibregl-popup-anchor-top-right .maplibregl-popup-tip) {
     border-bottom-color: var(--neutral-100);
+}
+
+:deep(.maplibregl-popup-anchor-bottom .maplibregl-popup-tip),
+:deep(.maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip),
+:deep(.maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip) {
+    border-top-color: var(--neutral-100);
+}
+
+:deep(.maplibregl-popup-anchor-left .maplibregl-popup-tip) {
+    border-right-color: var(--neutral-100);
+}
+
+:deep(.maplibregl-popup-anchor-right .maplibregl-popup-tip) {
+    border-left-color: var(--neutral-100);
 }
 
 :deep(.repair-map-popup) {
@@ -413,6 +428,7 @@ onBeforeUnmount(() => {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    max-width: 22ch;
 }
 
 :deep(.repair-map-popup-name) {
