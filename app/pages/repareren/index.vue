@@ -265,15 +265,20 @@ main .options {
 }
 
 main:has(.options--collapsed) {
-    /* The panel already extends by the same amount as the header's top padding. */
-    --collapsed-height: calc(var(--options-heading-height) + var(--options-gap));
+    --card-peek: .75rem;
+    --collapsed-height: calc(var(--options-heading-height) + var(--options-gap) + var(--card-peek));
     grid-template-rows: minmax(0, 10fr) minmax(var(--collapsed-height), 0fr);
 }
 
-/* Keep one complete card visible beneath the options header. */
+/* Reserve space below the scroll area so the selected card stays centered. */
 main:has(.options--preview) {
     --preview-height: 11rem;
-    grid-template-rows: minmax(0, 10fr) minmax(var(--preview-height), 2fr);
+    --preview-bottom-space: 1rem;
+    grid-template-rows: minmax(0, 10fr) minmax(calc(var(--preview-height) + var(--preview-bottom-space)), 2fr);
+}
+
+main .options--preview {
+    padding-bottom: var(--preview-bottom-space);
 }
 
 main .options header {
@@ -331,7 +336,7 @@ main .options header::after {
     transition: opacity 250ms ease;
 }
 
-main .options header.is-scrolled::after {
+main .options:has(ul:not([inert])) header.is-scrolled::after {
     opacity: 1;
 }
 
@@ -504,6 +509,16 @@ main .options ul {
     min-height: 0;
     overflow-y: auto;
     padding-bottom: 2rem;
+}
+
+/* Show the rounded top of a card even after scrolling through the list. */
+main .options ul[inert] {
+    padding-bottom: 0;
+    scroll-snap-type: y mandatory;
+}
+
+main .options ul[inert] li {
+    scroll-snap-align: start;
 }
 
 main .options ul li .company-card .icon {
