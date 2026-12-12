@@ -281,7 +281,7 @@ main .options header .filter-toggle .icon {
 main .options header::after {
     content: '';
     position: absolute;
-    bottom: 0;
+    bottom: -1rem;
     left: 0;
     width: 100%;
     height: 2rem;
@@ -431,6 +431,7 @@ main .options ul {
     gap: .5rem;
     min-height: 0;
     overflow-y: auto;
+    padding-bottom: 2rem;
 }
 
 main .options ul li .company-card .icon {
