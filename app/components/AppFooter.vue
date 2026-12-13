@@ -25,7 +25,7 @@
     </footer>
 </template>
 
-<style>
+<style scoped>
     footer {
         position: sticky;
         bottom: 0;
@@ -63,7 +63,7 @@
         width: 1.5rem;
     }
 
-    footer nav ul li a .icon path {
+    footer nav ul li a .icon :deep(path) {
         vector-effect: non-scaling-stroke;
         stroke-width: 1.35px;
     }

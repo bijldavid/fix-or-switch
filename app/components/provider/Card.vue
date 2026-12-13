@@ -19,7 +19,7 @@
                     </div>
                 </div>
                 <div v-if="provider.badge" class="rating">
-                    <p>{{ provider.badge }}</p>
+                    <p class="badge">{{ provider.badge }}</p>
                 </div>
                 <div v-else-if="provider.rating != null" class="rating">
                     <Icon name="tabler:star-filled" class="icon" />
@@ -156,6 +156,18 @@ defineProps({
     line-height: 1em;
 }
 
+.rating .badge {
+    padding: .2rem .4rem;
+    border-radius: .25rem;
+    border: 1px solid var(--neutral-400);
+    background: var(--neutral-200);
+    font-size: var(--small-text);
+}
+
+.company-description h3 {
+    padding-right: 2.5rem;
+}
+
 .company-description {
     display: flex;
     flex-direction: column;
@@ -164,7 +176,8 @@ defineProps({
 
 .features {
     display: flex;
-    gap: 1rem;
+    flex-wrap: wrap;
+    gap: .5rem 1rem;
 }
 
 .features>div {

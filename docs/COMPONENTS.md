@@ -40,7 +40,7 @@ De [overzichtspagina](../app/pages/repareren/index.vue) koppelt kenmerken en lin
 | 150, 151, 340, 440 | Fysieke locatie | Hoofdactie, eventueel toelichting, daarna contactknoppen | Dezelfde secties met andere gegevens |
 | 152, 341, 441 | Compact met logo, type en eventueel een score | Extern zoeken | Redenen, praktische info, eventueel een link naar de appstore |
 
-De fysieke kop is uitgewerkt. Maak de compacte kop bij het eerste online platform. Gebruik het slot `#primary-action` in `ProviderDetail` voor de grote knop boven de contactacties, eventueel met toelichting. Voor de twee varianten van Blue Thumb volstaat één andere hoofdactie.
+Een fysiek uitleenpunt heeft een banner en een app heeft een compacte kop. Geef alle acties in één lijst aan `ProviderDetail`. Zet de hoofdactie vooraan met `primary: true` om die de volle breedte te geven. `ProviderActions` verdeelt de overige knoppen gelijk over één rij.
 
 ### Wat blijft bij de afzonderlijke route?
 

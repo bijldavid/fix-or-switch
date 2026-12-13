@@ -31,7 +31,7 @@
             </ul>
             <ul class="suggestions-list" v-else>
                 <li v-if="situationIsBroken">
-                    <NuxtLink :to="repairFlow.overviewPath" class="shadow">
+                    <NuxtLink :to="repairFlow.startPath" class="shadow">
                         <Icon name="tabler:sparkle-highlight" class="icon" />
                         <div>
                             <h3>{{ repairFlow.title }}</h3>
@@ -39,21 +39,22 @@
                         </div>
                         <div class="label-container">
                             <p class="label best-match">Best match</p>
-                            <p class="opties">{{ repairCount }} {{ repairCount === 1 ? 'optie' : 'opties' }}</p>
+                            <p class="opties">{{ optionCountLabel(repairFlow) }}</p>
                         </div>
                         <Icon name="tabler:chevron-right" class="chevron" />
                     </NuxtLink>
                 </li>
                 <li>
-                    <NuxtLink to="/suggesties" class="shadow">
+                    <NuxtLink :to="lendingFlow.startPath" class="shadow">
                         <Icon name="tabler:hand-grab" class="icon" />
                         <div>
-                            <h3>Lenen / huren</h3>
+                            <h3>{{ lendingFlow.title }}</h3>
                             <p>Handig als je hem maar af en toe nodig hebt</p>
                         </div>
                         <div class="label-container">
                             <p v-if="situationIsBroken" class="label duurzaam">Duurzaam</p>
                             <p v-else class="label best-match">Best match</p>
+                            <p class="opties">{{ optionCountLabel(lendingFlow) }}</p>
                         </div>
                         <Icon name="tabler:chevron-right" class="chevron" />
                     </NuxtLink>
@@ -99,11 +100,15 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { sessionDataKeys } from '~/composables/useSessionStorage'
-import { repairFlow } from '~/data/provider-flows.js'
+import { repairFlow, lendingFlow } from '~/data/provider-flows.js'
 
 const { product } = useSelectedItem()
 const situatie = useSessionStorage(sessionDataKeys.situation)
-const repairCount = repairFlow.providers.length
+
+function optionCountLabel(flow) {
+    const count = flow.providers.length
+    return `${count} ${count === 1 ? 'optie' : 'opties'}`
+}
 
 const isLoading = ref(true)
 const loadingMessageIndex = ref(0)

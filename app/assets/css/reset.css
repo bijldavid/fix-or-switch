@@ -61,6 +61,10 @@ button {
     stroke: var(--neutral-900);
 }
 
+::placeholder {
+    opacity: 1;
+}
+
 details summary {
     list-style: none;
     cursor: pointer;

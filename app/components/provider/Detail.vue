@@ -1,18 +1,27 @@
 <template>
     <main>
-        <div class="banner">
+        <div v-if="provider.type !== 'app'" class="banner">
             <img :src="provider.banner ?? defaultBanner" alt="">
         </div>
 
-        <section class="company-title">
+        <section class="company-title" :class="{ 'app-title': provider.type === 'app' }">
+            <template v-if="provider.type === 'app'">
+                <img v-if="provider.logo" class="app-logo" :src="provider.logo" alt="">
+                <span v-else class="app-logo" aria-hidden="true"
+                    :style="{ backgroundColor: provider.logoBackground, color: provider.logoForeground }">
+                    {{ provider.initials }}
+                </span>
+            </template>
             <div>
                 <h2>{{ provider.name }}</h2>
-                <button class="shadow" type="button" aria-label="Favoriet" :aria-pressed="isFavorite"
-                    @click="$emit('toggle-favorite')">
-                    <Icon :name="isFavorite ? 'tabler:heart-filled' : 'tabler:heart'" class="icon" />
+                <span v-if="provider.type === 'app'" class="app-badge">APP</span>
+                <button class="favorite shadow" :class="{ 'favorite-pop': animateFavorite }" type="button"
+                    aria-label="Favoriet" :aria-pressed="isFavorite" @click="toggleFavorite">
+                    <Icon name="tabler:heart" class="icon" aria-hidden="true" />
                 </button>
             </div>
-            <div v-if="provider.rating != null || provider.distanceKm != null">
+            <div v-if="provider.type === 'app' || provider.rating != null || provider.distanceKm != null">
+                <p v-if="provider.type === 'app'">{{ provider.category }}</p>
                 <div v-if="provider.rating != null" class="rating">
                     <Icon name="tabler:star-filled" class="icon" />
                     <p>{{ formatRating(provider.rating) }} <span v-if="provider.ratingCount != null">({{ formatRatingCount(provider.ratingCount) }})</span></p>
@@ -21,7 +30,6 @@
             </div>
         </section>
 
-        <slot name="primary-action" />
         <ProviderActions v-if="actions.length" :provider-name="provider.name" :actions="actions" />
 
         <section class="company-match">
@@ -65,6 +73,8 @@
             </section>
         </template>
 
+        <span class="hr"></span>
+
         <button class="btn btn-secondary" type="button" @click="$emit('show-options')">
             Bekijk andere opties
         </button>
@@ -74,7 +84,7 @@
 <script setup>
 import { defaultBanner, formatDistance, formatRating, formatRatingCount, starIcon } from '~/utils/provider-display.js'
 
-defineProps({
+const props = defineProps({
     provider: { type: Object, required: true },
     isFavorite: Boolean,
     actions: { type: Array, default: () => [] },
@@ -83,7 +93,13 @@ defineProps({
     reviewsTo: [Object, String],
 })
 
-defineEmits(['toggle-favorite', 'show-options'])
+const emit = defineEmits(['toggle-favorite', 'show-options'])
+const animateFavorite = ref(false)
+
+function toggleFavorite() {
+    animateFavorite.value = !props.isFavorite
+    emit('toggle-favorite')
+}
 </script>
 
 <style scoped>
@@ -143,22 +159,101 @@ main .company-title>div h2 {
     color: var(--neutral-900);
 }
 
-main .company-title>div button {
+.favorite {
+    position: relative;
     flex-shrink: 0;
-    height: 1.5rem;
-    width: 1.5rem;
+    height: 2rem;
+    width: 2rem;
     background: var(--neutral-100);
     border-radius: 50%;
     display: grid;
     place-items: center;
 }
 
+.favorite .icon {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
 main .company-title h2 {
     margin-right: auto;
 }
 
-button[aria-pressed="true"] {
+main .company-title.app-title {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: .25rem .75rem;
+    margin-top: 0;
+}
+
+.app-logo {
+    grid-row: span 2;
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 1rem;
+    font-family: cal-sans-ui, sans-serif;
+    font-weight: 600;
+}
+
+main .app-title h2 {
+    margin-right: 0;
+}
+
+.app-badge {
+    margin-right: auto;
+    padding: .2rem .4rem;
+    border-radius: .25rem;
+    background: var(--neutral-300);
+    font-size: var(--small-text);
+    font-family: cal-sans-ui, sans-serif;
+    font-weight: 400;
+    border: 1px solid var(--neutral-400);
+}
+
+.favorite[aria-pressed="true"] {
     color: var(--blue);
+}
+
+.favorite[aria-pressed="true"] :deep(path) {
+    fill: currentColor;
+    stroke: none;
+}
+
+.favorite[aria-pressed="true"] .icon {
+    scale: 1.1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .favorite-pop .icon {
+        animation: heart-pop 380ms ease-out;
+    }
+
+    .favorite-pop::after {
+        content: "";
+        position: absolute;
+        width: .2rem;
+        height: .2rem;
+        border-radius: 50%;
+        box-shadow: 0 -1rem, .875rem -.5rem, .875rem .5rem,
+            0 1rem, -.875rem .5rem, -.875rem -.5rem;
+        pointer-events: none;
+        animation: heart-burst 420ms ease-out forwards;
+    }
+}
+
+@keyframes heart-pop {
+    0% { transform: scale(.75); }
+    40% { transform: scale(1.3) rotate(-8deg); }
+    70% { transform: scale(.95) rotate(3deg); }
+    100% { transform: none; }
+}
+
+@keyframes heart-burst {
+    0% { transform: scale(.55); opacity: 0; }
+    35% { opacity: 1; }
+    100% { transform: scale(1.35) rotate(15deg); opacity: 0; }
 }
 
 main .company-title>div .rating {
@@ -249,8 +344,9 @@ main .company-info h3 {
     color: var(--neutral-900);
 }
 
-main .company-info p {
+main .company-info > p {
     line-height: 1.4em;
+    margin-bottom: .5rem;
 }
 
 main .company-info ul {
@@ -336,9 +432,5 @@ main .reviews a > .icon {
     margin-left: auto;
     width: 1.25rem;
     height: 1.25rem;
-}
-
-main .btn {
-    margin-top: -.5rem;
 }
 </style>

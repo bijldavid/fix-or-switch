@@ -1,6 +1,6 @@
 <template>
-    <ul class="actions">
-        <li v-for="action in actions" :key="action.id">
+    <ul class="actions" :style="{ '--columns': columns }">
+        <li v-for="action in actions" :key="action.id" :class="{ 'primary-action': action.primary }">
             <a v-if="action.href" :href="action.href" class="shadow">
                 <Icon :name="action.icon" class="icon" />
                 {{ action.label }}
@@ -20,20 +20,20 @@
 </template>
 
 <script setup>
-defineProps({
+const props = defineProps({
     providerName: { type: String, required: true },
     actions: { type: Array, required: true },
 })
 
 const prefix = useId()
+const columns = computed(() => Math.max(1, props.actions.filter(action => !action.primary).length))
 </script>
 
 <style scoped>
 .actions {
     display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
-    gap: .33rem;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    gap: .5rem .33rem;
 }
 
 .actions li :is(a, button) {
@@ -44,7 +44,7 @@ const prefix = useId()
     gap: .33rem;
     width: 100%;
     padding: .5rem .125rem;
-    font: 400 var(--p-size)/1.2 cal-sans-ui, sans-serif;
+    font: 400 var(--p-size) cal-sans-ui, sans-serif;
     border-radius: .875rem;
     background: var(--neutral-100);
     color: var(--neutral-900);
@@ -53,6 +53,17 @@ const prefix = useId()
 .actions li :is(a, button) .icon {
     width: 1.25rem;
     height: 1.25rem;
+}
+
+.primary-action {
+    grid-column: 1 / -1;
+}
+
+.actions .primary-action :is(a, button) {
+    flex-direction: row-reverse;
+    gap: .5rem;
+    padding: .65rem .875rem;
+    font-size: var(--h3-size);
 }
 
 [popover] {

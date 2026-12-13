@@ -24,6 +24,9 @@
 
             <ul :id="listId" ref="providerList" :inert="!isOptionsExpanded && !selectedId"
                 @scroll.passive="isListScrolled = $event.currentTarget.scrollTop > 0">
+                <li v-if="!visibleProviders.length">
+                    <p role="status">Geen resultaten. Probeer andere filters.</p>
+                </li>
                 <li v-for="provider in visibleProviders" :key="provider.id">
                     <ProviderCard :provider="provider" :active="provider.id === selectedId" />
                 </li>

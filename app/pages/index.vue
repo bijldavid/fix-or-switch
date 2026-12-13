@@ -510,6 +510,8 @@ main .sessions>div>button {
     display: flex;
     gap: .25rem;
     align-items: center;
+    color: var(--neutral-600);
+    font-size: var(--p-size);
 }
 
 main .sessions>div>button .icon {
