@@ -1,14 +1,22 @@
 <template>
-    <div class="app-shell">
+    <div class="app-shell tabs">
         <slot />
         <AppFooter />
     </div>
 </template>
 
-<script setup>
-import AppFooter from '~/components/AppFooter.vue'
-</script>
-
 <style>
+.app-shell.tabs {
+    display: grid;
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+    padding: 0;
+    overflow: clip;
+}
+
+.tabs > main {
+    grid-area: 1 / 1;
+    overflow: hidden auto;
+    padding: var(--block-padding) var(--inline-padding);
+}
 
 </style>

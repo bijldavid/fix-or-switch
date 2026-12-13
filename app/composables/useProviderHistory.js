@@ -1,8 +1,14 @@
-import { getProviderFlow, providerPath, repairFlow } from '~/data/provider-flows.js'
+import { getProviderFlow, lendingFlow, providerPath, repairFlow } from '~/data/provider-flows.js'
+import { demoVisits } from '~/data/session-history.js'
 import { findItem, prototypeItem } from '~/data/search-items.js'
 import { clearSessionData, sessionDataKeys, useSessionStorage } from './useSessionStorage'
 
 const providerKey = (flow, id) => `${flow}:${id}`
+const formFields = ['situation', 'frequency', 'brand', 'damage', 'other']
+
+function visitFields(flow) {
+    return flow === lendingFlow.id ? [...formFields, 'lendingDate', 'lendingDuration'] : formFields
+}
 
 // De eerste versie bewaarde alleen reparateurs, zonder flow in de sleutel.
 function resolveSession(visit) {
@@ -13,6 +19,7 @@ function resolveSession(visit) {
 
     return {
         ...visit,
+        visitedAt: Number.isFinite(Date.parse(visit.visitedAt)) ? visit.visitedAt : null,
         flow: flow.id,
         label: flow.historyLabel,
         key: providerKey(flow.id, provider.id),
@@ -24,10 +31,7 @@ function resolveSession(visit) {
 
 export function useProviderHistory() {
     const terms = useSessionStorage('fix-or-switch:searches', ['Waterkoker', 'Telefoon', 'Oortjes', 'Wasmachine'])
-    const visits = useSessionStorage('fix-or-switch:visits', [
-        { flow: repairFlow.id, term: 'Waterkoker', id: 'toolfix-amsterdam', frequency: 'optie1' },
-        { flow: repairFlow.id, term: 'Telefoon', id: 'mediamarkt', frequency: 'optie2' },
-    ])
+    const visits = useSessionStorage('fix-or-switch:visits', demoVisits())
     const storedFavorites = useSessionStorage('fix-or-switch:favorites', [])
     const favorites = computed(() => storedFavorites.value.map(key =>
         key.includes(':') ? key : providerKey(repairFlow.id, key)
@@ -38,22 +42,33 @@ export function useProviderHistory() {
     function startSession(event, item, session) {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button > 0) return
         clearSessionData()
-        window.sessionStorage.setItem(sessionDataKeys.item, prototypeItem.term)
-        if (session?.frequency) {
-            window.sessionStorage.setItem(sessionDataKeys.frequency, session.frequency)
-            const situation = session.situation || (session.flow === repairFlow.id ? 'optie0' : '')
-            window.sessionStorage.setItem(sessionDataKeys.situation, situation)
+        window.sessionStorage.setItem(sessionDataKeys.item, session?.term ?? prototypeItem.term)
+        if (session) {
+            for (const field of visitFields(session.flow)) {
+                if (session[field]) window.sessionStorage.setItem(sessionDataKeys[field], session[field])
+            }
+            if (session.flow === repairFlow.id && !session.situation) {
+                window.sessionStorage.setItem(sessionDataKeys.situation, 'optie0')
+            }
+            if (session.flow === lendingFlow.id) {
+                window.sessionStorage.setItem(sessionDataKeys.lendingMethod, 'search')
+            }
         }
         terms.value = [item.term, ...terms.value.filter(term => term !== item.term)]
     }
 
-    function recordVisit(flow, id, term, frequency) {
+    function recordVisit(flow, id, defaultTerm) {
+        const term = window.sessionStorage.getItem(sessionDataKeys.item) || defaultTerm
         if (!term) return
-        const situation = window.sessionStorage.getItem(sessionDataKeys.situation)
+        const visit = { flow, id, term, visitedAt: new Date().toISOString() }
+        for (const field of visitFields(flow)) {
+            const value = window.sessionStorage.getItem(sessionDataKeys[field])
+            if (value) visit[field] = value
+        }
         const others = visits.value.filter(visit =>
             (visit.flow ?? repairFlow.id) !== flow || visit.id !== id || visit.term !== term
         )
-        visits.value = [{ flow, id, term, frequency, situation }, ...others]
+        visits.value = [visit, ...others]
     }
 
     function hasFavorite(flow, id) {

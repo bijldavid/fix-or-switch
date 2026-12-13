@@ -6,7 +6,7 @@ De drie cijfers in `design/` staan voor **flow, scherm en variant**. Zo zijn 130
 
 ## Overzicht van het ontwerp
 
-Iedere nieuwe sessie doorloopt dezelfde basis. Na Suggesties kiest de gebruiker één van de beschikbare richtingen. De route via Laten repareren werkt al tot en met Reviews. De andere richtingen hieronder zijn ontwerpvoorstellen.
+Iedere nieuwe sessie doorloopt dezelfde basis. Na Suggesties kiest de gebruiker één van de beschikbare richtingen. Laten repareren, Lenen of huren, Tweedehands kopen en Nieuw kopen werken tot en met de aanbiederspagina’s. Zelf repareren is nog een ontwerpvoorstel.
 
 ```mermaid
 flowchart TD

@@ -3,7 +3,7 @@
         :actions="getLendingActions(provider, product)" :practical-info="getLendingInfo(provider)"
         :reasons="getLendingReasons(provider, product, frequencyLabels[frequency])"
         :reviews-to="provider.reviewCount ? { name: 'lenen-huren-aanbod-slug-reviews', params: { slug: provider.id } } : undefined"
-        @toggle-favorite="toggleFavorite(lendingFlow.id, provider.id)" @show-options="showOptions" />
+        @toggle-favorite="toggleFavorite(lendingFlow.id, provider.id)" @show-options="navigateBack" />
 </template>
 
 <script setup>
@@ -19,16 +19,11 @@ definePageMeta({
 })
 
 const route = useRoute()
-const router = useRouter()
+const navigateBack = usePreviousStep()
 const provider = computed(() => getLendingProvider(route.params.slug))
 const { item, product } = useSelectedItem()
 const frequency = useSessionStorage(sessionDataKeys.frequency)
 const { hasFavorite, toggleFavorite, recordVisit } = useProviderHistory()
 
-onMounted(() => recordVisit(lendingFlow.id, provider.value.id, item.term, frequency.value))
-
-function showOptions() {
-    if (router.options.history.state.back === lendingFlow.overviewPath) return router.back()
-    return navigateTo(lendingFlow.overviewPath)
-}
+onMounted(() => recordVisit(lendingFlow.id, provider.value.id, item.term))
 </script>

@@ -64,6 +64,8 @@ const columns = computed(() => Math.max(1, props.actions.filter(action => !actio
     gap: .5rem;
     padding: .65rem .875rem;
     font-size: var(--h3-size);
+    text-align: center;
+    text-wrap: balance;
 }
 
 [popover] {

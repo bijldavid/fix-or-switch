@@ -70,24 +70,28 @@
                     </NuxtLink>
                 </li>
                 <li>
-                    <NuxtLink to="/suggesties" class="shadow">
+                    <NuxtLink :to="secondhandFlow.startPath" class="shadow">
                         <Icon name="tabler:bandage" class="icon" />
                         <div>
-                            <h3>Tweedehands kopen</h3>
+                            <h3>{{ secondhandFlow.title }}</h3>
                             <p>Kijk of een gebruikt alternatief past</p>
                         </div>
                         <div class="label-container">
                             <p class="label budget">Budget</p>
+                            <p class="opties">{{ optionCountLabel(secondhandFlow) }}</p>
                         </div>
                         <Icon name="tabler:chevron-right" class="chevron" />
                     </NuxtLink>
                 </li>
                 <li>
-                    <NuxtLink to="/suggesties" class="shadow">
+                    <NuxtLink :to="newFlow.startPath" class="shadow">
                         <Icon name="tabler:shopping-bag" class="icon" />
                         <div>
-                            <h3>Nieuw kopen</h3>
+                            <h3>{{ newFlow.title }}</h3>
                             <p>Als repareren of lenen niet past</p>
+                        </div>
+                        <div class="label-container">
+                            <p class="opties">{{ optionCountLabel(newFlow) }}</p>
                         </div>
                         <Icon name="tabler:chevron-right" class="chevron" />
                     </NuxtLink>
@@ -100,7 +104,7 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { sessionDataKeys } from '~/composables/useSessionStorage'
-import { repairFlow, lendingFlow } from '~/data/provider-flows.js'
+import { repairFlow, lendingFlow, secondhandFlow, newFlow } from '~/data/provider-flows.js'
 
 const { product } = useSelectedItem()
 const situatie = useSessionStorage(sessionDataKeys.situation)

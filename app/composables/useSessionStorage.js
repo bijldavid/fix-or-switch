@@ -7,6 +7,9 @@ export const sessionDataKeys = {
     brand: 'fix-or-switch:brand',
     damage: 'fix-or-switch:damage',
     other: 'fix-or-switch:other',
+    lendingMethod: 'fix-or-switch:lending-method',
+    lendingDate: 'fix-or-switch:lending-date',
+    lendingDuration: 'fix-or-switch:lending-duration',
 }
 
 const legacySearchQueryKey = 'fix-or-switch:search-query'

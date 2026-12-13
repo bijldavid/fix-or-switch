@@ -10,9 +10,14 @@
 | [repair-companies.js](../app/data/repair-companies.js) | Zes reparateurs met slug als `id`, coördinaten, tarieven, duur, praktische info en voorbeeldreviews. |
 | [provider-flows.js](../app/data/provider-flows.js) | Register van richtingen met titel, label voor de geschiedenis, overzichtspad en aanbieders. |
 | [repair-options.js](../app/data/repair-options.js) | Filtergroepen met hun vergelijkingsfunctie, kaartkenmerken, redenen en acties. |
+| [lending-providers.js](../app/data/lending-providers.js) en [lending-options.js](../app/data/lending-options.js) | Uitleenpunten en deelplatforms met leenkosten, borg en leenperiode. |
+| [purchase-providers.js](../app/data/purchase-providers.js) en [purchase-options.js](../app/data/purchase-options.js) | Aanbod voor tweedehands en nieuw, met een koopprijs of prijsbereik, garantie, assortiment en voorbeeldreviews voor winkels. |
+| [provider-options.js](../app/data/provider-options.js) | Filters op type en afstand en contactacties voor fysieke locaties bij lenen en kopen. |
 | [provider-display.js](../app/utils/provider-display.js) | Gedeelde opmaak van afstand, score en sterren en de standaardbanner. |
 | [useSessionStorage.js](../app/composables/useSessionStorage.js) | De huidige situatie, frequentie, merk, schade, overige tekst en productkeuze per tabblad. |
 | [useProviderHistory.js](../app/composables/useProviderHistory.js) | Zoekgeschiedenis, bezoeken en favorieten. Deze blijven bewaard bij een nieuwe sessie in hetzelfde tabblad. |
+| [session-history.js](../app/data/session-history.js) | Vijf voorbeeldbezoeken en de indeling per lokale kalenderdag. |
+| [reset-demo.client.js](../app/plugins/reset-demo.client.js) | Verwijdert bij een refresh de sleutels met prefix `fix-or-switch:` uit `sessionStorage` voordat de pagina de demo opent. |
 
 ## Voorstel voor uitbreiding
 
@@ -30,7 +35,7 @@ Een aanbieder kan dus tegelijk een fysiek uitleenpunt zijn, een website hebben e
 
 ## Navigatie en geschiedenis
 
-Een bezoek bevat de richting, aanbieder, het product en de sessiekeuzes. Dezelfde combinatie van richting, aanbieder en product komt bij een volgend bezoek weer bovenaan.
+Een bezoek bevat de richting, aanbieder, het product en de sessiekeuzes, inclusief ingevulde situatievelden en bij lenen de gekozen datum en duur. Dezelfde combinatie van richting, aanbieder en product komt bij een volgend bezoek weer bovenaan onder Vandaag.
 
 ```json
 { "flow": "repareren", "id": "fix-go", "term": "Boormachine", "frequency": "optie0", "situation": "optie0" }
@@ -39,7 +44,7 @@ Een bezoek bevat de richting, aanbieder, het product en de sessiekeuzes. Dezelfd
 - De functie `providerPath(flow, id)` maakt de detailbestemming. De lijst en popup krijgen die als `to`. Hetzelfde geldt voor eerdere sessies.
 - Bezoeken zonder `flow` worden als reparaties gelezen. De zoekgeschiedenis bewaart de echte zoekterm, terwijl de actieve casus Boormachine blijft.
 - Favorieten gebruiken een sleutel per richting en aanbieder, bijvoorbeeld `repareren:fix-go`. Oude losse ID's blijven bruikbaar. Dezelfde slug mag in twee richtingen voorkomen.
-- De detail- en reviewroutes controleren of een reparateur bestaat. Een onbekende slug geeft een 404. Valideer bij nieuwe richtingen ook of de aanbieder een reviewpagina heeft.
+- De detail- en reviewroutes controleren of de aanbieder bij de gekozen richting hoort. Een onbekende slug of een reviewroute voor een aanbieder zonder reviews geeft een 404.
 
 ## Wat moet meeveranderen tijdens een sessie?
 

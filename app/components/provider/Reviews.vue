@@ -5,7 +5,8 @@
                 <h2>Totaal beoordelingen</h2>
                 <div class="summary-value">
                     <p>{{ formatRatingCount(provider.ratingCount) }}</p>
-                    <span v-if="provider.growth != null" class="growth">{{ provider.growth }}%
+                    <span v-if="provider.growth > 0" class="growth">
+                        +{{ provider.growth }}%
                         <Icon name="tabler:trending-up" aria-hidden="true" />
                     </span>
                 </div>

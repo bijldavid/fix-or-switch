@@ -56,25 +56,12 @@
         <section class="sessions">
             <div>
                 <h2>Vorige sessies</h2>
-                <button v-if="sessions.length > 2" type="button" @click="showAll = !showAll" :aria-expanded="showAll">
-                    {{ showAll ? 'Toon minder' : 'Alle sessies' }}
-                    <Icon :name="showAll ? 'tabler:chevron-up' : 'tabler:chevron-down'" class="icon" />
-                </button>
+                <NuxtLink to="/sessies">
+                    Alle sessies
+                    <Icon name="tabler:chevron-right" class="icon" aria-hidden="true" />
+                </NuxtLink>
             </div>
-            <ul>
-                <li v-for="session in showAll ? sessions : sessions.slice(0, 2)" :key="session.key + session.term">
-                    <NuxtLink :to="session.to" class="shadow"
-                        @click="startSession($event, session.item, session)">
-                        <Icon :name="`tabler:${getIcon(session.item)}`" class="icon" />
-                        <div>
-                            <h3>{{ session.term }}</h3>
-                            <p>{{ session.label }} • {{ session.provider.name }}</p>
-                        </div>
-                        <Icon v-if="favorites.includes(session.key)" name="tabler:heart-filled" aria-label="Favoriet" />
-                        <Icon name="tabler:chevron-right" class="icon" />
-                    </NuxtLink>
-                </li>
-            </ul>
+            <SessionList :sessions="sessions.slice(0, 2)" :favorites="favorites" @open="startSession" />
         </section>
 
         <section class="inzichten shadow">
@@ -120,7 +107,6 @@ function cancel() {
     searchInput.value.blur()
 }
 
-const showAll = ref(false)
 const { history, sessions, startSession, favorites } = useProviderHistory()
 const progress = computed(() => [
     { label: 'Items gezocht', count: history.value.length, icon: 'tabler:search' },
@@ -130,6 +116,7 @@ const progress = computed(() => [
 ])
 
 function resetScroll() {
+    searchInput.value?.closest('main')?.scrollTo(0, 0)
     window.scrollTo(0, 0)
 }
 
@@ -231,14 +218,12 @@ function setSearching(next) {
 
 <style scoped>
 main {
-    flex: 1;
-    padding: var(--block-padding) var(--inline-padding);
     display: flex;
     flex-direction: column;
     gap: 2rem;
 }
 
-main.searching {
+main > section {
     flex: none;
 }
 
@@ -319,6 +304,20 @@ main .hero .island::after {
 
 main .hero .island > p {
     color: var(--neutral-700);
+}
+
+@media (max-width: 360px) {
+    main:not(.searching) .hero .island {
+        padding-inline: .5rem;
+    }
+
+    main:not(.searching) .hero .island search .field {
+        padding-inline: 1rem;
+    }
+
+    main:not(.searching) .hero .island search .field input {
+        padding-left: 2.5rem;
+    }
 }
 
 main .hero .island search {
@@ -506,7 +505,7 @@ main .sessions>div {
     align-items: center;
 }
 
-main .sessions>div>button {
+main .sessions>div>a {
     display: flex;
     gap: .25rem;
     align-items: center;
@@ -514,52 +513,8 @@ main .sessions>div>button {
     font-size: var(--p-size);
 }
 
-main .sessions>div>button .icon {
+main .sessions>div>a .icon {
     max-height: 100%;
-}
-
-main .sessions ul {
-    display: flex;
-    flex-direction: column;
-    gap: .5rem;
-}
-
-main .sessions ul li a {
-    display: flex;
-    gap: .5rem;
-    align-items: center;
-    background: var(--neutral-100);
-    padding: .875rem;
-    border-radius: 1.25rem;
-}
-
-main .sessions ul li a .icon:first-of-type {
-    height: 2.5rem;
-    width: 2.5rem;
-    background: var(--neutral-300);
-    padding: .33rem;
-    border-radius: .75rem;
-}
-
-main .sessions ul li a .icon:first-of-type :deep(path) {
-    stroke-width: 1.875px;
-    stroke: var(--neutral-700);
-}
-
-main .sessions ul li a>div {
-    margin-right: auto;
-    display: flex;
-    flex-direction: column;
-    gap: .25rem;
-}
-
-main .sessions ul li a .icon {
-    height: 1.25rem;
-    width: 1.25rem;
-}
-
-main .sessions ul li a .icon :deep(path) {
-    stroke: var(--neutral-900);
 }
 
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - */

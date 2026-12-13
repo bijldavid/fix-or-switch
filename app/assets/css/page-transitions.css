@@ -3,9 +3,11 @@
     --page-slide-easing: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-/* The home page and the session overlap only when switching layouts. */
-#__nuxt {
+.page-stack {
     display: grid;
+    background: var(--neutral-200);
+    border-radius: 5rem;
+    corner-shape: squircle;
 }
 
 .app-shell,
@@ -30,13 +32,13 @@
 }
 
 .breadcrumbs.shell-slide-enter-active,
-.breadcrumbs:not(.is-back) > .panel-slide-enter-active {
+.page-stack:not(.is-back) .panel-slide-enter-active {
     z-index: 1;
     animation: slide-from-right var(--page-slide-duration) var(--page-slide-easing) both;
 }
 
 .breadcrumbs.shell-slide-leave-active,
-.breadcrumbs.is-back > .panel-slide-leave-active {
+.page-stack.is-back .panel-slide-leave-active {
     z-index: 1;
     animation: slide-to-right var(--page-slide-duration) var(--page-slide-easing) both;
 }
@@ -86,6 +88,22 @@
         transform: translateX(var(--slide-offset));
         opacity: .2;
     }
+}
+
+/* Use the same fade whether the tabs share a layout or switch layouts. */
+.tab-switch > .shell-slide-leave-active,
+.page-stack.tab-switch .panel-slide-leave-active {
+    animation: tab-fade 180ms ease-in-out reverse both;
+}
+
+.tab-switch > .shell-slide-enter-active,
+.page-stack.tab-switch .panel-slide-enter-active {
+    animation: tab-fade 180ms ease-in-out both;
+}
+
+@keyframes tab-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 
 /* Home search */

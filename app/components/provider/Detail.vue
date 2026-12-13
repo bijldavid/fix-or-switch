@@ -75,6 +75,11 @@
 
         <span class="hr"></span>
 
+        <a v-if="provider.appStoreUrl" :href="provider.appStoreUrl" class="btn shadow app-store">
+            Bekijk in de App Store
+            <Icon name="tabler:external-link" class="icon" aria-hidden="true" />
+        </a>
+
         <button class="btn btn-secondary" type="button" @click="$emit('show-options')">
             Bekijk andere opties
         </button>
@@ -133,6 +138,19 @@ main .banner img {
     height: 1px;
     width: 100%;
     background-color: var(--neutral-400);
+}
+
+.app-store {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--neutral-100);
+    color: var(--neutral-900);
+}
+
+.app-store .icon {
+    width: 1.25rem;
+    height: 1.25rem;
 }
 
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - */

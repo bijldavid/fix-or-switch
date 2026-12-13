@@ -71,10 +71,6 @@ body {
     corner-shape: squircle;
 }
 
-.app-shell:has(main.home) {
-    padding: 0;
-}
-
 /* .app-shell::before {
     content: "";
     position: absolute;

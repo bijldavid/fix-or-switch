@@ -1,0 +1,15 @@
+export const navigationTabs = [
+    { to: '/', label: 'Home', icon: 'tabler:home' },
+    { to: '/sessies', label: 'Sessies', icon: 'tabler:receipt' },
+    { to: '/profiel', label: 'Profiel', icon: 'tabler:user' },
+]
+
+export function isNavigationTab(path) {
+    return navigationTabs.some(tab => tab.to === path)
+}
+
+// Resolve against the active route to inherit the purchase type and provider slug.
+export function getParentRoute(router, route) {
+    const name = route.meta.parentPage
+    return name ? router.resolve({ name }, route) : null
+}

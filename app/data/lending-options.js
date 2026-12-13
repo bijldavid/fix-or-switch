@@ -1,22 +1,9 @@
+import { distanceFilter, getLocationActions, typeFilter } from './provider-options.js'
 import { formatDistance } from '../utils/provider-display.js'
 
 export const lendingFilters = [
-    {
-        id: 'type', label: 'Type', icon: 'tabler:building-store',
-        matches: (provider, type) => provider.type === type,
-        options: [
-            { value: 'app', label: 'Apps' },
-            { value: 'location', label: 'Fysieke locaties' },
-        ],
-    },
-    {
-        id: 'afstand', label: 'Afstand', icon: 'tabler:map-pin',
-        matches: (provider, km) => provider.distanceKm != null && provider.distanceKm <= km,
-        options: [
-            { value: 2, label: 'Binnen 2 km' },
-            { value: 5, label: 'Binnen 5 km' },
-        ],
-    },
+    typeFilter,
+    distanceFilter,
     {
         id: 'prijs', label: 'Prijs per dag', icon: 'tabler:coin-euro',
         matches: (provider, price) => provider.pricePerDay != null && provider.pricePerDay <= price,
@@ -80,12 +67,7 @@ export function getLendingReasons(provider, product, frequency) {
 export function getLendingActions(provider, product) {
     const primary = { ...getLendingPrimaryAction(provider, product), primary: true }
     if (provider.type === 'app') return [primary]
-    return [
-        primary,
-        { id: 'call', label: 'Bel', icon: 'tabler:phone', message: `Bellen is in deze demo niet mogelijk. Openingstijden: ${provider.openingHours}.` },
-        { id: 'directions', label: 'Route', icon: 'tabler:map-pin', message: `Voorbeeldadres — ${provider.address}` },
-        { id: 'website', label: 'Website', icon: 'tabler:external-link', message: 'Dit voorbeeldbedrijf heeft geen website.' },
-    ]
+    return [primary, ...getLocationActions(provider)]
 }
 
 function getLendingPrimaryAction(provider, product) {

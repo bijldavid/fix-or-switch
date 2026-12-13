@@ -1,6 +1,6 @@
 # Fix or Switch
 
-Stand op 12 december 2026. Fix or Switch is een Nederlandstalig mobiel prototype voor een CMD-afstudeerproject met CirCollab. Het helpt mensen afwegen of ze een product kunnen repareren, lenen of tweedehands kopen voordat ze nieuw kopen.
+Stand op 13 december 2026. Fix or Switch is een Nederlandstalig mobiel prototype voor een CMD-afstudeerproject met CirCollab. Het helpt mensen afwegen of ze een product kunnen repareren, lenen of tweedehands kopen voordat ze nieuw kopen.
 
 **De werkende app is het uitgangspunt voor bestaand gedrag en vormgeving.** De 30 ontwerpen in `design/` laten de gebruikerskeuzes en schermvarianten zien. Sommige ontwerpen zijn ouder dan de code. Vooral het opnieuw gemaakte scherm 040 is een globale referentie. Neem afwijkende teksten, cijfers, iconen en knoppen daaruit niet automatisch over.
 
@@ -16,25 +16,32 @@ Stand op 12 december 2026. Fix or Switch is een Nederlandstalig mobiel prototype
 | Route | Gedrag |
 | --- | --- |
 | `/` | Home, zoeken, zoekgeschiedenis, eerdere bezoeken en tellers. Iedere zoekkeuze start de uitgewerkte casus **Boormachine**. |
+| `/sessies` | Vorige sessies met terugknop, footer en filters voor type en favorieten. De demo start met één bezoek onder Gisteren en vier onder Eerder. Home toont de twee recentste bezoeken. |
+| `/profiel` | Terugknop, demomelding en footer. Favoriete aanbieders vind je via het filter op Sessies. |
 | `/situatie` | Situatie en gebruiksfrequentie zijn verplicht. Bij een defect komen optioneel merk/model en schade in beeld. |
-| `/suggesties` | Na de laadanimatie volgen vijf opties bij een defect en drie bij vervangen of nog geen bezit. Alleen Laten repareren opent al een vervolgroute. |
+| `/suggesties` | Na de laadanimatie volgen vijf opties bij een defect en drie bij vervangen of nog geen bezit. Alleen Zelf repareren heeft nog geen vervolgroute. |
 | `/repareren` | Kaart en lijst met zes reparateurs, filters, selectie, popup en drie standen van het resultatenpaneel. |
 | `/repareren/:slug` | Details per aanbieder, hartje, acties, redenen, praktische info, reviews en terug naar het overzicht. |
 | `/repareren/:slug/reviews` | Beoordelingen en zes sorteerbare voorbeeldreviews per aanbieder. Beide detailroutes controleren de slug. |
+| `/lenen-huren` | Een bericht maken of zelf zoeken. De tweede keuze opent `/lenen-huren/aanbod`. |
+| `/tweedehands` en `/nieuw` | Direct naar de kaart en lijst met drie winkels en twee apps per richting. Filter op type, afstand en koopprijs. |
+| `…/:slug` en `…/:slug/reviews` | Vanaf het leen- of koopoverzicht heeft elke aanbieder een eigen detailpagina. Alleen fysieke locaties hebben een kaartpin en een reviewpagina. |
 
-De overige suggesties verwijzen nog naar `/suggesties`. De links in de footer zijn placeholders. Bezoeken aan een aanbieder zijn geen bevestigde reparaties of aankopen. Bedrijfsgegevens en reviews zijn fictieve voorbeelden.
+Bezoeken aan een aanbieder zijn geen bevestigde reparaties of aankopen. Bedrijfsgegevens, prijzen, voorraad, garanties en reviews zijn fictieve voorbeelden. De koopapps linken naar het externe aanbod en de App Store.
 
 ## Waar zit het gedrag?
 
 - [Home](app/pages/index.vue) gebruikt de View Transitions API bij het openen en sluiten van zoeken, met een alternatief zonder animatie. Het invoerveld krijgt focus tijdens de gebruikersactie. De mobiele viewport volgt het toetsenbord.
 - [De standaardlayout](app/layouts/default.vue) bevat de footer. [De breadcrumbslayout](app/layouts/breadcrumbs.vue) houdt één header in beeld en regelt het ticket, paneelwissels en scrollherstel. [AppHeader](app/components/AppHeader.vue) leest `headerTitle` en `parentPage` uit de routemetadata.
-- [De transities](app/assets/css/page-transitions.css) onderscheiden de hele layout, het paneel onder de header en alleen de inhoud onder het ticket. [Terugnavigatie](app/composables/useBackNavigation.js) bepaalt de richting, ook bij het bewerken van de situatie.
+- [De transities](app/assets/css/page-transitions.css) laten Home, Sessies en Profiel in elkaar overvloeien. Binnen een flow schuift de layout, het paneel of de inhoud onder het ticket. [Terugnavigatie](app/composables/useBackNavigation.js) volgt de vorige stap uit `parentPage`, ook bij een hervatte sessie.
 - [De zoekcatalogus](app/data/search-items.js) bepaalt de zoekresultaten en het vaste prototypeproduct. [Reparatiebedrijven](app/data/repair-companies.js) levert gegevens, opmaakfuncties en reviewteksten. [ProviderMap](app/components/provider/Map.vue) gebruikt MapLibre met een externe OpenFreeMap-kaartstijl.
-- [Sessieopslag](app/composables/useSessionStorage.js) bewaart keuzes per tabblad. [De geschiedenis](app/composables/useProviderHistory.js) beheert zoektermen, bezoeken en favorieten. Er is geen backend voor aanbieders, reserveringen of beschikbaarheid.
+- [Sessieopslag](app/composables/useSessionStorage.js) bewaart keuzes per tabblad. [De geschiedenis](app/composables/useProviderHistory.js) beheert zoektermen, bezoeken en favorieten. Een gewone of harde refresh [zet de demo terug](app/plugins/reset-demo.client.js) naar de voorbeeldgegevens. Er is geen backend voor aanbieders, reserveringen of beschikbaarheid.
 
-## Opbouw van de reparatieflow
+## Opbouw van de aanbiederspagina’s
 
-De pagina's onder [repareren](app/pages/repareren/) koppelen routes en gegevens aan zeven [gedeelde componenten](app/components/provider/). [provider-flows.js](app/data/provider-flows.js) bevat de overzichtsroute en maakt de detailbestemming voor lijst, kaartpopup en eerdere sessies. Alleen Laten repareren is aangesloten. [repair-options.js](app/data/repair-options.js) beschrijft de filters, kenmerken, redenen en acties voor reparatie.
+De pagina’s voor repareren, lenen en kopen gebruiken zeven [gedeelde componenten](app/components/provider/). [provider-flows.js](app/data/provider-flows.js) bevat de routes en maakt de detailbestemming voor lijst, kaartpopup en eerdere sessies.
+
+De twee [kooproutes](app/pages/%5Bkoop%5D/) delen één set pagina’s. De parameter `koop` bepaalt welk aanbod uit [purchase-providers.js](app/data/purchase-providers.js) wordt gebruikt. [purchase-options.js](app/data/purchase-options.js) beschrijft de filters, kenmerken, redenen en acties. Het prijsfilter gebruikt de ondergrens van het getoonde bereik.
 
 De kaart volgt de huidige filters. Het idee om daarnaast locaties uit andere richtingen te laten zien staat als [open ontwerpkeuze](docs/USER_FLOWS.md) genoteerd.
 
@@ -42,4 +49,4 @@ De kaart volgt de huidige filters. Het idee om daarnaast locaties uit andere ric
 
 Nuxt 4, Vue 3, Vue Router, JavaScript met `<script setup>`, gewone CSS en lokale Cal Sans-lettertypen. Nuxt Icon gebruikt Tabler in SVG-modus. De app laadt de globale stijlen in [app.vue](app/app.vue). [general.css](app/assets/css/general.css) bevat onder andere kleuren, afstanden en tekstgroottes. Boven 600 px is het voorbeeldscherm 393 × 852 px. Op mobiel vult het de viewport.
 
-Gebruik `npm run dev` voor lokaal ontwikkelen en `npm run build` gevolgd door `npm run preview` voor de productieversie. Met `node --test tests/providers.test.js` controleer je de [gegevens en bestemmingen](tests/providers.test.js). De [controlelijst](docs/ROADMAP.md) beschrijft de belangrijkste interacties.
+Gebruik `npm run dev` voor lokaal ontwikkelen en `npm run build` gevolgd door `npm run preview` voor de productieversie. Met `node --test tests/*.test.js` controleer je de [gegevens en bestemmingen](tests/). De [controlelijst](docs/ROADMAP.md) beschrijft de belangrijkste interacties.

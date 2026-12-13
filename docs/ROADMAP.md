@@ -8,11 +8,13 @@ De drie reparatiepagina’s gebruiken de [gedeelde componenten](COMPONENTS.md). 
 
 Bij de herstructurering van 12 december 2026 zijn in lokaal Chrome op 393 × 852 en 320 × 568 pixels de drie paneelstanden, filters, boven- en onderkant van de detailpagina en Reviews vergeleken met de oorspronkelijke app. De veertien schermbeelden kwamen overeen. De controles hieronder zijn bedoeld om bij volgende wijzigingen te herhalen.
 
-## 2. De gedeelde onderdelen met een tweede flow toetsen
+## 2. Afgerond · lenen en kopen aansluiten
 
-Begin met **Tweedehands kopen**. De Gereedschapsbank en Marktplaats testen samen een fysieke locatie en een online resultaat. Hiermee kun je de verschillende koppen, acties, praktische gegevens en filters controleren zonder eerst een extra formulier te bouwen.
+**Lenen of huren** opent het aanbod via ‘Zelf op zoek gaan’. **Tweedehands kopen** en **Nieuw kopen** openen direct het gedeelde overzicht. Gebruik De Gereedschapsbank en Marktplaats of GAMMA en Bol om de verschillen tussen winkels en apps te controleren.
 
-Gebruik daarna **Nieuw kopen** om dezelfde opzet met andere gegevens te toetsen. Voeg vervolgens **Lenen of huren** toe met de keuze tussen bericht en zelf zoeken. Gebruik het overzicht alleen in de tweede tak. Werk **Zelf repareren** afzonderlijk uit met aanvullen van informatie, bronnen en de overstap naar een reparateur.
+## 3. Zelf repareren
+
+Werk **Zelf repareren** afzonderlijk uit met aanvullen van informatie, bronnen en de overstap naar een reparateur.
 
 ## Controlelijst voor de bestaande app
 

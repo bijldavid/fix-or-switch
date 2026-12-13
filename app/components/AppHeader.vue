@@ -10,6 +10,8 @@
 </template>
 
 <script setup>
+import { getParentRoute } from '~/utils/navigation.js'
+
 defineEmits(['back'])
 const route = useRoute()
 const router = useRouter()
@@ -20,12 +22,8 @@ function getTitle(page) {
 }
 
 const headerTitle = computed(() => {
-    const { parentPage } = route.meta
-    if (!parentPage) return getTitle(route)
-
-    // Resolve from this route so the parent uses the same slug, even on a direct link.
-    const parent = router.resolve({ name: parentPage }, route)
-    return `${getTitle(parent)} › ${getTitle(route)}`
+    const parent = getParentRoute(router, route)
+    return parent ? `${getTitle(parent)} › ${getTitle(route)}` : getTitle(route)
 })
 </script>
 

@@ -8,13 +8,13 @@ De reparatiepagina’s gebruiken de bestaande Nuxt-layouts en delen hun onderdel
 
 | Richting | Start | Overzicht | Detail |
 | --- | --- | --- | --- |
-| Laten repareren, bestaand | `/repareren` | Direct bij de start | `/repareren/:slug` |
-| Lenen of huren, voorstel | `/lenen` | `/lenen/aanbod` na datum en duur | `/lenen/aanbod/:slug` |
-| Tweedehands, voorstel | `/tweedehands` | Direct bij de start | `/tweedehands/:slug` |
-| Nieuw, voorstel | `/nieuw` | Direct bij de start | `/nieuw/:slug` |
+| Laten repareren | `/repareren` | Direct bij de start | `/repareren/:slug` |
+| Lenen of huren | `/lenen-huren` | `/lenen-huren/aanbod` na ‘Zelf op zoek gaan’ | `/lenen-huren/aanbod/:slug` |
+| Tweedehands kopen | `/tweedehands` | Direct bij de start | `/tweedehands/:slug` |
+| Nieuw kopen | `/nieuw` | Direct bij de start | `/nieuw/:slug` |
 | Zelf repareren, voorstel | `/zelf-repareren` | Invoer of hulpbronnen op dezelfde pagina | Externe bron |
 
-Gebruik bij beschikbare reviews het bestaande patroon `…/:slug/reviews`. De detailpagina bepaalt naar welk overzicht ‘Bekijk andere opties’ gaat. Bij lenen is dit het aanbod. De terugknop in de header blijft de browsergeschiedenis volgen. Deze twee acties kunnen dus verschillende bestemmingen hebben.
+Gebruik bij beschikbare reviews het bestaande patroon `…/:slug/reviews`. De terugknop en ‘Bekijk andere opties’ gebruiken dezelfde vorige stap uit `parentPage` als de breadcrumb. Bij lenen is dit vanaf een aanbieder het aanbod en daarna de keuze tussen een bericht en zelf zoeken. Ook bij een hervatte sessie blijft die volgorde intact. Na Situatie keer je terug naar het tabblad vanwaar je de sessie opende.
 
 ## Gedeelde componenten
 

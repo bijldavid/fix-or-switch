@@ -94,7 +94,7 @@
                 Bekijk mijn mogelijkheden
             </button>
             <p v-if="noOffers" role="status">Er zijn nog geen uitleenpunten beschikbaar.</p>
-            <button type="button" class="btn btn-secondary" @click="showSuggestions">
+            <button type="button" class="btn btn-secondary" @click="navigateBack">
                 Bekijk andere opties
             </button>
         </footer>
@@ -112,16 +112,16 @@ definePageMeta({
 })
 
 const { product } = useSelectedItem()
-const router = useRouter()
-const method = ref('')
-const startDate = ref('')
+const navigateBack = usePreviousStep()
+const method = useSessionStorage(sessionDataKeys.lendingMethod)
+const startDate = useSessionStorage(sessionDataKeys.lendingDate)
 const dateFormat = new Intl.DateTimeFormat('nl-NL', {
     weekday: 'short', day: 'numeric', month: 'short', year: 'numeric',
 })
 const formattedDate = computed(() => startDate.value
     ? dateFormat.format(new Date(`${startDate.value}T00:00:00`))
     : '')
-const duration = ref('')
+const duration = useSessionStorage(sessionDataKeys.lendingDuration)
 const durations = [
     { value: 'day', label: 'Een dag' },
     { value: 'weekend', label: 'Een weekend' },
@@ -139,11 +139,6 @@ function showOffers() {
         return
     }
     return navigateTo(lendingFlow.overviewPath)
-}
-
-function showSuggestions() {
-    if (router.options.history.state.back === '/suggesties') return router.back()
-    return navigateTo('/suggesties')
 }
 
 const when = ref('')

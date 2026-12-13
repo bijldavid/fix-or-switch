@@ -1,36 +1,49 @@
 import { navigateTo, useRouter } from '#app'
+import { getParentRoute, isNavigationTab } from '~/utils/navigation.js'
 import { clearSessionData } from './useSessionStorage'
 
-export function useBackNavigation() {
+export function usePreviousStep() {
+    const router = useRouter()
+    return function navigateBack() {
+        const route = router.currentRoute.value
+        const parent = getParentRoute(router, route)
+        const previous = router.options.history.state.back
+        const previousPath = previous && router.resolve(previous).path
+
+        if (!parent) {
+            clearSessionData()
+            return previousPath && isNavigationTab(previousPath)
+                ? router.back()
+                : navigateTo('/', { replace: true })
+        }
+
+        // A resumed session skips the earlier steps. Replace the current step
+        // until we reach the tab that opened it, without creating a back loop.
+        if (previousPath === parent.path) return router.back()
+        return navigateTo(parent.fullPath, { replace: true })
+    }
+}
+
+// Both layouts must use the current navigation's animation, including the one leaving.
+export function useNavigationDirection() {
     const router = useRouter()
     const history = router.options.history
     const isBack = ref(false)
-    let backTarget
+    const isTabSwitch = ref(false)
 
     if (import.meta.client) {
         let position = history.state.position
-        const unsubscribe = router.afterEach((to, _from, failure) => {
-            if (!failure) {
-                isBack.value = history.state.position < position || to.fullPath === backTarget
-                position = history.state.position
-            }
-            backTarget = undefined
+        const unsubscribe = router.afterEach((to, from, failure) => {
+            if (failure) return
+            const nextPosition = history.state.position
+            isTabSwitch.value = nextPosition > position && isNavigationTab(from.path) && isNavigationTab(to.path)
+            isBack.value = nextPosition < position
+                || to.name === from.meta.parentPage
+                || (to.name === 'situatie' && !!from.meta.selectedItemTicket)
+            position = nextPosition
         })
         onScopeDispose(unsubscribe)
     }
 
-    // Editing an earlier step is a push, but should look like going back.
-    function navigateBackTo(destination) {
-        backTarget = destination
-        return navigateTo(destination)
-    }
-
-    function navigateBack() {
-        const previousRoute = history.state.back
-        if (!previousRoute || router.resolve(previousRoute).path === '/') clearSessionData()
-
-        return previousRoute ? router.back() : navigateTo('/')
-    }
-
-    return { isBack, navigateBack, navigateBackTo }
+    return { isBack, isTabSwitch }
 }

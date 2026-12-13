@@ -1,22 +1,23 @@
 <template>
-    <div class="app-shell breadcrumbs" :class="{ 'is-back': isBack }">
+    <div class="app-shell breadcrumbs">
         <AppHeader @back="navigateBack" />
         <Transition name="panel-slide">
             <div :key="panelKey" ref="panel" class="page-panel">
                 <div v-if="ticketMode" class="persistent-ticket">
-                    <SelectedItemTicket :show-details="ticketMode === 'details'" @edit="navigateBackTo('/situatie')" />
+                    <SelectedItemTicket :show-details="ticketMode === 'details'" @edit="navigateTo('/situatie')" />
                 </div>
                 <div class="page-container">
                     <slot />
                 </div>
             </div>
         </Transition>
+        <AppFooter v-if="currentRoute.meta.showFooter" />
     </div>
 </template>
 
 <script setup>
 const { currentRoute } = useRouter()
-const { isBack, navigateBack, navigateBackTo } = useBackNavigation()
+const navigateBack = usePreviousStep()
 const panel = ref(null)
 const ticketMode = computed(() => currentRoute.value.meta.selectedItemTicket)
 
