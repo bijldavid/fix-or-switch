@@ -12,9 +12,10 @@ export function usePreviousStep() {
 
         if (!parent) {
             clearSessionData()
-            return previousPath && isNavigationTab(previousPath)
-                ? router.back()
-                : navigateTo('/', { replace: true })
+            // Tabs return to Home. A session returns to the tab that opened it.
+            const returnToTab = !isNavigationTab(route.path) && isNavigationTab(previousPath)
+            if (previousPath === '/' || returnToTab) return router.back()
+            return navigateTo('/', { replace: true })
         }
 
         // A resumed session skips the earlier steps. Replace the current step

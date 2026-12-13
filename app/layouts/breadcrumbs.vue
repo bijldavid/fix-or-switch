@@ -33,7 +33,8 @@ watch(() => currentRoute.value.path, () => {
 .app-shell.breadcrumbs {
     display: grid;
     grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
-    padding: var(--block-padding) 0 0;
+    padding: 0;
+    padding-top: 1rem;
     overflow: clip;
 }
 
