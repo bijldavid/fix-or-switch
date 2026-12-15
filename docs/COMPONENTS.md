@@ -8,11 +8,11 @@ De reparatiepagina’s gebruiken de bestaande Nuxt-layouts en delen hun onderdel
 
 | Richting | Start | Overzicht | Detail |
 | --- | --- | --- | --- |
-| Laten repareren | `/repareren` | Direct bij de start | `/repareren/:slug` |
+| Laten repareren | `/laten-repareren` | Direct bij de start | `/laten-repareren/:slug` |
 | Lenen of huren | `/lenen-huren` | `/lenen-huren/aanbod` na ‘Zelf op zoek gaan’ | `/lenen-huren/aanbod/:slug` |
 | Tweedehands kopen | `/tweedehands` | Direct bij de start | `/tweedehands/:slug` |
 | Nieuw kopen | `/nieuw` | Direct bij de start | `/nieuw/:slug` |
-| Zelf repareren, voorstel | `/zelf-repareren` | Invoer of hulpbronnen op dezelfde pagina | Externe bron |
+| Zelf repareren | `/zelf-repareren` | Zo nodig gegevens aanvullen, daarna filterbare hulpbronnen | Externe handleiding of video |
 
 Gebruik bij beschikbare reviews het bestaande patroon `…/:slug/reviews`. De terugknop en ‘Bekijk andere opties’ gebruiken dezelfde vorige stap uit `parentPage` als de breadcrumb. Bij lenen is dit vanaf een aanbieder het aanbod en daarna de keuze tussen een bericht en zelf zoeken. Ook bij een hervatte sessie blijft die volgorde intact. Na Situatie keer je terug naar het tabblad vanwaar je de sessie opende.
 
@@ -30,7 +30,7 @@ Nuxt gebruikt de mapnaam in de componentnaam. Zo wordt `provider/Overview.vue` i
 | [Actions.vue](../app/components/provider/Actions.vue) | Verdeelt de breedte over de beschikbare contactacties. De actie opent een link of toont de meegegeven demo-uitleg. |
 | [Reviews.vue](../app/components/provider/Reviews.vue) | Toont de samenvatting en sorteert een kopie van de meegegeven reviews. |
 
-De [overzichtspagina](../app/pages/repareren/index.vue) koppelt kenmerken en links aan de bedrijven. De [detailpagina](../app/pages/repareren/%5Bslug%5D/index.vue) beheert de navigatie, bezoeken en favorieten. Deze pagina en de [reviewpagina](../app/pages/repareren/%5Bslug%5D/reviews.vue) valideren de slug.
+De [overzichtspagina](../app/pages/laten-repareren/index.vue) koppelt kenmerken en links aan de bedrijven. De [detailpagina](../app/pages/laten-repareren/%5Bslug%5D/index.vue) beheert de navigatie, bezoeken en favorieten. Deze pagina en de [reviewpagina](../app/pages/laten-repareren/%5Bslug%5D/reviews.vue) valideren de slug.
 
 ### Waar verschilt de weergave?
 
@@ -45,5 +45,5 @@ Een fysiek uitleenpunt heeft een banner en een app heeft een compacte kop. Geef 
 ### Wat blijft bij de afzonderlijke route?
 
 - **Lenen** beheert keuze, bericht, datum en leenduur. Alleen ‘Zelf op zoek’ opent het gedeelde overzicht. Een bericht ontstaat lokaal en de gebruiker kiest zelf of die het deelt.
-- **Zelf repareren** beheert ontbrekende gegevens, bronnen, filters en de overstap naar een reparateur. Deel waar zinvol de velden voor merk en defect met Situatie. Deze route heeft geen kaart of aanbieder nodig.
+- **Zelf repareren** deelt de velden voor merk en defect met Situatie. De pagina gebruikt `ProviderFilters` en [HomeRepairCard](../app/components/HomeRepairCard.vue). De afsluitbare melding biedt een overstap naar Laten repareren met behoud van het ticket.
 - **Suggesties** bepaalt welke richtingen beschikbaar zijn en in welke volgorde. Het ticket blijft in [breadcrumbs.vue](../app/layouts/breadcrumbs.vue). Daardoor blijft ook het potlood op alle betrokken pagina's één interactie.

@@ -1,7 +1,7 @@
 import { formatPrice, formatDuration } from './repair-companies.js'
 import { formatDistance } from '../utils/provider-display.js'
 
-export const repairFilters = [
+export const professionalRepairFilters = [
     {
         id: 'afstand',
         matches: (provider, km) => provider.distanceKm <= km,
@@ -36,14 +36,14 @@ export const repairFilters = [
     },
 ]
 
-export function getRepairFeatures(company) {
+export function getProfessionalRepairFeatures(company) {
     return [
         { icon: 'tabler:coin-euro', label: formatPrice(company, true) },
         { icon: 'tabler:calendar', label: formatDuration(company) },
     ]
 }
 
-export function getRepairReasons(company, product, frequency) {
+export function getProfessionalRepairReasons(company, product, frequency) {
     return [
         frequency
             ? `Je hebt je ${product} ${frequency.toLowerCase()} nodig.`
@@ -53,7 +53,7 @@ export function getRepairReasons(company, product, frequency) {
     ]
 }
 
-export function getRepairActions(company) {
+export function getProfessionalRepairActions(company) {
     const { phone, address, openingHours, appointment, bookingUrl, website, routeUrl } = company
     return [
         { id: 'call', label: 'Bel', icon: 'tabler:phone', href: phone && `tel:${phone}`,

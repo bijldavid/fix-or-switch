@@ -71,17 +71,6 @@ body {
     corner-shape: squircle;
 }
 
-/* .app-shell::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: var(--neutral-200);
-    z-index: -1;
-} */
-
 @media (max-width: 600px) {
     .app-shell {
         width: 100vw;

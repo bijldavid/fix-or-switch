@@ -6,7 +6,7 @@ De drie cijfers in `design/` staan voor **flow, scherm en variant**. Zo zijn 130
 
 ## Overzicht van het ontwerp
 
-Iedere nieuwe sessie doorloopt dezelfde basis. Na Suggesties kiest de gebruiker één van de beschikbare richtingen. Laten repareren, Lenen of huren, Tweedehands kopen en Nieuw kopen werken tot en met de aanbiederspagina’s. Zelf repareren is nog een ontwerpvoorstel.
+Iedere nieuwe sessie doorloopt dezelfde basis. Na Suggesties kiest de gebruiker één van de beschikbare richtingen. Laten repareren, Lenen of huren, Tweedehands kopen en Nieuw kopen werken tot en met de aanbiederspagina’s. Zelf repareren opent handleidingen en video’s in een nieuw tabblad.
 
 ```mermaid
 flowchart TD
@@ -51,14 +51,13 @@ Het overzicht in het diagram is één gedeelde weergave. Elke richting behoudt z
 | 140 | Uitleenpunten en deelplatforms | Lijst met locaties en apps. Filters voor type, afstand, prijs en leenperiode. |
 | 150, 151 | Hetzelfde fysieke uitleenpunt met twee mogelijke hoofdacties | Beschikbaarheid navragen met toelichting of assortiment openen. Eén detailroute. |
 | 152 | Peerby | Compacte kop, extern zoeken en een winkel- of applink. Geen lokale kaartpin. |
-| 230, 231 | Hulpbronnen of eerst meer informatie vragen | Eén eigen pagina met twee toestanden. Na aanvullen kan het ticket mee veranderen. Bij 230 staan filters voor type en moeilijkheid, een waarschuwing en een overstap naar Laten repareren. |
+| 230, 231 | Hulpbronnen of eerst meer informatie vragen | Bij een ontbrekend veld toont 231 het formulier met de bekende waarden. Het ticket werkt direct bij. Na verzenden of bij twee vooraf ingevulde velden toont 230 de bronnen met filters voor type en moeilijkheid. De waarschuwing biedt een overstap naar Laten repareren. |
 | 330, 340, 341 | Tweedehands overzicht, fysieke winkel en Marktplaats | Filter op type, afstand en prijs. Toon informatie over onder meer garantie en assortiment. |
 | 430, 440, 441 | Nieuw overzicht, fysieke winkel en online winkel | Dezelfde opbouw als tweedehands, met eigen aanbod, prijzen, argumenten en garanties. |
 
 ## Welke keuzes staan nog open?
 
 - **Suggesties.** De code gebruikt de situatie om opties te tonen. De ontwerpen suggereren ook een andere volgorde bij een koopwens. Uit 320 en 420 volgt geen vaste regel voor het interpreteren van vrije tekst. Houd de huidige volgorde aan tot daar een expliciete keuze over is.
-- **Zelf repareren.** 220 toont beide velden ingevuld en 221 toont beide leeg. Bij slechts één ingevuld veld is nog te bepalen wanneer 231 verschijnt. Dit raakt alleen de toegang tot de hulpbronnen.
 - **Lenen.** Gebruik voor 150 en 151 voorlopig de actie die bij de aanbieder is opgegeven. De ontwerpen geven geen betrouwbare bron voor actuele voorraad. Een assortiment kunnen bekijken zegt op zichzelf niets over beschikbaarheid op de gekozen datum.
 
 ## Verschillen die bij de uitwerking aandacht verdienen

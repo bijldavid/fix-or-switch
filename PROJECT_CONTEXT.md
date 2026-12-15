@@ -19,10 +19,11 @@ Stand op 13 december 2026. Fix or Switch is een Nederlandstalig mobiel prototype
 | `/sessies` | Vorige sessies met terugknop, footer en filters voor type en favorieten. De demo start met één bezoek onder Gisteren en vier onder Eerder. Home toont de twee recentste bezoeken. |
 | `/profiel` | Terugknop, demomelding en footer. Favoriete aanbieders vind je via het filter op Sessies. |
 | `/situatie` | Situatie en gebruiksfrequentie zijn verplicht. Bij een defect komen optioneel merk/model en schade in beeld. |
-| `/suggesties` | Na de laadanimatie volgen vijf opties bij een defect en drie bij vervangen of nog geen bezit. Alleen Zelf repareren heeft nog geen vervolgroute. |
-| `/repareren` | Kaart en lijst met zes reparateurs, filters, selectie, popup en drie standen van het resultatenpaneel. |
-| `/repareren/:slug` | Details per aanbieder, hartje, acties, redenen, praktische info, reviews en terug naar het overzicht. |
-| `/repareren/:slug/reviews` | Beoordelingen en zes sorteerbare voorbeeldreviews per aanbieder. Beide detailroutes controleren de slug. |
+| `/suggesties` | Vijf opties bij een defect en drie bij vervangen of nog geen bezit. Bij teruggaan verschijnen de opties direct. |
+| `/zelf-repareren` | Vul zo nodig merk of model en defect aan. Filter zes externe bronnen op type en moeilijkheid. De accumelding verschijnt bij de eerste weergave van de lijst na elke refresh. |
+| `/laten-repareren` | Kaart en lijst met zes reparateurs, filters, selectie, popup en drie standen van het resultatenpaneel. |
+| `/laten-repareren/:slug` | Details per aanbieder, hartje, acties, redenen, praktische info, reviews en terug naar het overzicht. |
+| `/laten-repareren/:slug/reviews` | Beoordelingen en zes sorteerbare voorbeeldreviews per aanbieder. Beide detailroutes controleren de slug. |
 | `/lenen-huren` | Een bericht maken of zelf zoeken. De tweede keuze opent `/lenen-huren/aanbod`. |
 | `/tweedehands` en `/nieuw` | Direct naar de kaart en lijst met drie winkels en twee apps per richting. Filter op type, afstand en koopprijs. |
 | `…/:slug` en `…/:slug/reviews` | Vanaf het leen- of koopoverzicht heeft elke aanbieder een eigen detailpagina. Alleen fysieke locaties hebben een kaartpin en een reviewpagina. |

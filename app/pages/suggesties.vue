@@ -31,15 +31,15 @@
             </ul>
             <ul class="suggestions-list" v-else>
                 <li v-if="situationIsBroken">
-                    <NuxtLink :to="repairFlow.startPath" class="shadow">
+                    <NuxtLink :to="professionalRepairFlow.startPath" class="shadow">
                         <Icon name="tabler:sparkle-highlight" class="icon" />
                         <div>
-                            <h3>{{ repairFlow.title }}</h3>
+                            <h3>{{ professionalRepairFlow.title }}</h3>
                             <p>Laat jouw {{ product }} nakijken of herstellen</p>
                         </div>
                         <div class="label-container">
                             <p class="label best-match">Best match</p>
-                            <p class="opties">{{ optionCountLabel(repairFlow) }}</p>
+                            <p class="opties">{{ optionCountLabel(professionalRepairFlow.providers.length) }}</p>
                         </div>
                         <Icon name="tabler:chevron-right" class="chevron" />
                     </NuxtLink>
@@ -54,17 +54,20 @@
                         <div class="label-container">
                             <p v-if="situationIsBroken" class="label duurzaam">Duurzaam</p>
                             <p v-else class="label best-match">Best match</p>
-                            <p class="opties">{{ optionCountLabel(lendingFlow) }}</p>
+                            <p class="opties">{{ optionCountLabel(lendingFlow.providers.length) }}</p>
                         </div>
                         <Icon name="tabler:chevron-right" class="chevron" />
                     </NuxtLink>
                 </li>
                 <li v-if="situationIsBroken">
-                    <NuxtLink to="/suggesties" class="shadow">
+                    <NuxtLink :to="homeRepairFlow.startPath" class="shadow">
                         <Icon name="tabler:hammer" class="icon" />
                         <div>
-                            <h3>Zelf repareren</h3>
+                            <h3>{{ homeRepairFlow.title }}</h3>
                             <p>Volg een do-it-yourself stappenplan</p>
+                        </div>
+                        <div class="label-container">
+                            <p class="opties">{{ optionCountLabel(homeRepairOptions.length) }}</p>
                         </div>
                         <Icon name="tabler:chevron-right" class="chevron" />
                     </NuxtLink>
@@ -78,7 +81,7 @@
                         </div>
                         <div class="label-container">
                             <p class="label budget">Budget</p>
-                            <p class="opties">{{ optionCountLabel(secondhandFlow) }}</p>
+                            <p class="opties">{{ optionCountLabel(secondhandFlow.providers.length) }}</p>
                         </div>
                         <Icon name="tabler:chevron-right" class="chevron" />
                     </NuxtLink>
@@ -91,7 +94,7 @@
                             <p>Als repareren of lenen niet past</p>
                         </div>
                         <div class="label-container">
-                            <p class="opties">{{ optionCountLabel(newFlow) }}</p>
+                            <p class="opties">{{ optionCountLabel(newFlow.providers.length) }}</p>
                         </div>
                         <Icon name="tabler:chevron-right" class="chevron" />
                     </NuxtLink>
@@ -104,17 +107,18 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { sessionDataKeys } from '~/composables/useSessionStorage'
-import { repairFlow, lendingFlow, secondhandFlow, newFlow } from '~/data/provider-flows.js'
+import { homeRepairOptions } from '~/data/home-repair-options.js'
+import { professionalRepairFlow, lendingFlow, homeRepairFlow, secondhandFlow, newFlow } from '~/data/provider-flows.js'
 
 const { product } = useSelectedItem()
 const situatie = useSessionStorage(sessionDataKeys.situation)
 
-function optionCountLabel(flow) {
-    const count = flow.providers.length
+function optionCountLabel(count) {
     return `${count} ${count === 1 ? 'optie' : 'opties'}`
 }
 
-const isLoading = ref(true)
+// Only the direction on entry matters, not the next navigation out of this page.
+const isLoading = ref(!useIsBackNavigation().value)
 const loadingMessageIndex = ref(0)
 const loadingMessages = [
     'Gegevens ophalen...',
@@ -127,6 +131,8 @@ let loadingTimeout
 const situationIsBroken = computed(() => situatie.value === 'optie0')
 
 onMounted(() => {
+    if (!isLoading.value) return
+
     loadingMessageInterval = window.setInterval(() => {
         loadingMessageIndex.value = (loadingMessageIndex.value + 1) % loadingMessages.length
     }, 1000)

@@ -27,7 +27,7 @@
 </template>
 
 <script setup>
-import { repairFlow, lendingFlow, secondhandFlow, newFlow } from '~/data/provider-flows.js'
+import { professionalRepairFlow, lendingFlow, secondhandFlow, newFlow } from '~/data/provider-flows.js'
 import { groupSessionsByDate } from '~/data/session-history.js'
 
 definePageMeta({
@@ -40,7 +40,7 @@ const { sessions, favorites, startSession } = useProviderHistory()
 const groups = [
     {
         id: 'flow', label: 'Type sessie', icon: 'tabler:receipt',
-        options: [repairFlow, lendingFlow, secondhandFlow, newFlow].map(flow => ({
+        options: [professionalRepairFlow, lendingFlow, secondhandFlow, newFlow].map(flow => ({
             value: flow.id, label: flow.title,
         })),
     },

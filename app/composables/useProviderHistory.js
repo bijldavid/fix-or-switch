@@ -1,4 +1,4 @@
-import { getProviderFlow, lendingFlow, providerPath, repairFlow } from '~/data/provider-flows.js'
+import { getProviderFlow, lendingFlow, providerPath, professionalRepairFlow } from '~/data/provider-flows.js'
 import { demoVisits } from '~/data/session-history.js'
 import { findItem, prototypeItem } from '~/data/search-items.js'
 import { clearSessionData, sessionDataKeys, useSessionStorage } from './useSessionStorage'
@@ -12,7 +12,7 @@ function visitFields(flow) {
 
 // De eerste versie bewaarde alleen reparateurs, zonder flow in de sleutel.
 function resolveSession(visit) {
-    const flow = getProviderFlow(visit.flow ?? repairFlow.id)
+    const flow = getProviderFlow(visit.flow ?? professionalRepairFlow.id)
     const provider = flow?.providers.find(entry => entry.id === visit.id)
     const item = findItem(visit.term)
     if (!provider || !item) return null
@@ -34,7 +34,7 @@ export function useProviderHistory() {
     const visits = useSessionStorage('fix-or-switch:visits', demoVisits())
     const storedFavorites = useSessionStorage('fix-or-switch:favorites', [])
     const favorites = computed(() => storedFavorites.value.map(key =>
-        key.includes(':') ? key : providerKey(repairFlow.id, key)
+        key.includes(':') ? key : providerKey(professionalRepairFlow.id, key)
     ))
     const history = computed(() => terms.value.map(findItem).filter(Boolean))
     const sessions = computed(() => visits.value.map(resolveSession).filter(Boolean))
@@ -47,7 +47,7 @@ export function useProviderHistory() {
             for (const field of visitFields(session.flow)) {
                 if (session[field]) window.sessionStorage.setItem(sessionDataKeys[field], session[field])
             }
-            if (session.flow === repairFlow.id && !session.situation) {
+            if (session.flow === professionalRepairFlow.id && !session.situation) {
                 window.sessionStorage.setItem(sessionDataKeys.situation, 'optie0')
             }
             if (session.flow === lendingFlow.id) {
@@ -66,7 +66,7 @@ export function useProviderHistory() {
             if (value) visit[field] = value
         }
         const others = visits.value.filter(visit =>
-            (visit.flow ?? repairFlow.id) !== flow || visit.id !== id || visit.term !== term
+            (visit.flow ?? professionalRepairFlow.id) !== flow || visit.id !== id || visit.term !== term
         )
         visits.value = [visit, ...others]
     }

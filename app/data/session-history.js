@@ -1,4 +1,4 @@
-import { lendingFlow, newFlow, repairFlow, secondhandFlow } from './provider-flows.js'
+import { lendingFlow, newFlow, professionalRepairFlow, secondhandFlow } from './provider-flows.js'
 import { prototypeItem } from './search-items.js'
 
 function yesterday(now) {
@@ -9,7 +9,7 @@ function yesterday(now) {
 
 export function demoVisits(now = new Date()) {
     return [
-        { flow: repairFlow.id, term: prototypeItem.term, id: 'toolfix-amsterdam', situation: 'optie0', frequency: 'optie1',
+        { flow: professionalRepairFlow.id, term: prototypeItem.term, id: 'toolfix-amsterdam', situation: 'optie0', frequency: 'optie1',
             brand: 'Bosch EasyDrill', damage: 'De accu laadt niet meer op', visitedAt: yesterday(now).toISOString() },
         { flow: newFlow.id, term: 'Laptop', id: 'coolblue', situation: 'optie1', frequency: 'optie2' },
         { flow: secondhandFlow.id, term: 'Koffiezetapparaat', id: 'marktplaats', situation: 'optie1', frequency: 'optie1' },

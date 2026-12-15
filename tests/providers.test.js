@@ -1,54 +1,67 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { getProviderFlow, providerPath, repairFlow } from '../app/data/provider-flows.js'
+import { getProviderFlow, homeRepairFlow, providerPath, professionalRepairFlow } from '../app/data/provider-flows.js'
 import { getPracticalInfo, getRepairCompany, getReviews } from '../app/data/repair-companies.js'
-import { getRepairActions, getRepairFeatures, getRepairReasons, repairFilters } from '../app/data/repair-options.js'
+import {
+    getProfessionalRepairActions,
+    getProfessionalRepairFeatures,
+    getProfessionalRepairReasons,
+    professionalRepairFilters,
+} from '../app/data/professional-repair-options.js'
 import { formatDistance, starIcon } from '../app/utils/provider-display.js'
 
 test('Elke reparateur heeft één unieke, direct te openen detailbestemming', () => {
-    const { providers } = repairFlow
-    const paths = providers.map(provider => providerPath(repairFlow, provider.id))
+    const { providers } = professionalRepairFlow
+    assert.equal(professionalRepairFlow.startPath, '/laten-repareren')
+    assert.equal(professionalRepairFlow.startPath, '/' + professionalRepairFlow.id)
+    const paths = providers.map(provider => providerPath(professionalRepairFlow, provider.id))
     assert.equal(new Set(paths).size, providers.length)
     for (const provider of providers) {
         assert.equal(getRepairCompany(provider.id), provider)
-        assert.equal(providerPath(repairFlow, provider.id), '/repareren/' + provider.id)
+        assert.equal(providerPath(professionalRepairFlow, provider.id), '/laten-repareren/' + provider.id)
     }
-    assert.equal(getProviderFlow(repairFlow.id), repairFlow)
+    assert.equal(getProviderFlow(professionalRepairFlow.id), professionalRepairFlow)
     assert.equal(getRepairCompany('onbekend'), undefined)
     assert.equal(getProviderFlow('onbekend'), undefined)
+})
+
+test('Zelf repareren heeft een eigen route zonder aanbieders', () => {
+    assert.equal(getProviderFlow('zelf-repareren'), homeRepairFlow)
+    assert.equal(homeRepairFlow.startPath, '/zelf-repareren')
+    assert.deepEqual(homeRepairFlow.providers, [])
 })
 
 test('Een andere flow kan dezelfde slug onder een ander overzicht gebruiken', () => {
     const flow = { overviewPath: '/lenen/aanbod' }
     assert.equal(providerPath(flow, 'winkel'), '/lenen/aanbod/winkel')
-    assert.notEqual(providerPath(flow, 'winkel'), providerPath(repairFlow, 'winkel'))
+    assert.notEqual(providerPath(flow, 'winkel'), providerPath(professionalRepairFlow, 'winkel'))
 })
 
 test('Filters gebruiken de ondergrens en nemen een exacte grenswaarde mee', () => {
     const company = { distanceKm: 2, priceFrom: 25, priceTo: 45, daysMin: 2, daysMax: 4 }
     const limits = { afstand: 2, prijs: 25, snelheid: 2 }
-    for (const filter of repairFilters) {
+    for (const filter of professionalRepairFilters) {
         assert.ok(filter.matches(company, limits[filter.id]))
         assert.ok(!filter.matches(company, limits[filter.id] - 1))
     }
 })
 
 test('Kaartje, motivatie en praktische info volgen dezelfde bedrijfsgegevens', () => {
-    const company = { ...repairFlow.providers[0], priceFrom: 17, priceTo: 39, distanceKm: 2.5 }
-    const [price, duration] = getRepairFeatures(company)
+    const company = { ...professionalRepairFlow.providers[0], priceFrom: 17, priceTo: 39, distanceKm: 2.5 }
+    const [price, duration] = getProfessionalRepairFeatures(company)
     const info = Object.fromEntries(getPracticalInfo(company).map(row => [row.label, row.value]))
     assert.equal(price.label, '€17 – 39')
     assert.equal(info.Prijsindicatie, '€17,00 – 39,00')
     assert.equal(info.Reparatieduur, duration.label)
     assert.equal(info.Afstand, formatDistance(company.distanceKm))
-    const reasons = getRepairReasons(company, 'boormachine', 'Eenmalig')
+    const reasons = getProfessionalRepairReasons(company, 'boormachine', 'Eenmalig')
     assert.ok(reasons.some(text => text.includes('boormachine eenmalig')))
     assert.ok(reasons.some(text => text.includes(info.Afstand)))
 })
 
 test('Acties hebben een bestemming of demo-uitleg en de reviewselectie blijft stabiel', () => {
-    for (const company of repairFlow.providers) {
-        const actions = getRepairActions(company)
+    for (const company of professionalRepairFlow.providers) {
+        const actions = getProfessionalRepairActions(company)
         assert.equal(actions.length, 4)
         assert.ok(actions.every(action => action.href || action.message))
         const reviews = getReviews(company)

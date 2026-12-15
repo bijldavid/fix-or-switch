@@ -2,12 +2,12 @@ import { repairCompanies } from './repair-companies.js'
 import { lendingProviders } from './lending-providers.js'
 import { secondhandProviders, newProviders } from './purchase-providers.js'
 
-export const repairFlow = {
-    id: 'repareren',
+export const professionalRepairFlow = {
+    id: 'laten-repareren',
     title: 'Laten repareren',
     historyLabel: 'Reparatie',
-    startPath: '/repareren',
-    overviewPath: '/repareren',
+    startPath: '/laten-repareren',
+    overviewPath: '/laten-repareren',
     providers: repairCompanies,
 }
 
@@ -18,6 +18,15 @@ export const lendingFlow = {
     startPath: '/lenen-huren',
     overviewPath: '/lenen-huren/aanbod',
     providers: lendingProviders,
+}
+
+export const homeRepairFlow = {
+    id: 'zelf-repareren',
+    title: 'Zelf repareren',
+    historyLabel: 'Zelf repareren',
+    startPath: '/zelf-repareren',
+    overviewPath: '/zelf-repareren',
+    providers: [],
 }
 
 export const secondhandFlow = {
@@ -42,7 +51,7 @@ export const newFlow = {
     providers: newProviders,
 }
 
-const flows = [repairFlow, lendingFlow, secondhandFlow, newFlow]
+const flows = [professionalRepairFlow, lendingFlow, homeRepairFlow, secondhandFlow, newFlow]
 
 export function getProviderFlow(id) {
     return flows.find(flow => flow.id === id)

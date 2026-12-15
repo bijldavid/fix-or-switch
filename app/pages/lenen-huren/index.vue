@@ -198,7 +198,6 @@ main {
     display: flex;
     flex-direction: column;
     gap: 2rem;
-    /* Share the panel's bottom padding while the page fits, keep it when scrolling. */
     margin-bottom: calc(-1 * var(--block-padding));
 }
 

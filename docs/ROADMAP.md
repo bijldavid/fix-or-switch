@@ -12,9 +12,9 @@ Bij de herstructurering van 12 december 2026 zijn in lokaal Chrome op 393 × 852
 
 **Lenen of huren** opent het aanbod via ‘Zelf op zoek gaan’. **Tweedehands kopen** en **Nieuw kopen** openen direct het gedeelde overzicht. Gebruik De Gereedschapsbank en Marktplaats of GAMMA en Bol om de verschillen tussen winkels en apps te controleren.
 
-## 3. Zelf repareren
+## 3. Afgerond · Zelf repareren
 
-Werk **Zelf repareren** afzonderlijk uit met aanvullen van informatie, bronnen en de overstap naar een reparateur.
+**Zelf repareren** laat gebruikers ontbrekende gegevens aanvullen, bronnen filteren en via de accumelding overstappen naar een reparateur. De kaartjes gebruiken voorlopig iconen als tijdelijke afbeeldingen.
 
 ## Controlelijst voor de bestaande app
 

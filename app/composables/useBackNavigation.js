@@ -25,11 +25,15 @@ export function usePreviousStep() {
     }
 }
 
+export function useIsBackNavigation() {
+    return useState('isBackNavigation', () => false)
+}
+
 // Both layouts must use the current navigation's animation, including the one leaving.
 export function useNavigationDirection() {
     const router = useRouter()
     const history = router.options.history
-    const isBack = ref(false)
+    const isBack = useIsBackNavigation()
     const isTabSwitch = ref(false)
 
     if (import.meta.client) {

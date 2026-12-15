@@ -23,16 +23,18 @@ export function clearSessionData() {
 }
 
 export function useSessionStorage(key, initialValue = '') {
-    const value = ref(initialValue)
+    // The form and the persistent item ticket can show the same field at once.
+    const isField = typeof initialValue === 'string'
+    const value = isField ? useState(key, () => initialValue) : ref(initialValue)
     if (import.meta.server) return value
 
     function restore() {
         const stored = window.sessionStorage.getItem(key)
-        if (stored === null) return
-        if (typeof initialValue === 'string') {
-            value.value = stored
+        if (isField) {
+            value.value = stored ?? initialValue
             return
         }
+        if (stored === null) return
         try {
             const parsed = JSON.parse(stored)
             if (Array.isArray(parsed)) value.value = parsed

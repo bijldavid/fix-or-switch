@@ -1,8 +1,8 @@
 <template>
     <main>
-        <Icon name="tabler:alert-hexagon" class="icon" aria-hidden="true" />
-        <h2>Profiel niet beschikbaar</h2>
-        <p>Deze pagina is niet uitgewerkt voor de demo.</p>
+            <Icon name="tabler:alert-hexagon" class="icon" aria-hidden="true" />
+            <h2>Profiel niet beschikbaar</h2>
+            <p>Deze pagina is niet uitgewerkt voor de demo.</p>
     </main>
 </template>
 
@@ -42,7 +42,7 @@ main {
 
 p {
     max-width: 32ch;
-    line-height: 1.5;
+    line-height: 1.4em;
     text-wrap: balance;
 }
 </style>

@@ -9,7 +9,8 @@
 | [search-items.js](../app/data/search-items.js) en [useSelectedItem.js](../app/composables/useSelectedItem.js) | Zoektermen en iconen. `prototypeItem` bepaalt de vaste boormachine. |
 | [repair-companies.js](../app/data/repair-companies.js) | Zes reparateurs met slug als `id`, coördinaten, tarieven, duur, praktische info en voorbeeldreviews. |
 | [provider-flows.js](../app/data/provider-flows.js) | Register van richtingen met titel, label voor de geschiedenis, overzichtspad en aanbieders. |
-| [repair-options.js](../app/data/repair-options.js) | Filtergroepen met hun vergelijkingsfunctie, kaartkenmerken, redenen en acties. |
+| [professional-repair-options.js](../app/data/professional-repair-options.js) | Filtergroepen met hun vergelijkingsfunctie, kaartkenmerken, redenen en acties. |
+| [home-repair-options.js](../app/data/home-repair-options.js) | Zes vaste bronnen voor de boormachinedemo en filters voor type en moeilijkheid. Vul per kaart `image` in met een pad zoals `/images/accu.jpg`. Bij een leeg pad verschijnt het icoon. |
 | [lending-providers.js](../app/data/lending-providers.js) en [lending-options.js](../app/data/lending-options.js) | Uitleenpunten en deelplatforms met leenkosten, borg en leenperiode. |
 | [purchase-providers.js](../app/data/purchase-providers.js) en [purchase-options.js](../app/data/purchase-options.js) | Aanbod voor tweedehands en nieuw, met een koopprijs of prijsbereik, garantie, assortiment en voorbeeldreviews voor winkels. |
 | [provider-options.js](../app/data/provider-options.js) | Filters op type en afstand en contactacties voor fysieke locaties bij lenen en kopen. |
@@ -38,16 +39,16 @@ Een aanbieder kan dus tegelijk een fysiek uitleenpunt zijn, een website hebben e
 Een bezoek bevat de richting, aanbieder, het product en de sessiekeuzes, inclusief ingevulde situatievelden en bij lenen de gekozen datum en duur. Dezelfde combinatie van richting, aanbieder en product komt bij een volgend bezoek weer bovenaan onder Vandaag.
 
 ```json
-{ "flow": "repareren", "id": "fix-go", "term": "Boormachine", "frequency": "optie0", "situation": "optie0" }
+{ "flow": "laten-repareren", "id": "fix-go", "term": "Boormachine", "frequency": "optie0", "situation": "optie0" }
 ```
 
 - De functie `providerPath(flow, id)` maakt de detailbestemming. De lijst en popup krijgen die als `to`. Hetzelfde geldt voor eerdere sessies.
 - Bezoeken zonder `flow` worden als reparaties gelezen. De zoekgeschiedenis bewaart de echte zoekterm, terwijl de actieve casus Boormachine blijft.
-- Favorieten gebruiken een sleutel per richting en aanbieder, bijvoorbeeld `repareren:fix-go`. Oude losse ID's blijven bruikbaar. Dezelfde slug mag in twee richtingen voorkomen.
+- Favorieten gebruiken een sleutel per richting en aanbieder, bijvoorbeeld `laten-repareren:fix-go`. Oude losse ID's blijven bruikbaar. Dezelfde slug mag in twee richtingen voorkomen.
 - De detail- en reviewroutes controleren of de aanbieder bij de gekozen richting hoort. Een onbekende slug of een reviewroute voor een aanbieder zonder reviews geeft een 404.
 
 ## Wat moet meeveranderen tijdens een sessie?
 
-De huidige opslag geeft per aanroep een eigen Vue-ref. Het ticket leest opnieuw wanneer `showDetails` verandert. Bij 231 → 230 blijft het ticket al open. Gebruik bij die uitbreiding één gedeelde reactieve sessie voor formulier en ticket, zodat een aanvulling meteen zichtbaar is. Houd het herstellen uit `sessionStorage` veilig bij serverrendering en wis de gedeelde waarden ook bij een nieuwe sessie.
+Formulier en ticket delen via `useState` dezelfde tekstwaarden. `useSessionStorage` herstelt ze uit het huidige tabblad. Zelf repareren onthoudt in `useState` of de accumelding al is getoond. Een refresh start de demo opnieuw.
 
 Bewaar leendatum en duur bij terugkeer uit het aanbod. Houd filterkeuzes, actieve marker, paneelhoogte, scrollpositie en reviewsortering lokaal zolang er geen gebruikerswens is om ze te bewaren. Een wisseling naar een volgende pagina begint bovenaan.

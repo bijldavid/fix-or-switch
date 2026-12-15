@@ -28,10 +28,10 @@
 </template>
 
 <script setup>
-import { computed, watch } from 'vue'
+import { computed } from 'vue'
 import { sessionDataKeys, useSessionStorage } from '~/composables/useSessionStorage'
 
-const props = defineProps({
+defineProps({
     showDetails: {
         type: Boolean,
         default: true,
@@ -45,16 +45,6 @@ const frequentie = useSessionStorage(sessionDataKeys.frequency)
 const merk = useSessionStorage(sessionDataKeys.brand)
 const stuk = useSessionStorage(sessionDataKeys.damage)
 const overig = useSessionStorage(sessionDataKeys.other)
-
-watch(() => props.showDetails, (showDetails) => {
-    if (!showDetails || !import.meta.client) return
-
-    situatie.value = window.sessionStorage.getItem(sessionDataKeys.situation) ?? ''
-    frequentie.value = window.sessionStorage.getItem(sessionDataKeys.frequency) ?? ''
-    merk.value = window.sessionStorage.getItem(sessionDataKeys.brand) ?? ''
-    stuk.value = window.sessionStorage.getItem(sessionDataKeys.damage) ?? ''
-    overig.value = window.sessionStorage.getItem(sessionDataKeys.other) ?? ''
-})
 
 const ticketDetails = computed(() => {
     const details = []

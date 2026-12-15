@@ -13,10 +13,15 @@
     overflow: clip;
 }
 
-.tabs > main {
+.tabs>main {
     grid-area: 1 / 1;
     overflow: hidden auto;
     padding: var(--block-padding) var(--inline-padding);
 }
 
+@media (max-width: 600px) {
+    .tabs>main {
+        padding-top: 1rem;
+    }
+}
 </style>

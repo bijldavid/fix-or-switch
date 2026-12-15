@@ -33,9 +33,14 @@ watch(() => currentRoute.value.path, () => {
 .app-shell.breadcrumbs {
     display: grid;
     grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
-    padding: 0;
-    padding-top: 1rem;
+    padding: var(--block-padding) 0 0;
     overflow: clip;
+}
+
+@media (max-width: 600px) {
+    .app-shell.breadcrumbs {
+        padding-top: 1rem;
+    }
 }
 
 .page-panel {
@@ -66,7 +71,7 @@ watch(() => currentRoute.value.path, () => {
     margin-bottom: 1.5rem;
 }
 
-.persistent-ticket + .page-container main {
+.persistent-ticket+.page-container main {
     padding-top: 0;
 }
 </style>

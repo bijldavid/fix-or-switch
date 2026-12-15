@@ -9,7 +9,7 @@ definePageMeta({
     layout: 'breadcrumbs',
     validate: route => !!getRepairCompany(route.params.slug),
     headerTitle: 'Reviews',
-    parentPage: 'repareren-slug',
+    parentPage: 'laten-repareren-slug',
 })
 
 const route = useRoute()
