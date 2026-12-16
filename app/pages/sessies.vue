@@ -19,7 +19,7 @@
             <SessionList :sessions="entries" :favorites="favorites" @open="startSession" />
         </section>
 
-        <p v-if="!results.length" class="empty" role="status">
+        <p v-if="!results.length" class="empty white-card" role="status">
             {{ sessions.length ? 'Geen sessies met deze filters.' : 'Zodra je een aanbieder bekijkt, verschijnt die hier.' }}
             <button v-if="activeFilters.length" type="button" @click="filters = {}">Wis filters</button>
         </p>

@@ -14,7 +14,7 @@
         <div ref="results" class="results">
             <section v-if="query.trim()" class="suggestions">
                 <h2>Suggesties</h2>
-                <ul v-if="suggestions.length" class="shadow">
+                <ul v-if="suggestions.length" class="white-card shadow">
                     <li v-for="item in suggestions" :key="item.term">
                         <NuxtLink to="/situatie" @click="$emit('open', $event, item)">
                             <Icon :name="getIcon(item)" aria-hidden="true" />
@@ -30,7 +30,7 @@
                 <h2>Zoekgeschiedenis</h2>
                 <ul>
                     <li v-for="item in history.slice(0, 4)" :key="item.term">
-                        <NuxtLink to="/situatie" class="shadow" @click="$emit('open', $event, item)">
+                        <NuxtLink to="/situatie" class="white-card shadow" @click="$emit('open', $event, item)">
                             <Icon name="tabler:history" aria-hidden="true" />
                             {{ item.label ?? item.term }}
                         </NuxtLink>
@@ -45,7 +45,7 @@
                 </header>
                 <ul>
                     <li v-for="item in categoryItems" :key="item.term">
-                        <NuxtLink to="/situatie" class="shadow" @click="$emit('open', $event, item)">
+                        <NuxtLink to="/situatie" class="white-card shadow" @click="$emit('open', $event, item)">
                             <Icon :name="getIcon(item)" class="item-icon" aria-hidden="true" />
                             <span>{{ item.label ?? item.term }}</span>
                             <Icon name="tabler:chevron-right" class="chevron" aria-hidden="true" />

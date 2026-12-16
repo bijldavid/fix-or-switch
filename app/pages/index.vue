@@ -10,7 +10,7 @@
                 <p>Wat wil je fixen of switchen?</p>
                 <label for="item" class="visually-hidden">Vul een item in</label>
                 <search>
-                    <div class="field shadow">
+                    <div class="field white-card shadow">
                         <Icon name="tabler:search" class="icon search-icon" />
                         <input id="item" ref="searchInput" v-model="query" type="search"
                             :placeholder="searching ? 'Zoek een item' : 'Start een nieuwe sessie'"
@@ -41,7 +41,7 @@
             <SessionList :sessions="sessions.slice(0, 2)" :favorites="favorites" @open="startSession" />
         </section>
 
-        <section class="inzichten shadow">
+        <section class="inzichten white-card shadow">
             <h2>Jouw vooruitgang</h2>
             <p>Goed bezig! Je geeft spullen langer de kans.</p>
             <ul>

@@ -39,7 +39,7 @@
             </div>
 
             <ul>
-                <li v-for="review in sortedReviews" :key="review.name" class="review-card shadow">
+                <li v-for="review in sortedReviews" :key="review.name" class="review-card white-card shadow">
                     <header>
                         <Icon name="tabler:user-filled" class="avatar" aria-hidden="true" />
                         <div>

@@ -2,11 +2,11 @@
     <div class="repair-map">
         <div ref="mapElement" class="map-canvas" :class="{ 'map-canvas--ready': ready }"
             :aria-label="label"></div>
-        <button v-if="ready" type="button" class="shadow map-reset" aria-label="Terug naar het kaartoverzicht"
+        <button v-if="ready" type="button" class="map-reset white-card shadow" aria-label="Terug naar het kaartoverzicht"
             @click="resetView">
             <Icon name="tabler:map-pin" aria-hidden="true" />
         </button>
-        <p v-if="unavailable" class="map-message" role="status">De kaart is momenteel niet beschikbaar.</p>
+        <p v-if="unavailable" class="map-message white-card" role="status">De kaart is momenteel niet beschikbaar.</p>
     </div>
 </template>
 
@@ -41,22 +41,26 @@ function animateSelection() {
 
     map.resize()
 
+    // Keep the pan in sync with the panel without skipping ahead on a second tap.
+    const resize = mainElement.getAnimations().find(animation => animation.transitionProperty === 'grid-template-rows')
     const progress = Math.min((performance.now() - selection.startedAt) / selection.duration, 1)
-    const easedProgress = 1 - Math.pow(1 - progress, 3)
+    const panProgress = 1 - (1 - progress) ** 3
+    const easedProgress = Math.min(resize?.effect.getComputedTiming().progress ?? 1, panProgress)
+
     // On short maps leave room for the ticket and popup above the pin, and the panel below it.
     const height = mapElement.value.clientHeight
-    const offsetY = Math.max(0, Math.min(160, height - 48) - height / 2)
+    const minY = selection.startY + (160 - selection.startY) * easedProgress
+    const offsetY = Math.max(0, Math.min(minY, height - 48) - height / 2)
     map.easeTo({
         center: [
             selection.start.lng + (selection.target.lng - selection.start.lng) * easedProgress,
             selection.start.lat + (selection.target.lat - selection.start.lat) * easedProgress,
         ],
-        offset: [0, offsetY * easedProgress],
+        offset: [0, offsetY],
         duration: 0,
     })
 
-    const resizing = mainElement.getAnimations().some(animation => animation.transitionProperty === 'grid-template-rows')
-    if (progress === 1 && !resizing) {
+    if (progress === 1 && !resize) {
         activePopup = selection.popup
         pendingSelection = null
         selectionFrame = null
@@ -109,7 +113,7 @@ function createRating(value) {
 function createProviderPopupContent(provider) {
     const href = provider.to
     const link = document.createElement('a')
-    link.className = 'repair-map-popup'
+    link.className = 'repair-map-popup white-card shadow'
     link.href = href
     link.setAttribute('aria-label', `Bekijk ${provider.name}`)
 
@@ -182,6 +186,7 @@ function centerOnProvider(provider, popup) {
     pendingSelection = {
         target: { lng, lat },
         start: map.getCenter(),
+        startY: mapElement.value.clientHeight / 2,
         popup,
         startedAt: performance.now(),
         duration: Math.max(1, getMainTransitionDuration()),
@@ -244,6 +249,7 @@ onMounted(async () => {
 
             const popup = new Popup({
                 offset: 14,
+                subpixelPositioning: true,
                 closeButton: false,
                 focusAfterOpen: false,
                 maxWidth: 'none',
@@ -259,7 +265,7 @@ onMounted(async () => {
             })
             dot.addEventListener('click', () => centerOnProvider(provider, popup))
 
-            new Marker({ element: dot })
+            new Marker({ element: dot, subpixelPositioning: true })
                 .setLngLat(provider.mapCoordinates)
                 .addTo(map)
 
@@ -378,10 +384,8 @@ onUnmounted(async () => {
     width: max-content;
     max-width: calc(100vw - 2rem);
     padding: 0;
-    overflow: hidden;
-    border-radius: 1.25rem;
-    background: var(--neutral-100);
-    box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.05);
+    background: transparent;
+    box-shadow: none;
 }
 
 :deep(.maplibregl-popup-anchor-top .maplibregl-popup-tip),
@@ -406,6 +410,9 @@ onUnmounted(async () => {
 
 :deep(.repair-map-popup) {
     display: grid;
+    overflow: hidden;
+    border-radius: 1.25rem;
+    background: var(--neutral-100);
     grid-template-columns: max-content 1fr max-content;
     align-items: center;
     gap: .75rem;

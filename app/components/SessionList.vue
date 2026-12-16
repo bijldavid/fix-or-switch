@@ -1,7 +1,7 @@
 <template>
     <ul class="session-list">
         <li v-for="session in sessions" :key="session.key + session.term">
-            <NuxtLink :to="session.to" class="shadow" @click="$emit('open', $event, session.item, session)">
+            <NuxtLink :to="session.to" class="white-card shadow" @click="$emit('open', $event, session.item, session)">
                 <Icon :name="getIcon(session.item)" class="icon" aria-hidden="true" />
                 <div>
                     <h3>{{ session.term }}</h3>

@@ -1,5 +1,5 @@
 <template>
-    <section class="ticket shadow" :class="{ 'ticket--summary': !showDetails }">
+    <section class="ticket white-card shadow" :class="{ 'ticket--summary': !showDetails }">
         <div class="ticket-upper">
             <Icon :name="icon" class="icon" aria-hidden="true" />
             <div>

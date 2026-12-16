@@ -4,7 +4,7 @@
         <Icon name="tabler:adjustments-horizontal" class="icon" aria-hidden="true" />
     </button>
 
-    <fieldset :id="menuId" class="filters" popover="auto">
+    <fieldset :id="menuId" class="filters white-card shadow" popover="auto">
         <legend class="visually-hidden">Filter opties</legend>
         <fieldset v-for="group in groups" :key="group.id" class="filter-group">
             <legend>
@@ -78,10 +78,6 @@ const all = { value: null, label: 'Alles' }
     border: 0;
     border-radius: 1rem;
     background: var(--neutral-100);
-    outline: 1px solid #fff;
-    box-shadow:
-        inset 0 4px 20px rgba(0, 0, 0, 0.025),
-        0 4px 20px rgba(0, 0, 0, 0.05);
 }
 
 @supports (position-area: bottom span-left) {

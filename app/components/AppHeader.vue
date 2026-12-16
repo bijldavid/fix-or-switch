@@ -1,7 +1,7 @@
 <template>
     <header>
         <nav>
-            <button type="button" class="back-button shadow" @click="$emit('back')">
+            <button type="button" class="back-button white-card shadow" @click="$emit('back')">
                 <Icon name="tabler:chevron-left" class="icon back-chevron" aria-label="Back" />
             </button>
             <h1>{{ headerTitle }}</h1>

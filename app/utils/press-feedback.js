@@ -32,8 +32,8 @@ export function animatePress(event) {
     if (control.matches('.field-trigger, .options-toggle, .favorite[aria-pressed="false"]')) return
     if (control.closest('.maplibregl-marker, .maplibregl-ctrl')) return
 
-    // Radio labels forward a second click to their input. Only animate that one.
-    const surface = control.labels?.[0] ?? control
+    // Keep card contents stationary when the radio itself is visible.
+    const surface = control.matches('input.visually-hidden') ? control.labels[0] ?? control : control
 
     // Keep the movement within 3px per side, even on full-width cards.
     const depth = Math.min(.09, 6 / surface.offsetWidth)

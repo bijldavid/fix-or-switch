@@ -1,5 +1,5 @@
 <template>
-    <NuxtLink class="company-card shadow" :to="provider.to"
+    <NuxtLink class="company-card white-card shadow" :to="provider.to"
         :aria-current="active ? 'true' : undefined">
         <div class="company-labels">
             <div class="company-info">

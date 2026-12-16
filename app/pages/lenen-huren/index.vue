@@ -13,14 +13,14 @@
         <fieldset class="lend-method">
             <legend>Hoe wil je een {{ product }} lenen?</legend>
             <div class="methods">
-                <label for="lend-message" class="method shadow">
+                <label for="lend-message" class="method shadow" :class="{ 'white-card': method !== 'message' }">
                     <input id="lend-message" v-model="method" type="radio" name="method" value="message">
                     <Icon name="tabler:users" class="icon" aria-hidden="true" />
                     <span class="method-title">Bericht versturen</span>
                     <span>Vraag het aan vrienden, familie of buren</span>
                 </label>
 
-                <label for="lend-search" class="method shadow">
+                <label for="lend-search" class="method shadow" :class="{ 'white-card': method !== 'search' }">
                     <input id="lend-search" v-model="method" type="radio" name="method" value="search">
                     <Icon name="tabler:building-store" class="icon" aria-hidden="true" />
                     <span class="method-title">Zelf op zoek gaan</span>
@@ -29,7 +29,7 @@
             </div>
         </fieldset>
 
-        <section v-if="method === 'message'" class="message shadow">
+        <section v-if="method === 'message'" class="message white-card shadow">
             <header>
                 <h2>Vraag het aan je omgeving</h2>
                 <p>Maak een bericht dat je direct kunt delen.</p>
@@ -79,7 +79,7 @@
                 <legend>Hoe lang wil je hem lenen? <span>Optioneel</span></legend>
                 <div class="durations">
                     <label v-for="option in durations" :key="option.value" :for="`duration-${option.value}`"
-                        class="shadow">
+                        class="shadow" :class="{ 'white-card': duration !== option.value }">
                         <input :id="`duration-${option.value}`" v-model="duration" type="radio" name="duration"
                             class="visually-hidden" :value="option.value">
                         {{ option.label }}
@@ -194,7 +194,7 @@ async function shareMessage() {
 
 <style scoped>
 main {
-    flex: 1;
+    flex: 1 0 auto;
     display: flex;
     flex-direction: column;
     gap: 2rem;
@@ -202,9 +202,12 @@ main {
 }
 
 main .actions {
-    display: flex;
-    flex-direction: column;
+    display: grid;
     gap: .875rem;
+}
+
+/* Only the initial choice screen needs the actions pinned to the bottom. */
+.lend-method + .actions {
     margin-top: auto;
 }
 
@@ -269,6 +272,8 @@ main .lend-method legend {
 main .lend-method .methods {
     display: grid;
     grid-template-columns: 1fr 1fr;
+    /* Keep the second icon on a whole pixel on odd-width screens. */
+    grid-template-columns: round(down, calc(50% - .25rem), 1px) 1fr;
     gap: .5rem;
 }
 
@@ -280,6 +285,8 @@ main .lend-method .methods label {
     background: var(--neutral-100);
     padding: .875rem;
     border-radius: 1.25rem;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color .14s ease-out;
 }
 
 /* RESET */

@@ -15,7 +15,7 @@
             <div>
                 <h2>{{ provider.name }}</h2>
                 <span v-if="provider.type === 'app'" class="app-badge">APP</span>
-                <button class="favorite shadow" :class="{ 'favorite-pop': animateFavorite }" type="button"
+                <button class="favorite white-card shadow" :class="{ 'favorite-pop': animateFavorite }" type="button"
                     aria-label="Favoriet" :aria-pressed="isFavorite" @click="toggleFavorite">
                     <Icon name="tabler:heart" class="icon" aria-hidden="true" />
                 </button>
@@ -34,7 +34,7 @@
 
         <section class="company-match">
             <h3>Waarom {{ provider.shortName ?? provider.name }} past</h3>
-            <ul class="shadow">
+            <ul class="white-card shadow">
                 <li v-for="reason in reasons" :key="reason">{{ reason }}</li>
             </ul>
         </section>
@@ -58,7 +58,7 @@
 
             <section class="reviews">
                 <h3>Reviews</h3>
-                <NuxtLink :to="reviewsTo">
+                <NuxtLink :to="reviewsTo" class="white-card">
                     <p>{{ formatRating(provider.rating) }}</p>
                     <div>
                         <ul aria-hidden="true">
@@ -75,7 +75,7 @@
 
         <span class="hr"></span>
 
-        <a v-if="provider.appStoreUrl" :href="provider.appStoreUrl" class="btn shadow app-store">
+        <a v-if="provider.appStoreUrl" :href="provider.appStoreUrl" class="btn white-card shadow app-store">
             Bekijk in de App Store
             <Icon name="tabler:external-link" class="icon" aria-hidden="true" />
         </a>

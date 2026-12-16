@@ -1,5 +1,5 @@
 <template>
-    <a class="guide-card shadow" :href="guide.href" target="_blank" rel="noopener noreferrer">
+    <a class="guide-card white-card shadow" :href="guide.href" target="_blank" rel="noopener noreferrer">
         <div class="thumbnail" aria-hidden="true">
             <img v-if="guide.image" :src="guide.image" alt="">
             <Icon v-else :name="guide.icon" class="placeholder" />

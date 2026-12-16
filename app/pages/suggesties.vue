@@ -11,7 +11,7 @@
                     aria-label="Uitleg bij de suggesties">
                     <Icon name="tabler:info-circle" class="icon" aria-hidden="true" />
                 </button>
-                <div id="suggesties-uitleg" class="suggesties-popover" popover="auto">
+                <div id="suggesties-uitleg" class="suggesties-popover white-card shadow" popover="auto">
                     <div>
                         <Icon name="tabler:sparkles-filled" class="icon" />
                         <p>Slimme AI functionaliteit</p>
@@ -20,7 +20,7 @@
                 </div>
             </div>
             <ul v-if="isLoading" class="suggestion-skeletons" aria-hidden="true">
-                <li v-for="placeholder in 5" :key="placeholder" class="suggestion-skeleton shadow">
+                <li v-for="placeholder in 5" :key="placeholder" class="suggestion-skeleton white-card shadow">
                     <span class="skeleton-icon"></span>
                     <span class="skeleton-copy">
                         <span class="skeleton-line skeleton-title"></span>
@@ -31,7 +31,7 @@
             </ul>
             <ul class="suggestions-list" v-else>
                 <li v-if="situationIsBroken">
-                    <NuxtLink :to="professionalRepairFlow.startPath" class="shadow">
+                    <NuxtLink :to="professionalRepairFlow.startPath" class="white-card shadow">
                         <img src="/images/Laten repareren.png" alt="">
                         <div>
                             <h3>{{ professionalRepairFlow.title }}</h3>
@@ -45,7 +45,7 @@
                     </NuxtLink>
                 </li>
                 <li>
-                    <NuxtLink :to="lendingFlow.startPath" class="shadow">
+                    <NuxtLink :to="lendingFlow.startPath" class="white-card shadow">
                         <img src="/images/Lenen/huren.png" alt="">
                         <div>
                             <h3>{{ lendingFlow.title }}</h3>
@@ -60,7 +60,7 @@
                     </NuxtLink>
                 </li>
                 <li v-if="situationIsBroken">
-                    <NuxtLink :to="homeRepairFlow.startPath" class="shadow">
+                    <NuxtLink :to="homeRepairFlow.startPath" class="white-card shadow">
                         <img src="/images/Zelf repareren.png" alt="">
                         <div>
                             <h3>{{ homeRepairFlow.title }}</h3>
@@ -73,7 +73,7 @@
                     </NuxtLink>
                 </li>
                 <li>
-                    <NuxtLink :to="secondhandFlow.startPath" class="shadow">
+                    <NuxtLink :to="secondhandFlow.startPath" class="white-card shadow">
                         <img src="/images/Tweedehands.png" alt="">
                         <div>
                             <h3>{{ secondhandFlow.title }}</h3>
@@ -87,7 +87,7 @@
                     </NuxtLink>
                 </li>
                 <li>
-                    <NuxtLink :to="newFlow.startPath" class="shadow">
+                    <NuxtLink :to="newFlow.startPath" class="white-card shadow">
                         <img src="/images/Nieuew.png" alt="">
                         <div>
                             <h3>{{ newFlow.title }}</h3>
@@ -208,10 +208,6 @@ main .suggestions>div button .icon :deep(path) {
     border-radius: 1rem;
     background: var(--neutral-100);
     border: none;
-    outline: 1px solid #fff;
-    box-shadow:
-        inset 0 4px 20px rgba(0, 0, 0, 0.025),
-        0 4px 20px rgba(0, 0, 0, 0.05);
 }
 
 .suggesties-popover div {

@@ -1,12 +1,12 @@
 <template>
     <ul class="actions" :style="{ '--columns': columns }">
         <li v-for="action in actions" :key="action.id" :class="{ 'primary-action': action.primary }">
-            <a v-if="action.href" :href="action.href" class="shadow">
+            <a v-if="action.href" :href="action.href" class="white-card shadow">
                 <Icon :name="action.icon" class="icon" />
                 {{ action.label }}
             </a>
             <template v-else>
-                <button class="shadow" type="button" :popovertarget="prefix + action.id">
+                <button class="white-card shadow" type="button" :popovertarget="prefix + action.id">
                     <Icon :name="action.icon" class="icon" />
                     {{ action.label }}
                 </button>

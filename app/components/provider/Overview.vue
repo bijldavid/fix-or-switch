@@ -135,11 +135,13 @@ watch(visibleProviders, scrollToSelectedProvider, { flush: 'post' })
 main {
     --options-heading-height: 1.25rem;
     --options-gap: 1rem;
+    --options-height: 62.5%;
     position: relative;
     display: grid;
     flex: 1;
     min-height: 0;
-    grid-template-rows: minmax(0, 3fr) minmax(0, 5fr);
+    /* Animate only the panel height so the map can't grow past its destination. */
+    grid-template-rows: minmax(0, 1fr) var(--options-height);
     padding-bottom: 0;
     margin-top: -5rem;
     transition: grid-template-rows 250ms ease;
@@ -168,15 +170,14 @@ main .options {
 
 main:has(.options--collapsed) {
     --card-peek: 1.75rem;
-    --collapsed-height: calc(var(--options-heading-height) + var(--options-gap) + var(--card-peek));
-    grid-template-rows: minmax(0, 10fr) minmax(var(--collapsed-height), 0fr);
+    --options-height: calc(var(--options-heading-height) + var(--options-gap) + var(--card-peek));
 }
 
 /* Reserve space below the scroll area so the selected card stays centered. */
 main:has(.options--preview) {
     --preview-height: 11rem;
     --preview-bottom-space: .5rem;
-    grid-template-rows: minmax(0, 10fr) minmax(calc(var(--preview-height) + var(--preview-bottom-space)), 2fr);
+    --options-height: max(100% / 6, var(--preview-height) + var(--preview-bottom-space));
 }
 
 main .options--preview {
