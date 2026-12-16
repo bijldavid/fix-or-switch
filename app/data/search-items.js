@@ -1,22 +1,22 @@
 export const categories = [
     { id: 'gereedschap', label: 'Gereedschap', icon: 'tool' },
     { id: 'elektronica', label: 'Elektronica', icon: 'headphones' },
-    { id: 'huishouden', label: 'Huishoudelijke apparaten', icon: 'plug' },
+    { id: 'huishouden', label: 'Huishouden', icon: 'plug' },
+    { id: 'meubels', label: 'Meubels', icon: 'armchair' },
+    { id: 'kleding', label: 'Kleding', icon: 'shirt' },
     { id: 'keuken', label: 'Keuken', icon: 'cooker' },
-    { id: 'kleding', label: 'Kleding & accessoires', icon: 'shirt' },
-    { id: 'meubels', label: 'Meubels & wonen', icon: 'armchair' },
     { id: 'tuin', label: 'Tuin', icon: 'plant' },
-    { id: 'vervoer', label: 'Fietsen & vervoer', icon: 'bike' },
-    { id: 'sport', label: 'Sport & outdoor', icon: 'ball-football' },
-    { id: 'muziek', label: 'Muziek & hobby', icon: 'music' },
+    { id: 'vervoer', label: 'Vervoer', icon: 'bike' },
+    { id: 'sport', label: 'Sport', icon: 'ball-football' },
+    { id: 'muziek', label: 'Muziek', icon: 'music' },
     { id: 'baby', label: 'Baby & kind', icon: 'baby-carriage' },
 ]
 
 export const items = [
     // Gereedschap
     { term: 'Boormachine', category: 'gereedschap', icon: 'hammer-drill', aliases: ['boor', 'drill'] },
-    { term: 'Accuboormachine', category: 'gereedschap', aliases: ['accuboor', 'schroefboormachine', 'boor'] },
-    { term: 'Boorhamer', category: 'gereedschap', aliases: ['hamerboor', 'klopboor', 'boor'] },
+    { term: 'Accuboormachine', label: 'Accuboor', category: 'gereedschap', aliases: ['accuboor', 'schroefboormachine', 'boor'] },
+    { term: 'Boorhamer', category: 'gereedschap', icon: 'hammer', aliases: ['hamerboor', 'klopboor', 'boor'] },
     { term: 'Hamer', category: 'gereedschap', icon: 'hammer', aliases: ['klauwhamer'] },
     { term: 'Schroevendraaier', category: 'gereedschap', aliases: ['schroefmachine'] },
     { term: 'Decoupeerzaag', category: 'gereedschap', aliases: ['zaag'] },

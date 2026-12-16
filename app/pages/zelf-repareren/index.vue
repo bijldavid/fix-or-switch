@@ -201,6 +201,10 @@ main form fieldset textarea {
     resize: vertical;
 }
 
+main form fieldset textarea::placeholder {
+    color: var(--neutral-700);
+}
+
 @supports (-webkit-touch-callout: none) {
     main fieldset textarea {
         font-size: 16px;

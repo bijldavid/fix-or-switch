@@ -1,0 +1,267 @@
+<template>
+    <div class="search-results" lang="nl">
+        <div class="categories" role="group" aria-label="Categorieën">
+            <button v-for="category in categories" :key="category.id" type="button"
+                :aria-pressed="selectedCategory === category"
+                @mousedown.prevent @click="toggleCategory(category, $event)">
+                <img :src="`/images/${category.id}.png`" alt="">
+                {{ category.label }}
+            </button>
+        </div>
+
+        <hr>
+
+        <div ref="results" class="results">
+            <section v-if="query.trim()" class="suggestions">
+                <h2>Suggesties</h2>
+                <ul v-if="suggestions.length" class="shadow">
+                    <li v-for="item in suggestions" :key="item.term">
+                        <NuxtLink to="/situatie" @click="$emit('open', $event, item)">
+                            <Icon :name="`tabler:${getIcon(item)}`" aria-hidden="true" />
+                            {{ item.label ?? item.term }}
+                            <Icon name="tabler:chevron-right" class="chevron" aria-hidden="true" />
+                        </NuxtLink>
+                    </li>
+                </ul>
+                <p v-else role="status">Geen suggesties. Probeer een andere zoekterm.</p>
+            </section>
+
+            <section v-else-if="!selectedCategory" class="history">
+                <h2>Zoekgeschiedenis</h2>
+                <ul>
+                    <li v-for="item in history.slice(0, 4)" :key="item.term">
+                        <NuxtLink to="/situatie" class="shadow" @click="$emit('open', $event, item)">
+                            <Icon name="tabler:history" aria-hidden="true" />
+                            {{ item.label ?? item.term }}
+                        </NuxtLink>
+                    </li>
+                </ul>
+            </section>
+
+            <section v-if="selectedCategory" class="category-items">
+                <header aria-live="polite">
+                    <h2>{{ selectedCategory.label }}</h2>
+                    <p>{{ categoryItems.length }} {{ categoryItems.length === 1 ? 'item' : 'items' }}</p>
+                </header>
+                <ul>
+                    <li v-for="item in categoryItems" :key="item.term">
+                        <NuxtLink to="/situatie" class="shadow" @click="$emit('open', $event, item)">
+                            <Icon :name="`tabler:${getIcon(item)}`" class="item-icon" aria-hidden="true" />
+                            <span>{{ item.label ?? item.term }}</span>
+                            <Icon name="tabler:chevron-right" class="chevron" aria-hidden="true" />
+                        </NuxtLink>
+                    </li>
+                </ul>
+            </section>
+        </div>
+    </div>
+</template>
+
+<script setup>
+import { categories, getIcon, items, searchItems } from '~/data/search-items.js'
+
+const props = defineProps({
+    query: { type: String, required: true },
+    history: { type: Array, required: true },
+})
+defineEmits(['open'])
+
+const results = ref(null)
+const selectedCategory = shallowRef(null)
+const suggestions = computed(() => searchItems(props.query))
+const categoryItems = computed(() => items.filter(item => item.category === selectedCategory.value?.id))
+
+function toggleCategory(category, event) {
+    selectedCategory.value = selectedCategory.value === category ? null : category
+    event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+}
+
+watch([() => props.query, selectedCategory], () => {
+    results.value.scrollTop = 0
+})
+</script>
+
+<style scoped>
+.search-results {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 12rem;
+    margin-inline: calc(-1 * var(--inline-padding));
+}
+
+.categories {
+    display: flex;
+    flex: none;
+    gap: .4rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: var(--inline-padding);
+    padding: .25rem var(--inline-padding) 1.25rem;
+    margin-top: -.25rem;
+}
+
+.categories button {
+    flex: 0 0 4.75rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .375rem;
+    font: 400 var(--small-text)/1.15 cal-sans-ui, sans-serif;
+    transition: opacity .15s ease;
+}
+
+.categories img {
+    width: 100%;
+    height: 2.875rem;
+    object-fit: cover;
+    border-radius: .875rem;
+}
+
+.categories button[aria-pressed="true"] {
+    font-weight: 600;
+    color: var(--blue);
+}
+
+.categories:has([aria-pressed="true"]) button[aria-pressed="false"] {
+    opacity: .5;
+}
+
+hr {
+    border: 0;
+    margin-inline: var(--inline-padding);
+    border-bottom: 1px solid var(--neutral-400);
+}
+
+.results {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1.25rem var(--inline-padding) var(--block-padding);
+}
+
+section + section {
+    margin-top: 2rem;
+}
+
+h2 {
+    font-weight: 600;
+}
+
+section > h2, header {
+    margin-bottom: .875rem;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+}
+
+a {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    color: var(--neutral-900);
+    font-size: var(--h3-size);
+}
+
+a svg {
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+}
+
+a .chevron {
+    width: 1rem;
+    height: 1rem;
+    margin-left: auto;
+}
+
+.history ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+}
+
+.history a {
+    background: var(--neutral-100);
+    padding: .625rem .875rem .625rem .75rem;
+    border-radius: .875rem;
+    color: var(--neutral-700);
+}
+
+.history svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+.history svg :deep(path) {
+    stroke-width: 1.125px;
+}
+
+.suggestions ul {
+    padding: .1875rem .75rem;
+    border-radius: .875rem;
+    background: var(--neutral-100);
+}
+
+.suggestions li + li {
+    border-top: 1px solid var(--neutral-200);
+}
+
+.suggestions a {
+    min-height: 2.625rem;
+}
+
+.category-items ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .4rem;
+}
+
+.category-items a {
+    height: 100%;
+    padding: .8125rem .625rem .8125rem .8125rem;
+    gap: .375rem;
+    background: var(--neutral-100);
+    border-radius: 1.25rem;
+}
+
+.category-items span {
+    hyphens: auto;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+}
+
+.item-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: .375rem;
+    border-radius: .8125rem;
+    background: var(--neutral-300);
+    color: var(--neutral-700);
+}
+
+.item-icon :deep(path) {
+    stroke-width: 1.75px;
+}
+
+@media (max-width: 374px) {
+    .category-items a {
+        padding-inline: .5rem .375rem;
+        gap: .25rem;
+        font-size: var(--p-size);
+    }
+
+    .item-icon {
+        width: 2rem;
+        height: 2rem;
+        padding: .25rem;
+    }
+
+    .category-items .chevron {
+        width: .75rem;
+        height: .75rem;
+    }
+}
+</style>

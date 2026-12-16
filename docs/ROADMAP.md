@@ -19,6 +19,7 @@ Bij de herstructurering van 12 december 2026 zijn in lokaal Chrome op 393 × 852
 ## Controlelijst voor de bestaande app
 
 - [ ] Zoeken en annuleren werken met toetsenbord en aanraking. Ook Waterkoker opent de boormachine. De zoekgeschiedenis houdt de werkelijke zoekterm.
+- [ ] Kies Gereedschap en typ ‘telefoon’. De suggestie Telefoon verschijnt boven de volledige categorie Gereedschap. Na annuleren en opnieuw openen zijn het zoekveld en de categoriekeuze leeg.
 - [ ] Bij ‘kapot’ verschijnen vijf suggesties. Bij vervangen of nog geen bezit verschijnen drie. Het potlood opent Situatie met de eerder ingevulde waarden.
 - [ ] Home → Situatie animeert de hele layout. Situatie → Suggesties breidt het ticket uit. Richting het overzicht blijft het ticket staan. Detail en Reviews wisselen onder één vaste header.
 - [ ] Controleer voor- en achteruit navigeren en een directe link naar Reviews. De naam van de aanbieder klopt. Een nieuwe pagina begint bovenaan, ook na scrollen op de vorige.

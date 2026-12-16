@@ -87,6 +87,7 @@ body {
 
     body.is-searching .app-shell {
         min-height: 0;
+        height: var(--search-viewport-height, 100dvh);
     }
 }
 

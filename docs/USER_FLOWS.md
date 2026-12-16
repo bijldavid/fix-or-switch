@@ -36,11 +36,12 @@ flowchart TD
 
 Het overzicht in het diagram is één gedeelde weergave. Elke richting behoudt zijn eigen URL, aanbod en filters. Bij repareren staan er nu uitsluitend fysieke locaties in de lijst.
 
-## Alle 30 schermen
+## Alle 32 schermen
 
 | Nummer(s) | Wat de gebruiker ziet of doet | Betekenis voor de opbouw |
 | --- | --- | --- |
-| 000, 001, 002 | Home, zoeken met geschiedenis, zoeken met resultaten | Eén pagina met drie toestanden. Annuleren sluit zoeken. |
+| 000, 001, 002 | Home, zoeken met een horizontale rij categorieën en maximaal vier recente zoektermen | Tijdens het typen vervangen suggesties uit de hele catalogus de zoekgeschiedenis. Annuleren sluit het zoekscherm en wist de invoer en categoriekeuze. |
+| 003, 004 | Gekozen categorie met het aantal items en alle producten in twee kolommen | Tik nogmaals op de categorie om de selectie op te heffen. Tijdens het typen verschijnen de zoeksuggesties boven de volledige categorie. |
 | 010, 011, 110 | Leeg formulier, defect product of nog geen product | Eén situatieformulier. Ook vervangen is een keuze. De huidige code bepaalt welke velden verschijnen. |
 | 020, 120, 220, 221, 320, 420 | Suggesties met uiteenlopende tickets, volgorde en labels | Eén pagina. 221 toont ontbrekende informatie. 320 en 420 delen dezelfde koopkeuzes. |
 | 030 | Reparateurs op kaart en in lijst | Afstand, prijs en snelheid. Het huidige inklapgedrag en filtermenu blijven leidend. |

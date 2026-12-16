@@ -22,36 +22,12 @@
                             @pointercancel="onSearchTriggerPointerCancel" @click="onSearchTriggerClick"></button>
                         <Icon v-if="!searching" name="tabler:chevron-right" class="icon chevron-right-icon" />
                     </div>
-                    <button @click="cancel">Annuleren</button>
+                    <button @click="cancel">Annuleer</button>
                 </search>
             </div>
         </section>
 
-        <section v-if="searching && !query.trim()" class="history">
-            <h2>Zoekgeschiedenis</h2>
-            <ul class="shadow">
-                <li v-for="item in history.slice(0, 4)" :key="item.term">
-                    <NuxtLink to="/situatie" @click="startSession($event, item)">
-                        <Icon name="tabler:history" class="icon" />
-                        {{ item.term }}
-                    </NuxtLink>
-                </li>
-            </ul>
-        </section>
-
-        <section v-else-if="searching" class="history suggestions">
-            <h2>Suggesties</h2>
-            <ul class="shadow" v-if="suggestions.length">
-                <li v-for="item in suggestions" :key="item.term">
-                    <NuxtLink to="/situatie" @click="startSession($event, item)">
-                        <Icon :name="`tabler:${getIcon(item)}`" class="icon" aria-hidden="true" />
-                        {{ item.term }}
-                        <Icon name="tabler:chevron-right" class="icon suggestion-chevron" aria-hidden="true" />
-                    </NuxtLink>
-                </li>
-            </ul>
-            <p v-else role="status">Geen suggesties. Probeer een andere zoekterm.</p>
-        </section>
+        <SearchResults v-if="searching" :query="query" :history="history" @open="startSession" />
 
         <section class="sessions">
             <div>
@@ -81,12 +57,9 @@
 </template>
 
 <script setup>
-import { getIcon, searchItems } from '~/data/search-items.js'
-
 const searching = ref(false)
 const searchInput = ref(null)
 const query = ref('')
-const suggestions = computed(() => searchItems(query.value))
 let requestedSearching = false
 let searchTriggerPointer
 let searchTriggerTapEligible = false
@@ -333,6 +306,17 @@ main .hero .island search>button {
 }
 
 /* SEARCH MODE */
+main.searching {
+    gap: 1.625rem;
+    padding-bottom: 0;
+}
+
+@media (min-width: 601px) {
+    main.searching {
+        padding-top: 4rem;
+    }
+}
+
 main.searching .hero {
     height: auto;
     margin-top: 0;
@@ -362,7 +346,7 @@ main.searching .hero .island::after {
 
 main.searching .hero .island search {
     margin-top: 0;
-    gap: 1rem;
+    gap: .5rem;
 }
 
 main.searching .hero .island search>button {
@@ -382,6 +366,10 @@ main .hero .island search .field {
     padding: .75rem 1.5rem;
     background: var(--neutral-100);
     border-radius: 9999px;
+}
+
+main.searching .hero .island search .field {
+    padding-inline: 1rem;
 }
 
 main .hero .island search .field .field-trigger {
@@ -418,8 +406,13 @@ main .hero .island search .field input {
     width: 100%;
 }
 
+main.searching .hero .island search .field input {
+    padding-inline: 2.75rem 1rem;
+    font-size: var(--h2-size);
+}
+
 @supports (-webkit-touch-callout: none) {
-    main .hero .island search .field input {
+    main.home .hero .island search .field input {
         font-size: 16px;
     }
 }
@@ -429,64 +422,9 @@ main .hero .island search .field input::placeholder {
     font-size: var(--h3-size);
 }
 
-main .hero .hero-banner {
-    height: 5rem;
-    width: 100%;
-}
-
-/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
-/* HISTORY                                             */
-/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
-
-main .history {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-}
-
-main .history ul {
-    background: var(--neutral-100);
-    display: flex;
-    flex-direction: column;
-    padding-inline: 1rem;
-    padding-block: .5rem;
-    border-radius: 1.25rem;
-}
-
-main .history ul li a {
-    display: flex;
-    gap: .5rem;
-    align-items: center;
-    width: 100%;
-    padding-block: 1rem;
-    font-family: cal-sans-ui, sans-serif;
-    font-style: normal;
-    font-weight: 300;
-    font-size: var(--h3-size);
-    color: var(--neutral-600);
-}
-
-main .history ul li:not(:last-of-type) {
-    border-bottom: 1px solid var(--neutral-300);
-}
-
-main .history ul li .icon {
-    height: 1.25rem;
-    width: 1.25rem;
-}
-
-main .suggestions ul li a {
-    color: var(--neutral-900);
-}
-
-/* main .suggestions ul li .icon {} */
-
-main .suggestions ul li .suggestion-chevron {
-    margin-left: auto;
-}
-
-main .suggestions p {
-    color: var(--neutral-600);
+main.searching .hero .island search .field input::placeholder {
+    color: var(--neutral-700);
+    font-size: var(--h2-size);
 }
 
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - */
