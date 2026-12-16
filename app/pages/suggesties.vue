@@ -32,7 +32,7 @@
             <ul class="suggestions-list" v-else>
                 <li v-if="situationIsBroken">
                     <NuxtLink :to="professionalRepairFlow.startPath" class="shadow">
-                        <Icon name="tabler:sparkle-highlight" class="icon" />
+                        <img src="/images/Laten repareren.png" alt="">
                         <div>
                             <h3>{{ professionalRepairFlow.title }}</h3>
                             <p>Laat jouw {{ product }} nakijken of herstellen</p>
@@ -46,7 +46,7 @@
                 </li>
                 <li>
                     <NuxtLink :to="lendingFlow.startPath" class="shadow">
-                        <Icon name="tabler:hand-grab" class="icon" />
+                        <img src="/images/Lenen/huren.png" alt="">
                         <div>
                             <h3>{{ lendingFlow.title }}</h3>
                             <p>Handig als je hem maar af en toe nodig hebt</p>
@@ -61,7 +61,7 @@
                 </li>
                 <li v-if="situationIsBroken">
                     <NuxtLink :to="homeRepairFlow.startPath" class="shadow">
-                        <Icon name="tabler:hammer" class="icon" />
+                        <img src="/images/Zelf repareren.png" alt="">
                         <div>
                             <h3>{{ homeRepairFlow.title }}</h3>
                             <p>Volg een do-it-yourself stappenplan</p>
@@ -74,7 +74,7 @@
                 </li>
                 <li>
                     <NuxtLink :to="secondhandFlow.startPath" class="shadow">
-                        <Icon name="tabler:bandage" class="icon" />
+                        <img src="/images/Tweedehands.png" alt="">
                         <div>
                             <h3>{{ secondhandFlow.title }}</h3>
                             <p>Kijk of een gebruikt alternatief past</p>
@@ -88,7 +88,7 @@
                 </li>
                 <li>
                     <NuxtLink :to="newFlow.startPath" class="shadow">
-                        <Icon name="tabler:shopping-bag" class="icon" />
+                        <img src="/images/Nieuew.png" alt="">
                         <div>
                             <h3>{{ newFlow.title }}</h3>
                             <p>Als repareren of lenen niet past</p>
@@ -354,18 +354,11 @@ main .suggestions .suggestions-list li a {
     border-radius: 1.25rem;
 }
 
-main .suggestions .suggestions-list li a .icon {
-    background: var(--blue-accent);
-    height: 2.5rem;
+.suggestions-list img {
     width: 2.5rem;
-    padding: .33rem;
+    height: 2.5rem;
+    object-fit: cover;
     border-radius: .75rem;
-    flex-shrink: 0;
-}
-
-main .suggestions .suggestions-list li a .icon :deep(path) {
-    stroke-width: 1.875px;
-    stroke: var(--blue);
 }
 
 main .suggestions .suggestions-list li a div {

@@ -1,0 +1,47 @@
+/* Give immediate feedback while held. Only completed clicks trigger the bounce. */
+:where(
+    button:enabled, a[href], [role="button"], summary, select:enabled,
+    .date-field, .field:has(> .field-trigger),
+    label:has(> :is(input[type="radio"], input[type="checkbox"]):enabled)
+):not(:where([aria-disabled="true"], .btn-disabled, .maplibregl-ctrl *, .field-trigger)) {
+    -webkit-tap-highlight-color: transparent;
+    transition: filter .14s ease-out;
+
+    &:active {
+        filter: brightness(.94);
+        transition-duration: .06s;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .btn {
+        --button-glint: color-mix(in srgb, var(--blue) 12%, transparent);
+    }
+
+    .btn-primary {
+        --button-glint: rgb(255 255 255 / 22%);
+    }
+
+    :where(.btn-primary, .btn-secondary)::after,
+    a > .chevron,
+    .session-list a > .icon:last-child,
+    .back-button > .icon,
+    footer nav a > .icon {
+        transition: translate .5s var(--spring);
+    }
+
+    .btn-primary:not(:disabled):active::after,
+    a:active > .chevron,
+    .session-list a:active > .icon:last-child {
+        translate: 2px;
+    }
+
+    .btn-secondary:not(:disabled):active::after,
+    .back-button:enabled:active > .icon {
+        translate: -3px;
+    }
+
+    footer nav a:active > .icon {
+        translate: 0 -2px;
+    }
+}
