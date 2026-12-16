@@ -1,8 +1,8 @@
 export const categories = [
-    { id: 'gereedschap', label: 'Gereedschap', icon: 'tool' },
     { id: 'elektronica', label: 'Elektronica', icon: 'headphones' },
     { id: 'huishouden', label: 'Huishouden', icon: 'plug' },
     { id: 'meubels', label: 'Meubels', icon: 'armchair' },
+    { id: 'gereedschap', label: 'Gereedschap', icon: 'tool' },
     { id: 'kleding', label: 'Kleding', icon: 'shirt' },
     { id: 'keuken', label: 'Keuken', icon: 'cooker' },
     { id: 'tuin', label: 'Tuin', icon: 'plant' },
@@ -12,10 +12,12 @@ export const categories = [
     { id: 'baby', label: 'Baby & kind', icon: 'baby-carriage' },
 ]
 
+export const cordlessDrillIcon = 'fos:cordless-drill'
+
 export const items = [
     // Gereedschap
-    { term: 'Boormachine', category: 'gereedschap', icon: 'hammer-drill', aliases: ['boor', 'drill'] },
-    { term: 'Accuboormachine', label: 'Accuboor', category: 'gereedschap', aliases: ['accuboor', 'schroefboormachine', 'boor'] },
+    { term: 'Boormachine', category: 'gereedschap', icon: cordlessDrillIcon, aliases: ['boor', 'drill'] },
+    { term: 'Accuboormachine', label: 'Accuboor', category: 'gereedschap', icon: cordlessDrillIcon, aliases: ['accuboor', 'schroefboormachine', 'boor'] },
     { term: 'Boorhamer', category: 'gereedschap', icon: 'hammer', aliases: ['hamerboor', 'klopboor', 'boor'] },
     { term: 'Hamer', category: 'gereedschap', icon: 'hammer', aliases: ['klauwhamer'] },
     { term: 'Schroevendraaier', category: 'gereedschap', aliases: ['schroefmachine'] },
@@ -23,11 +25,9 @@ export const items = [
     { term: 'Cirkelzaag', category: 'gereedschap', aliases: ['zaag'] },
     { term: 'Schuurmachine', category: 'gereedschap', aliases: ['schuurder'] },
     { term: 'Slijptol', category: 'gereedschap', aliases: ['haakse slijper'] },
-    { term: 'Heteluchtpistool', category: 'gereedschap', aliases: ['verfbrander'] },
     { term: 'Hogedrukreiniger', category: 'gereedschap', aliases: ['hogedrukspuit'] },
     { term: 'Compressor', category: 'gereedschap', aliases: ['luchtcompressor'] },
     { term: 'Lasapparaat', category: 'gereedschap', aliases: ['lasser'] },
-    { term: 'Gereedschapskist', category: 'gereedschap', icon: 'tools', aliases: ['gereedschapskoffer'] },
     { term: 'Ladder', category: 'gereedschap', icon: 'ladder', aliases: ['trap'] },
     { term: 'Rolmaat', category: 'gereedschap', icon: 'ruler-measure', aliases: ['meetlint'] },
     { term: 'Verfspuit', category: 'gereedschap', icon: 'paint', aliases: ['paintsprayer'] },
@@ -181,8 +181,11 @@ export const items = [
 
 const categoryIcons = Object.fromEntries(categories.map(c => [c.id, c.icon]))
 
-// Eigen icoon als dat er is, anders het categorie-icoon
-export const getIcon = item => item.icon ?? categoryIcons[item.category]
+// Korte icoonnamen komen uit Tabler. Eigen iconen hebben een collectieprefix.
+export function getIcon(item) {
+    const name = item.icon ?? categoryIcons[item.category]
+    return name && !name.includes(':') ? `tabler:${name}` : name
+}
 
 function normalize(text) {
     return text.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')

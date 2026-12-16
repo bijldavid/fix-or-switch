@@ -3,7 +3,7 @@
         <div class="categories" role="group" aria-label="Categorieën">
             <button v-for="category in categories" :key="category.id" type="button"
                 :aria-pressed="selectedCategory === category"
-                @mousedown.prevent @click="toggleCategory(category, $event)">
+                @click="toggleCategory(category, $event)">
                 <img :src="`/images/${category.id}.png`" alt="">
                 {{ category.label }}
             </button>
@@ -17,7 +17,7 @@
                 <ul v-if="suggestions.length" class="shadow">
                     <li v-for="item in suggestions" :key="item.term">
                         <NuxtLink to="/situatie" @click="$emit('open', $event, item)">
-                            <Icon :name="`tabler:${getIcon(item)}`" aria-hidden="true" />
+                            <Icon :name="getIcon(item)" aria-hidden="true" />
                             {{ item.label ?? item.term }}
                             <Icon name="tabler:chevron-right" class="chevron" aria-hidden="true" />
                         </NuxtLink>
@@ -46,7 +46,7 @@
                 <ul>
                     <li v-for="item in categoryItems" :key="item.term">
                         <NuxtLink to="/situatie" class="shadow" @click="$emit('open', $event, item)">
-                            <Icon :name="`tabler:${getIcon(item)}`" class="item-icon" aria-hidden="true" />
+                            <Icon :name="getIcon(item)" class="item-icon" aria-hidden="true" />
                             <span>{{ item.label ?? item.term }}</span>
                             <Icon name="tabler:chevron-right" class="chevron" aria-hidden="true" />
                         </NuxtLink>
@@ -64,7 +64,7 @@ const props = defineProps({
     query: { type: String, required: true },
     history: { type: Array, required: true },
 })
-defineEmits(['open'])
+const emit = defineEmits(['open', 'category-toggle'])
 
 const results = ref(null)
 const selectedCategory = shallowRef(null)
@@ -72,6 +72,7 @@ const suggestions = computed(() => searchItems(props.query))
 const categoryItems = computed(() => items.filter(item => item.category === selectedCategory.value?.id))
 
 function toggleCategory(category, event) {
+    emit('category-toggle')
     selectedCategory.value = selectedCategory.value === category ? null : category
     event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' })
 }
@@ -221,29 +222,30 @@ a .chevron {
 
 .category-items a {
     height: 100%;
-    padding: .8125rem .625rem .8125rem .8125rem;
+    padding: .875rem;
     gap: .375rem;
     background: var(--neutral-100);
     border-radius: 1.25rem;
 }
 
 .category-items span {
+    font-size: var(--p-size);
     hyphens: auto;
     text-wrap: balance;
     overflow-wrap: anywhere;
 }
 
 .item-icon {
-    width: 2.5rem;
-    height: 2.5rem;
-    padding: .375rem;
-    border-radius: .8125rem;
+    width: 2rem;
+    height: 2rem;
+    padding: .33rem;
+    border-radius: .75rem;
     background: var(--neutral-300);
     color: var(--neutral-700);
 }
 
 .item-icon :deep(path) {
-    stroke-width: 1.75px;
+    stroke-width: 1.5px;
 }
 
 @media (max-width: 374px) {

@@ -21,3 +21,12 @@ test('Boor geeft de drie suggesties uit het ontwerp, ook de korte naam blijft vi
     assert.deepEqual(matches.map(item => item.label ?? item.term), ['Boormachine', 'Accuboor', 'Boorhamer'])
     assert.equal(searchItems('Accuboor')[0], searchItems('Accuboormachine')[0])
 })
+
+test('Beide boormachines gebruiken de lokale SVG naast de Tabler-iconen', () => {
+    const [boormachine, accuboor, boorhamer] = searchItems('boor')
+    assert.equal(getIcon(boormachine), 'fos:cordless-drill')
+    assert.equal(getIcon(accuboor), getIcon(boormachine))
+    assert.ok(existsSync(new URL('../app/assets/icons/cordless-drill.svg', import.meta.url)))
+    assert.equal(getIcon(boorhamer), 'tabler:hammer')
+    assert.equal(getIcon({ category: 'gereedschap' }), 'tabler:tool')
+})

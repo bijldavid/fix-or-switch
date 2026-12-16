@@ -1,3 +1,5 @@
+import { cordlessDrillIcon } from './search-items.js'
+
 export const homeRepairFilters = [
     {
         id: 'type',
@@ -38,7 +40,7 @@ export const homeRepairOptions = [
         difficulty: 'Makkelijk',
         href: 'https://www.bosch-diy.com/nl/nl/p/easydrill-18v-40-06039d8002',
         image: '',
-        icon: 'tabler:hammer-drill',
+        icon: cordlessDrillIcon,
     },
     {
         id: 'laadstoring',

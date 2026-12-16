@@ -2,7 +2,7 @@
     <ul class="session-list">
         <li v-for="session in sessions" :key="session.key + session.term">
             <NuxtLink :to="session.to" class="shadow" @click="$emit('open', $event, session.item, session)">
-                <Icon :name="`tabler:${getIcon(session.item)}`" class="icon" aria-hidden="true" />
+                <Icon :name="getIcon(session.item)" class="icon" aria-hidden="true" />
                 <div>
                     <h3>{{ session.term }}</h3>
                     <p>{{ session.label }} • {{ session.provider.name }}</p>

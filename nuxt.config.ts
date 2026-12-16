@@ -3,7 +3,11 @@ export default defineNuxtConfig({
   modules: ['@nuxt/icon'],
   compatibilityDate: '2025-07-15',
   devtools: { enabled: false },
-  icon: { mode: 'svg' },
+  icon: {
+    mode: 'svg',
+    customCollections: [{ prefix: 'fos', dir: './app/assets/icons' }],
+    clientBundle: { includeCustomCollections: true },
+  },
   vue: {
     compilerOptions: {
       // Render the native <search> element consistently on the server and client.

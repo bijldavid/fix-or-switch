@@ -27,7 +27,8 @@
             </div>
         </section>
 
-        <SearchResults v-if="searching" :query="query" :history="history" @open="startSession" />
+        <SearchResults v-if="searching" :query="query" :history="history"
+            @category-toggle="searchInput.blur()" @open="startSession" />
 
         <section class="sessions">
             <div>

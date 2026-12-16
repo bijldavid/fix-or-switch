@@ -1,7 +1,7 @@
 <template>
     <section class="ticket shadow" :class="{ 'ticket--summary': !showDetails }">
         <div class="ticket-upper">
-            <Icon :name="`tabler:${icon}`" class="icon" />
+            <Icon :name="icon" class="icon" aria-hidden="true" />
             <div>
                 <h2>{{ item.term }}</h2>
                 <p>Geselecteerd item</p>
