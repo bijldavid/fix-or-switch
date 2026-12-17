@@ -6,7 +6,8 @@
 
         <section class="company-title" :class="{ 'app-title': provider.type === 'app' }">
             <template v-if="provider.type === 'app'">
-                <img v-if="provider.logo" class="app-logo" :src="provider.logo" alt="">
+                <img v-if="provider.logo" class="app-logo" :class="{ 'logo-border': provider.logoBorder }"
+                    :src="provider.logo" alt="">
                 <span v-else class="app-logo" aria-hidden="true"
                     :style="{ backgroundColor: provider.logoBackground, color: provider.logoForeground }">
                     {{ provider.initials }}

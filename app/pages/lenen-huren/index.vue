@@ -29,6 +29,8 @@
             </div>
         </fieldset>
 
+        <span class="hr" aria-hidden="true"></span>
+
         <section v-if="method === 'message'" class="message white-card shadow">
             <header>
                 <h2>Vraag het aan je omgeving</h2>
@@ -207,7 +209,7 @@ main .actions {
 }
 
 /* Only the initial choice screen needs the actions pinned to the bottom. */
-.lend-method + .actions {
+.lend-method+.actions {
     margin-top: auto;
 }
 
@@ -365,6 +367,14 @@ main .lend-method .methods label span:last-child {
     font-weight: 400;
 }
 
+.hr:nth-of-type(2) {
+    display: none;
+}
+
+main:has(input[type="radio"]:checked) .hr:nth-of-type(2) {
+    display: block;
+}
+
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - */
 /* BERICHT VERSTUREN                                   */
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - */
@@ -462,8 +472,6 @@ main .lend-search {
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
-    padding-top: 2rem;
-    border-top: 1px solid var(--neutral-400);
 }
 
 main .lend-search .field {

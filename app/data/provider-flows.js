@@ -64,3 +64,19 @@ export function getProvider(flowId, slug) {
 export function providerPath(flow, id) {
     return `${flow.overviewPath}/${encodeURIComponent(id)}`
 }
+
+export function getMapLocations(activeFlowId) {
+    const locations = flows.flatMap(flow => {
+        const active = flow.id === activeFlowId
+        return flow.providers.filter(provider => provider.mapCoordinates).map(provider => ({
+            provider,
+            flow,
+            active,
+            to: active
+                ? providerPath(flow, provider.id)
+                : `${flow.overviewPath}?locatie=${encodeURIComponent(provider.id)}`,
+        }))
+    })
+    // Let keyboard users reach the current category before the alternatives.
+    return locations.sort((a, b) => Number(b.active) - Number(a.active))
+}

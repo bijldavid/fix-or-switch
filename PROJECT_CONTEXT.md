@@ -44,7 +44,7 @@ De pagina’s voor repareren, lenen en kopen gebruiken zeven [gedeelde component
 
 De twee [kooproutes](app/pages/%5Bkoop%5D/) delen één set pagina’s. De parameter `koop` bepaalt welk aanbod uit [purchase-providers.js](app/data/purchase-providers.js) wordt gebruikt. [purchase-options.js](app/data/purchase-options.js) beschrijft de filters, kenmerken, redenen en acties. Het prijsfilter gebruikt de ondergrens van het getoonde bereik.
 
-De kaart volgt de huidige filters. Het idee om daarnaast locaties uit andere richtingen te laten zien staat als [open ontwerpkeuze](docs/USER_FLOWS.md) genoteerd.
+Op alle vier de kaarten volgen de grote blauwe stippen de filters van de lijst. Kleine stippen tonen locaties uit andere richtingen. Wie via de popup [van richting wisselt](docs/USER_FLOWS.md#van-richting-wisselen-op-de-kaart), ziet de gekozen locatie meteen geselecteerd in het nieuwe overzicht.
 
 ## Techniek en conventies
 

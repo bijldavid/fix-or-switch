@@ -1,6 +1,6 @@
 <template>
     <main @transitionend.self="onLayoutTransitionEnd">
-        <ProviderMap class="map-container" :label="mapLabel" :providers="providers" :visible-providers="visibleProviders"
+        <ProviderMap class="map-container" :label="mapLabel" :flow-id="flowId" :visible-providers="visibleProviders"
             @select="selectProvider" @clear="selectedId = null" />
 
         <section class="options" :class="{
@@ -37,12 +37,15 @@
 
 <script setup>
 const props = defineProps({
+    flowId: { type: String, required: true },
     title: { type: String, required: true },
     mapLabel: { type: String, required: true },
     providers: { type: Array, required: true },
     filterGroups: { type: Array, default: () => [] },
 })
 
+const route = useRoute()
+const router = useRouter()
 const listId = useId()
 const filters = ref({})
 const visibleProviders = computed(() => props.providers.filter(provider =>
@@ -59,9 +62,16 @@ const selectedId = ref(null)
 let handlePointerStart = null
 let ignoreNextPointerClick = false
 
+// Start with the map open if the ticket leaves too little room for both panels.
+onMounted(() => {
+    if (providerList.value.closest('main').clientHeight < 420) isOptionsExpanded.value = false
+})
+
 async function selectProvider(id) {
     selectedId.value = id
     isOptionsExpanded.value = false
+    // Alternative locations have a popup but no card in this category.
+    if (!id) return
     await nextTick()
 
     // The last card can only scroll into position once the list has shrunk.
@@ -129,13 +139,21 @@ function onHandleClick(event) {
 }
 
 watch(visibleProviders, scrollToSelectedProvider, { flush: 'post' })
+
+// Keep a category switch link accurate if the user picks a different pin or resets.
+watch(selectedId, id => {
+    if (route.query.locatie && route.query.locatie !== id) {
+        router.replace({ query: { ...route.query, locatie: id ?? undefined } })
+    }
+})
 </script>
 
 <style scoped>
 main {
     --options-heading-height: 1.25rem;
     --options-gap: 1rem;
-    --options-height: 62.5%;
+    /* Leave room for nearby pins, while keeping at least one full result visible. */
+    --options-height: clamp(11.5rem, 100% - 16.5rem, 62.5%);
     position: relative;
     display: grid;
     flex: 1;

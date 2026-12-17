@@ -1,5 +1,6 @@
 <template>
     <ProviderOverview
+        :flow-id="lendingFlow.id"
         title="Uitleenpunten"
         map-label="Kaart met uitleenpunten in Amsterdam"
         :providers="providers"

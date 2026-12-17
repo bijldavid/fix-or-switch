@@ -94,7 +94,7 @@ watch([() => props.query, selectedCategory], () => {
 .categories {
     display: flex;
     flex: none;
-    gap: .4rem;
+    gap: .5rem;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-padding-inline: var(--inline-padding);
@@ -181,7 +181,7 @@ a .chevron {
 .history ul {
     display: flex;
     flex-wrap: wrap;
-    gap: .4rem;
+    gap: .5rem
 }
 
 .history a {
@@ -217,7 +217,7 @@ a .chevron {
 .category-items ul {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: .4rem;
+    gap: .5rem;
 }
 
 .category-items a {

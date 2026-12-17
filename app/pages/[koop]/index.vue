@@ -1,5 +1,5 @@
 <template>
-    <ProviderOverview :title="flow.overviewTitle" :map-label="flow.mapLabel"
+    <ProviderOverview :flow-id="flow.id" :title="flow.overviewTitle" :map-label="flow.mapLabel"
         :providers="providers" :filter-groups="purchaseFilters" />
 </template>
 

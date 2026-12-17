@@ -74,8 +74,8 @@ De nummering is consistent. De punten hieronder gaan over inhoud of gedrag. Ze b
 | 320 → 330 en 420 → 430 | De vergelijking tussen nieuw en tweedehands verdwijnt uit het ticket. Er verschijnt een accuprobleem. | Houd dezelfde sessie aan, tenzij de gebruiker zelf de situatie bewerkt. |
 | 340, 341 | De fysieke tweedehandswinkel heet in de praktische info nog een ‘Fysiek leenpunt’. De beschrijving van Marktplaats noemt De Gereedschapsbank. | Gebruik type en beschrijving van het gekozen aanbod. |
 
-## Open ontwerpkeuze voor de kaart
+## Van richting wisselen op de kaart
 
-De kaart blijft voorlopig de filters van het huidige overzicht volgen. Voor de volgende gebruikstest is het interessant om te onderzoeken of andere locaties de gebruiker helpen. Denk aan iemand die een boormachine wil kopen en naast de verre winkels ook een uitleenpunt om de hoek ziet.
+Grote blauwe stippen tonen de fysieke locaties uit de gefilterde lijst. Kleine stippen tonen locaties uit de andere richtingen en blijven zichtbaar als de gebruiker de lijst filtert. Online aanbieders en de handleidingen van Zelf repareren hebben geen kaartpin.
 
-Een mogelijkheid is om relevante locaties te benadrukken en alternatieven herkenbaar maar rustiger weer te geven. Bij uitsluitend online resultaten is een grotere lijst ook een optie. De keuze staat nog open. Onderzoek daarbij hoe iemand een alternatief kan verkennen en met behoud van de eigen filters kan terugkeren.
+Wie bij Laten repareren een uitleenpunt om de hoek ziet, kan op de kleine stip tikken om de locatie te bekijken. Pas na een tik op de knop in de popup opent het leenoverzicht (`/lenen-huren/aanbod`) met dat uitleenpunt geselecteerd. Zo werkt de overstap ook voor de andere richtingen.

@@ -3,7 +3,8 @@
         :aria-current="active ? 'true' : undefined">
         <div class="company-labels">
             <div class="company-info">
-                <img v-if="provider.logo" :src="provider.logo" :alt="`Logo van ${provider.name}`">
+                <img v-if="provider.logo" :class="{ 'logo-border': provider.logoBorder }"
+                    :src="provider.logo" :alt="`Logo van ${provider.name}`">
                 <div v-else class="company-logo" aria-hidden="true"
                     :style="{ backgroundColor: provider.logoBackground, color: provider.logoForeground }">
                     {{ provider.initials }}

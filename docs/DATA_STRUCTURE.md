@@ -20,6 +20,10 @@
 | [session-history.js](../app/data/session-history.js) | Vijf voorbeeldbezoeken en de indeling per lokale kalenderdag. |
 | [reset-demo.client.js](../app/plugins/reset-demo.client.js) | Verwijdert bij een refresh de sleutels met prefix `fix-or-switch:` uit `sessionStorage` voordat de pagina de demo opent. |
 
+## Afbeeldingen van aanbieders
+
+Vul `logo` en eventueel `banner` in met een pad vanaf `public`, zoals `/images/Peerby.png`. Zonder logo gebruikt de kaart de initialen. Zet bij een licht logo `logoBorder: true` naast `logo` voor een rand van 1 px in `var(--neutral-400)`. De rand verschijnt in het aanbod, in de pop-up op de kaart en op de detailpagina van een app.
+
 ## Voorstel voor uitbreiding
 
 Houd één gegevensbestand per soort aanbod. Definieer per richting welke filters en kenmerken relevant zijn. Geef het overzicht en de detailpagina dezelfde aanbieder uit dezelfde bron. Laat een kleine functie per richting de zichtbare kenmerken, redenen en praktische rijen afleiden van de ingevoerde waarden.
@@ -42,7 +46,7 @@ Een bezoek bevat de richting, aanbieder, het product en de sessiekeuzes, inclusi
 { "flow": "laten-repareren", "id": "fix-go", "term": "Boormachine", "frequency": "optie0", "situation": "optie0" }
 ```
 
-- De functie `providerPath(flow, id)` maakt de detailbestemming. De lijst en popup krijgen die als `to`. Hetzelfde geldt voor eerdere sessies.
+- De functie `providerPath(flow, id)` maakt de detailbestemming voor de lijst, de popup van een grote stip en eerdere sessies. Een kleine stip verwijst naar het overzicht van de andere richting met de betreffende aanbieder geselecteerd.
 - Bezoeken zonder `flow` worden als reparaties gelezen. De zoekgeschiedenis bewaart de echte zoekterm, terwijl de actieve casus Boormachine blijft.
 - Favorieten gebruiken een sleutel per richting en aanbieder, bijvoorbeeld `laten-repareren:fix-go`. Oude losse ID's blijven bruikbaar. Dezelfde slug mag in twee richtingen voorkomen.
 - De detail- en reviewroutes controleren of de aanbieder bij de gekozen richting hoort. Een onbekende slug of een reviewroute voor een aanbieder zonder reviews geeft een 404.
@@ -51,4 +55,4 @@ Een bezoek bevat de richting, aanbieder, het product en de sessiekeuzes, inclusi
 
 Formulier en ticket delen via `useState` dezelfde tekstwaarden. `useSessionStorage` herstelt ze uit het huidige tabblad. Zelf repareren onthoudt in `useState` of de accumelding al is getoond. Een refresh start de demo opnieuw.
 
-Bewaar leendatum en duur bij terugkeer uit het aanbod. Houd filterkeuzes, actieve marker, paneelhoogte, scrollpositie en reviewsortering lokaal zolang er geen gebruikerswens is om ze te bewaren. Een wisseling naar een volgende pagina begint bovenaan.
+Bewaar leendatum en duur bij terugkeer uit het aanbod. Bij een overstap via een kleine stip geeft `?locatie=blue-thumb` bijvoorbeeld aan welk uitleenpunt de kaart moet openen. Alleen een fysieke locatie uit de gekozen richting kan zo worden geselecteerd. Houd filterkeuzes, paneelhoogte, scrollpositie en reviewsortering lokaal. Een wisseling naar een volgende pagina begint bovenaan.

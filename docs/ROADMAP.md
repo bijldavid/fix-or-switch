@@ -24,6 +24,7 @@ Bij de herstructurering van 12 december 2026 zijn in lokaal Chrome op 393 × 852
 - [ ] Home → Situatie animeert de hele layout. Situatie → Suggesties breidt het ticket uit. Richting het overzicht blijft het ticket staan. Detail en Reviews wisselen onder één vaste header.
 - [ ] Controleer voor- en achteruit navigeren en een directe link naar Reviews. De naam van de aanbieder klopt. Een nieuwe pagina begint bovenaan, ook na scrollen op de vorige.
 - [ ] Alle zes reparateurs zijn bereikbaar via lijst en kaart. Dezelfde filters sturen beide aan. Een weggefilterde selectie verdwijnt ook uit de popup.
+- [ ] Controleer op alle vier de kaarten dat filters alleen de lijst en grote blauwe stippen aanpassen. Tik op een kleine stip en wissel via de popup van richting. In het nieuwe overzicht is dezelfde locatie geselecteerd.
 - [ ] Test volledig open, ingeklapt met selectie en ingeklapt zonder selectie. Met selectie blijft de hele blauwe rand zichtbaar, ook bij het laatste resultaat, met 1rem extra onderruimte. Zonder selectie blijft 0,75rem van de bovenkant van een kaart zichtbaar.
 - [ ] De gradient reageert op scrollen. De kaartpopup toont een volledige steromtrek met gedeeltelijke vulling. Een filter of snelle wissel van locatie laat geen oude selectie achter.
 - [ ] De detailpagina heeft een hartje, zes praktische rijen en de juiste contactacties. Reviews zijn sorteerbaar. Ongeldige slugs geven een 404. Eerdere bezoeken en favorieten blijven leesbaar.

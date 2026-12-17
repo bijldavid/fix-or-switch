@@ -9,7 +9,7 @@ De reparatiepagina’s gebruiken de bestaande Nuxt-layouts en delen hun onderdel
 | Richting | Start | Overzicht | Detail |
 | --- | --- | --- | --- |
 | Laten repareren | `/laten-repareren` | Direct bij de start | `/laten-repareren/:slug` |
-| Lenen of huren | `/lenen-huren` | `/lenen-huren/aanbod` na ‘Zelf op zoek gaan’ | `/lenen-huren/aanbod/:slug` |
+| Lenen of huren | `/lenen-huren` | `/lenen-huren/aanbod` na ‘Zelf op zoek gaan’ of via een andere kaart | `/lenen-huren/aanbod/:slug` |
 | Tweedehands kopen | `/tweedehands` | Direct bij de start | `/tweedehands/:slug` |
 | Nieuw kopen | `/nieuw` | Direct bij de start | `/nieuw/:slug` |
 | Zelf repareren | `/zelf-repareren` | Zo nodig gegevens aanvullen, daarna filterbare hulpbronnen | Externe handleiding of video |
@@ -22,8 +22,8 @@ Nuxt gebruikt de mapnaam in de componentnaam. Zo wordt `provider/Overview.vue` i
 
 | Component | Verantwoordelijkheid |
 | --- | --- |
-| [Overview.vue](../app/components/provider/Overview.vue) | Ontvangt titel, kaartlabel, aanbieders en filtergroepen. Beheert lijst, kaartselectie, drie paneelstanden, slepen, scrollen en gradient. Berekent één gefilterde lijst. |
-| [Map.vue](../app/components/provider/Map.vue) | Maakt markers voor locaties met coördinaten en toont de gefilterde selectie. Meldt `select` en `clear`. Gebruikt dezelfde `provider.to` als het kaartje. |
+| [Overview.vue](../app/components/provider/Overview.vue) | Ontvangt de richting via `flowId`, titel, kaartlabel, aanbieders en filtergroepen. Beheert de gefilterde lijst, kaartselectie, drie paneelstanden, slepen, scrollen en gradient. Bij weinig ruimte onder het ticket begint de lijst ingeklapt. |
+| [Map.vue](../app/components/provider/Map.vue) | Toont locaties met coördinaten. De popup van een grote blauwe stip linkt naar dezelfde detailpagina als het lijstitem. De popup van een kleine stip biedt een overstap naar de andere richting. |
 | [Card.vue](../app/components/provider/Card.vue) | Toont identiteit, kenmerken, badge of score en optionele afstand. De geselecteerde link gebruikt `aria-current` en de blauwe omlijning. |
 | [Filters.vue](../app/components/provider/Filters.vue) | Rendert het filtermenu en geeft de gekozen waarden via `v-model` door aan het overzicht. |
 | [Detail.vue](../app/components/provider/Detail.vue) | Combineert kop, favoriet, acties, redenen, praktische gegevens en terugknop. Toont reviews als de pagina `reviewsTo` meegeeft. |
@@ -44,6 +44,6 @@ Een fysiek uitleenpunt heeft een banner en een app heeft een compacte kop. Geef 
 
 ### Wat blijft bij de afzonderlijke route?
 
-- **Lenen** beheert keuze, bericht, datum en leenduur. Alleen ‘Zelf op zoek’ opent het gedeelde overzicht. Een bericht ontstaat lokaal en de gebruiker kiest zelf of die het deelt.
+- **Lenen** beheert keuze, bericht, datum en leenduur. Een bericht ontstaat lokaal en de gebruiker kiest zelf of die het deelt.
 - **Zelf repareren** deelt de velden voor merk en defect met Situatie. De pagina gebruikt `ProviderFilters` en [HomeRepairCard](../app/components/HomeRepairCard.vue). De afsluitbare melding biedt een overstap naar Laten repareren met behoud van het ticket.
 - **Suggesties** bepaalt welke richtingen beschikbaar zijn en in welke volgorde. Het ticket blijft in [breadcrumbs.vue](../app/layouts/breadcrumbs.vue). Daardoor blijft ook het potlood op alle betrokken pagina's één interactie.

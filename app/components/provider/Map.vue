@@ -1,7 +1,7 @@
 <template>
     <div class="repair-map">
         <div ref="mapElement" class="map-canvas" :class="{ 'map-canvas--ready': ready }"
-            :aria-label="label"></div>
+            :aria-label="label + ' en locaties uit andere categorieën'" @keydown.esc="dismissPopup"></div>
         <button v-if="ready" type="button" class="map-reset white-card shadow" aria-label="Terug naar het kaartoverzicht"
             @click="resetView">
             <Icon name="tabler:map-pin" aria-hidden="true" />
@@ -11,23 +11,25 @@
 </template>
 
 <script setup>
-import { formatRating } from '~/utils/provider-display.js'
+import { getMapLocations } from '~/data/provider-flows.js'
+import { formatDistance, formatRating } from '~/utils/provider-display.js'
 import { navigateTo } from '#app'
 import 'maplibre-gl/dist/maplibre-gl.css'
 
 const props = defineProps({
     label: { type: String, required: true },
-    providers: { type: Array, required: true },
+    flowId: { type: String, required: true },
     visibleProviders: { type: Array, required: true },
 })
 const emit = defineEmits(['select', 'clear'])
 
+const route = useRoute()
 const mapElement = ref(null)
 const ready = ref(false)
 const unavailable = ref(false)
 const center = [4.895, 52.380]
-const overviewZoom = 11
-const dots = new Map()
+const overviewZoom = 11.6
+const dots = []
 let map
 let bounds
 let pendingSelection
@@ -65,6 +67,9 @@ function animateSelection() {
         pendingSelection = null
         selectionFrame = null
         activePopup.addTo(map)
+        if (selection.dot.matches(':focus-visible')) {
+            activePopup.getElement().querySelector('a').focus({ preventScroll: true })
+        }
         return
     }
 
@@ -110,16 +115,17 @@ function createRating(value) {
     return rating
 }
 
-function createProviderPopupContent(provider) {
-    const href = provider.to
+function createProviderPopupContent({ provider, flow, active, to }) {
     const link = document.createElement('a')
     link.className = 'repair-map-popup white-card shadow'
-    link.href = href
-    link.setAttribute('aria-label', `Bekijk ${provider.name}`)
+    link.href = to
+    if (active) link.setAttribute('aria-label', `Bekijk ${provider.name}`)
+    else link.classList.add('repair-map-popup--alternative')
 
     if (provider.logo) {
         const logo = document.createElement('img')
         logo.className = 'repair-map-popup-logo'
+        if (provider.logoBorder) logo.classList.add('logo-border')
         logo.src = provider.logo
         logo.alt = ''
         link.append(logo)
@@ -141,15 +147,18 @@ function createProviderPopupContent(provider) {
 
     const category = document.createElement('span')
     category.className = 'repair-map-popup-category'
-    category.textContent = provider.category
+    category.textContent = active ? provider.category : [
+        provider.address?.split(',')[0] || provider.category,
+        provider.distanceKm != null && formatDistance(provider.distanceKm),
+    ].filter(Boolean).join(' · ')
 
     details.append(name, category)
-    if (provider.rating != null) details.append(createRating(provider.rating))
+    if (active && provider.rating != null) details.append(createRating(provider.rating))
     link.append(details)
 
     const arrow = document.createElement('span')
     arrow.className = 'repair-map-popup-arrow'
-    arrow.setAttribute('aria-hidden', 'true')
+    if (!active) arrow.textContent = `Ga naar ${flow.title}`
     const arrowImage = document.createElement('img')
     arrowImage.src = '/images/blue-arrow-right.png'
     arrowImage.alt = ''
@@ -160,7 +169,7 @@ function createProviderPopupContent(provider) {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
 
         event.preventDefault()
-        navigateTo(href)
+        navigateTo(to)
     })
 
     return link
@@ -174,12 +183,27 @@ function clearSelection() {
     else emit('clear')
 }
 
-function resetView() {
+function dismissPopup() {
+    const selected = dots.find(entry => entry.popup === activePopup)
+    if (!selected) return
     clearSelection()
-    map.fitBounds(bounds, { padding: 48, maxZoom: overviewZoom, duration: 0 })
+    selected.dot.focus({ preventScroll: true })
 }
 
-function centerOnProvider(provider, popup) {
+function resetView() {
+    clearSelection()
+    // The ticket covers 32px more than the list. Don't squeeze all pins together
+    // when the map is still expanding on a short screen.
+    const padding = Math.min(48, Math.max(0, (mapElement.value.clientHeight - 180) / 2))
+    map.fitBounds(bounds, {
+        // Leave the top-left reset button clear even on a 320px-wide screen.
+        padding: { top: padding + 32, bottom: padding, left: 54, right: 24 },
+        maxZoom: overviewZoom,
+        duration: 0,
+    })
+}
+
+function centerOnProvider({ provider, active, dot, popup }) {
     clearSelection()
     map.stop()
     const [lng, lat] = provider.mapCoordinates
@@ -187,18 +211,20 @@ function centerOnProvider(provider, popup) {
         target: { lng, lat },
         start: map.getCenter(),
         startY: mapElement.value.clientHeight / 2,
+        dot,
         popup,
         startedAt: performance.now(),
         duration: Math.max(1, getMainTransitionDuration()),
     }
-    emit('select', provider.id)
+    emit('select', active ? provider.id : null)
     selectionFrame = requestAnimationFrame(animateSelection)
 }
 
 function updateVisibleProviders() {
     const visibleIds = new Set(props.visibleProviders.map(provider => provider.id))
-    for (const [id, { dot, popup }] of dots) {
-        dot.hidden = !visibleIds.has(id)
+    for (const { provider, active, dot, popup } of dots) {
+        if (!active) continue
+        dot.hidden = !visibleIds.has(provider.id)
         if (dot.hidden && (popup === activePopup || popup === pendingSelection?.popup)) clearSelection()
     }
 }
@@ -239,32 +265,37 @@ onMounted(async () => {
         })
 
         bounds = new LngLatBounds(center, center)
-        for (const provider of props.providers) {
-            if (!provider.mapCoordinates) continue
+        for (const location of getMapLocations(props.flowId)) {
+            const { provider, flow, active } = location
 
             const dot = document.createElement('button')
             dot.type = 'button'
             dot.className = 'repair-map-dot'
-            dot.setAttribute('aria-label', provider.name)
+            if (!active) dot.classList.add('repair-map-dot--alternative')
+            dot.setAttribute('aria-label', active ? provider.name : `${provider.name}, ${flow.title}`)
+            dot.setAttribute('aria-expanded', 'false')
 
             const popup = new Popup({
                 anchor: 'bottom',
-                offset: 14,
+                offset: active ? 14 : 9,
                 subpixelPositioning: true,
                 closeButton: false,
                 focusAfterOpen: false,
                 maxWidth: 'none',
             })
                 .setLngLat(provider.mapCoordinates)
-                .setDOMContent(createProviderPopupContent(provider))
+                .setDOMContent(createProviderPopupContent(location))
 
-            dots.set(provider.id, { dot, popup })
+            const entry = { provider, active, dot, popup }
+            dots.push(entry)
+            popup.on('open', () => dot.setAttribute('aria-expanded', 'true'))
             popup.on('close', () => {
+                dot.setAttribute('aria-expanded', 'false')
                 if (activePopup !== popup) return
                 activePopup = null
                 emit('clear')
             })
-            dot.addEventListener('click', () => centerOnProvider(provider, popup))
+            dot.addEventListener('click', () => centerOnProvider(entry))
 
             new Marker({ element: dot, subpixelPositioning: true })
                 .setLngLat(provider.mapCoordinates)
@@ -274,6 +305,9 @@ onMounted(async () => {
         }
         updateVisibleProviders()
         resetView()
+        const selected = dots.find(({ active, provider, dot }) =>
+            active && !dot.hidden && provider.id === route.query.locatie)
+        if (selected) centerOnProvider(selected)
     } catch {
         if (mapElement.value) unavailable.value = true
     }
@@ -352,13 +386,52 @@ onUnmounted(async () => {
 .map-canvas :deep(.repair-map-dot) {
     width: 1.5rem;
     height: 1.5rem;
-    border: 3px solid var(--neutral-100);
     border-radius: 50%;
+}
+
+.map-canvas :deep(.repair-map-dot:not(.repair-map-dot--alternative)) {
+    z-index: 1;
+    border: 3px solid var(--neutral-100);
     background: var(--blue);
     box-shadow: 0 0 0 1px var(--blue), 0 3px 8px rgb(0 0 0 / 20%);
 }
 
+/* Keep the same tap target around the smaller dot. */
+.map-canvas :deep(.repair-map-dot--alternative::before) {
+    content: '';
+    position: absolute;
+    inset: 5px;
+    border: 2px solid var(--neutral-100);
+    border-radius: 50%;
+    background: var(--neutral-600);
+    box-shadow: 0 1px 4px rgb(0 0 0 / 25%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* MapLibre owns the marker's transform. Animate only the ring. */
+    .map-canvas :deep(.repair-map-dot[aria-expanded="true"]::after) {
+        content: '';
+        position: absolute;
+        inset: -4px;
+        border: 2px solid var(--blue);
+        border-radius: 50%;
+        pointer-events: none;
+        animation: map-pulse 2s ease-out infinite;
+    }
+
+    .map-canvas :deep(.repair-map-dot--alternative[aria-expanded="true"]::after) {
+        inset: 4px;
+    }
+
+    @keyframes map-pulse {
+        0% { opacity: 0; scale: 1; }
+        10% { opacity: .8; }
+        80%, 100% { opacity: 0; scale: 2; }
+    }
+}
+
 :deep(.maplibregl-popup) {
+    z-index: 2;
     max-width: calc(100vw - 2rem) !important;
     animation: repair-map-popup-appear 1s var(--spring) both;
 }
@@ -489,6 +562,35 @@ onUnmounted(async () => {
     width: .75rem;
     height: .75rem;
     object-fit: contain;
+}
+
+:deep(.repair-map-popup--alternative) {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: .625rem;
+}
+
+:deep(.repair-map-popup--alternative .repair-map-popup-logo) {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: .75rem;
+}
+
+:deep(.repair-map-popup--alternative .repair-map-popup-name),
+:deep(.repair-map-popup--alternative .repair-map-popup-category) {
+    max-width: none;
+}
+
+:deep(.repair-map-popup--alternative .repair-map-popup-arrow) {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: 2rem;
+    padding-inline: .75rem;
+    border-radius: .75rem;
+    font: 500 var(--h3-size) cal-sans-ui, sans-serif;
+    color: var(--blue);
 }
 
 :deep(.maplibregl-ctrl-attrib-inner) {

@@ -197,6 +197,10 @@ svg path {
     outline: 1px solid #fff;
 }
 
+.logo-border {
+    border: 1px solid var(--neutral-400);
+}
+
 .btn {
     position: relative;
     display: block;

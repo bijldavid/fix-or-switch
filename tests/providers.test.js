@@ -1,6 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { getProviderFlow, homeRepairFlow, providerPath, professionalRepairFlow } from '../app/data/provider-flows.js'
+import { existsSync } from 'node:fs'
+import {
+    getMapLocations, getProviderFlow, homeRepairFlow, lendingFlow, newFlow,
+    providerPath, professionalRepairFlow, secondhandFlow,
+} from '../app/data/provider-flows.js'
 import { getPracticalInfo, getRepairCompany, getReviews } from '../app/data/repair-companies.js'
 import {
     getProfessionalRepairActions,
@@ -29,6 +33,40 @@ test('Zelf repareren heeft een eigen route zonder aanbieders', () => {
     assert.equal(getProviderFlow('zelf-repareren'), homeRepairFlow)
     assert.equal(homeRepairFlow.startPath, '/zelf-repareren')
     assert.deepEqual(homeRepairFlow.providers, [])
+})
+
+test('Aanbieders hebben een logo of initialen en verwijzen naar bestaande afbeeldingen', () => {
+    for (const flow of [professionalRepairFlow, lendingFlow, secondhandFlow, newFlow]) {
+        for (const provider of flow.providers) {
+            assert.ok(provider.logo || provider.initials, provider.id)
+            for (const path of [provider.logo, provider.banner]) {
+                if (path) assert.ok(existsSync(new URL(`../public${path}`, import.meta.url)), path)
+            }
+        }
+    }
+})
+
+test('Elke kaart toont alle fysieke locaties en onderscheidt de gekozen richting', () => {
+    const flows = [professionalRepairFlow, lendingFlow, secondhandFlow, newFlow]
+    const expected = flows.flatMap(flow => flow.providers.filter(provider => provider.mapCoordinates))
+    for (const current of flows) {
+        const locations = getMapLocations(current.id)
+        assert.equal(locations[0].flow, current)
+        assert.equal(locations.length, expected.length)
+        assert.deepEqual(new Set(locations.map(location => location.provider)), new Set(expected))
+
+        for (const { provider, flow, active, to } of locations) {
+            assert.ok(flow.providers.includes(provider))
+            assert.equal(active, flow === current)
+            if (active) {
+                assert.equal(to, providerPath(flow, provider.id))
+            } else {
+                const url = new URL(to, 'https://example.test')
+                assert.equal(url.pathname, flow.overviewPath)
+                assert.equal(url.searchParams.get('locatie'), provider.id)
+            }
+        }
+    }
 })
 
 test('Een andere flow kan dezelfde slug onder een ander overzicht gebruiken', () => {

@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { existsSync } from 'node:fs'
 import { filterHomeRepairOptions, homeRepairFilters, homeRepairOptions } from '../app/data/home-repair-options.js'
 
 test('Elke hulpbron heeft een unieke sleutel, een externe link en geldige filterwaarden', () => {
@@ -7,6 +8,7 @@ test('Elke hulpbron heeft een unieke sleutel, een externe link en geldige filter
     for (const option of homeRepairOptions) {
         assert.equal(new URL(option.href).protocol, 'https:')
         assert.ok(option.image || option.icon)
+        if (option.image) assert.ok(existsSync(new URL(`../public${option.image}`, import.meta.url)), option.image)
         for (const group of homeRepairFilters) {
             assert.ok(group.options.some(({ value }) => value === option[group.id]))
         }
