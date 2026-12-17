@@ -156,13 +156,11 @@ main .options {
     z-index: 2;
     display: flex;
     flex-direction: column;
-    gap: var(--options-gap);
     height: calc(100% + var(--block-padding));
     background-color: var(--neutral-200);
     border-radius: 2rem 2rem 0 0;
     box-shadow: 0 -5px 20px rgba(0, 0, 0, .15);
     width: calc(100% + (var(--inline-padding) * 2));
-    padding-inline: var(--inline-padding);
     margin-left: calc(var(--inline-padding) * -1);
     overflow: hidden;
     min-height: 0;
@@ -173,15 +171,10 @@ main:has(.options--collapsed) {
     --options-height: calc(var(--options-heading-height) + var(--options-gap) + var(--card-peek));
 }
 
-/* Reserve space below the scroll area so the selected card stays centered. */
 main:has(.options--preview) {
     --preview-height: 11rem;
-    --preview-bottom-space: .5rem;
-    --options-height: max(100% / 6, var(--preview-height) + var(--preview-bottom-space));
-}
-
-main .options--preview {
-    padding-bottom: var(--preview-bottom-space);
+    --preview-inset: .5rem;
+    --options-height: max(100% / 6, var(--preview-height) + var(--preview-inset));
 }
 
 main .options header {
@@ -189,8 +182,6 @@ main .options header {
     top: 0;
     z-index: 1;
     left: 0;
-    margin-left: calc(var(--inline-padding) * -1);
-    width: calc(100% + (var(--inline-padding) * 2));
     padding-top: var(--block-padding);
     padding-inline: var(--inline-padding);
     background: var(--neutral-200);
@@ -204,7 +195,7 @@ main .options header .options-heading {
 main .options header::after {
     content: '';
     position: absolute;
-    bottom: calc(-1 * var(--options-gap));
+    bottom: 0;
     left: 0;
     width: 100%;
     height: 2rem;
@@ -287,7 +278,16 @@ main .options ul {
     gap: .5rem;
     min-height: 0;
     overflow-y: auto;
-    padding-bottom: 2rem;
+    /* Keep the space for card outlines and shadows inside the scroll area. */
+    padding: var(--options-gap) var(--inline-padding) var(--block-padding);
+    scroll-padding-top: var(--options-gap);
+}
+
+/* Extend the preview equally above and below the selected card. */
+main .options--preview ul {
+    margin-top: calc(var(--options-gap) - var(--preview-inset));
+    padding-top: var(--preview-inset);
+    gap: 1.5rem;
 }
 
 /* Show the rounded top of a card even after scrolling through the list. */
