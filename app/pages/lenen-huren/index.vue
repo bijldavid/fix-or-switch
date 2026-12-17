@@ -286,7 +286,6 @@ main .lend-method .methods label {
     padding: .875rem;
     border-radius: 1.25rem;
     -webkit-tap-highlight-color: transparent;
-    transition: background-color .14s ease-out;
 }
 
 /* RESET */
@@ -345,6 +344,7 @@ main .lend-method .methods label .icon {
 }
 
 main .lend-method .methods label .icon :deep(path) {
+    vector-effect: none;
     stroke-width: 1.875px;
     stroke: var(--neutral-700);
 }

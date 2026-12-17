@@ -202,12 +202,13 @@ main form fieldset textarea {
 }
 
 main form fieldset textarea::placeholder {
+    font-size: var(--h3-size);
     color: var(--neutral-700);
 }
 
 @supports (-webkit-touch-callout: none) {
-    main fieldset textarea {
-        font-size: 16px;
+    main form fieldset textarea {
+        font-size: max(1rem, 16px);
     }
 }
 

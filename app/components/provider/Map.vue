@@ -248,6 +248,7 @@ onMounted(async () => {
             dot.setAttribute('aria-label', provider.name)
 
             const popup = new Popup({
+                anchor: 'bottom',
                 offset: 14,
                 subpixelPositioning: true,
                 closeButton: false,
@@ -388,24 +389,8 @@ onUnmounted(async () => {
     box-shadow: none;
 }
 
-:deep(.maplibregl-popup-anchor-top .maplibregl-popup-tip),
-:deep(.maplibregl-popup-anchor-top-left .maplibregl-popup-tip),
-:deep(.maplibregl-popup-anchor-top-right .maplibregl-popup-tip) {
-    border-bottom-color: var(--neutral-100);
-}
-
-:deep(.maplibregl-popup-anchor-bottom .maplibregl-popup-tip),
-:deep(.maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip),
-:deep(.maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip) {
+:deep(.maplibregl-popup-anchor-bottom .maplibregl-popup-tip) {
     border-top-color: var(--neutral-100);
-}
-
-:deep(.maplibregl-popup-anchor-left .maplibregl-popup-tip) {
-    border-right-color: var(--neutral-100);
-}
-
-:deep(.maplibregl-popup-anchor-right .maplibregl-popup-tip) {
-    border-left-color: var(--neutral-100);
 }
 
 :deep(.repair-map-popup) {
