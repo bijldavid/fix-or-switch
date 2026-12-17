@@ -283,11 +283,15 @@ main .options ul {
     scroll-padding-top: var(--options-gap);
 }
 
+/* Keep neighboring cards out of the extra space around a collapsed row. */
+main .options--collapsed ul {
+    gap: 2rem;
+}
+
 /* Extend the preview equally above and below the selected card. */
 main .options--preview ul {
     margin-top: calc(var(--options-gap) - var(--preview-inset));
     padding-top: var(--preview-inset);
-    gap: 1.5rem;
 }
 
 /* Show the rounded top of a card even after scrolling through the list. */
