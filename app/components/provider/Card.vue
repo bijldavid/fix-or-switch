@@ -180,6 +180,13 @@ defineProps({
     gap: .5rem 1rem;
 }
 
+/* Keep the price and duration on one row in the narrow map preview. */
+@media (max-width: 360px) {
+    .features {
+        column-gap: .5rem;
+    }
+}
+
 .features>div {
     display: flex;
     gap: .25rem;
