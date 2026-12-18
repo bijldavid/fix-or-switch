@@ -21,6 +21,7 @@ export default defineNuxtConfig({
     },
     layoutTransition: {
       name: 'shell-slide',
+      type: 'animation',
     },
   },
 })

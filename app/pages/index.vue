@@ -17,7 +17,7 @@
             </div>
             <nav>
                 <NuxtLink class="btn btn-inverted" to="/onboarding/profiel">Beginnen</NuxtLink>
-                <NuxtLink class="btn btn-outline" to="/home">Ga door als een gast</NuxtLink>
+                <NuxtLink class="btn btn-outline" to="/voorbereiden?gast">Ga door als een gast</NuxtLink>
             </nav>
         </footer>
     </main>

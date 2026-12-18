@@ -55,9 +55,10 @@ body {
 @media (max-width: 600px) {
     body {
         background: var(--neutral-200);
+        transition: background-color var(--page-fade);
     }
 
-    body:has(.app-shell.start) {
+    body:has(.app-shell.start:not(.shell-slide-leave-active)) {
         background: var(--blue);
     }
 }

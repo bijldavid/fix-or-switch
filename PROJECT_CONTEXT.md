@@ -15,8 +15,9 @@ Stand op 18 december 2026. Fix or Switch is een Nederlandstalig mobiel prototype
 
 | Route | Gedrag |
 | --- | --- |
-| `/` | [Startscherm](app/pages/index.vue) met een eigen [blauwe layout](app/layouts/start.vue). Start de onboarding of ga als gast meteen naar Home. |
+| `/` | [Startscherm](app/pages/index.vue) met een eigen [blauwe layout](app/layouts/start.vue). Start de onboarding of ga verder als gast. |
 | `/onboarding/…` | [Vier stappen](app/pages/onboarding/) voor profiel, voorkeur, zelf repareren en locatie. De [layout](app/layouts/onboarding.vue) houdt de voortgang en knoppen in beeld. Elke vraag kan worden overgeslagen. |
+| `/voorbereiden` | [Kort laadscherm](app/pages/voorbereiden.vue) na stap 4 of bij doorgaan als gast. Home vervangt dit scherm in de browsergeschiedenis. |
 | `/home` | Home, zoeken op naam of via categorieën, zoekgeschiedenis, eerdere bezoeken en tellers. Elke nieuwe sessie start de uitgewerkte casus **Boormachine**. |
 | `/sessies` | Vorige sessies met terugknop, footer en filters voor type en favorieten. De demo start met één bezoek onder Gisteren en vier onder Eerder. Home toont de twee recentste bezoeken. |
 | `/profiel` | Terugknop, demomelding en footer. Favoriete aanbieders vind je via het filter op Sessies. |

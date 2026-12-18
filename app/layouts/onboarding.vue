@@ -28,13 +28,11 @@
 </template>
 
 <script setup>
-import { homePath } from '~/utils/navigation.js'
-
 const steps = [
     { next: '/onboarding/voorkeuren', fields: ['username', 'photo'] },
     { next: '/onboarding/zelf-aan-de-slag', fields: ['preference'] },
     { next: '/onboarding/locatie', fields: ['repair'] },
-    { next: homePath, fields: ['location'] },
+    { next: '/voorbereiden', fields: ['location'] },
 ]
 
 const route = useRoute()

@@ -1,6 +1,7 @@
 :root {
     --page-slide-duration: 300ms;
     --page-slide-easing: cubic-bezier(0.32, 0.72, 0, 1);
+    --page-fade: var(--page-slide-duration) ease-in-out;
 }
 
 .page-stack {
@@ -17,11 +18,6 @@
 
 .app-shell {
     grid-area: 1 / 1;
-}
-
-/* Clip the full-screen slides at the edge of the phone preview. */
-.page-stack:has(> .start, > .onboarding) {
-    overflow: clip;
 }
 
 @media (max-width: 600px) {
@@ -43,17 +39,39 @@
 }
 
 .breadcrumbs.shell-slide-enter-active,
-.page-stack:not(.is-back):has(> .start, > .onboarding) > .shell-slide-enter-active,
 .page-stack:not(.is-back) .panel-slide-enter-active {
     z-index: 1;
     animation: slide-from-right var(--page-slide-duration) var(--page-slide-easing) both;
 }
 
 .breadcrumbs.shell-slide-leave-active,
-.page-stack.is-back:has(> .start, > .onboarding) > .shell-slide-leave-active,
 .page-stack.is-back .panel-slide-leave-active {
     z-index: 1;
     animation: slide-to-right var(--page-slide-duration) var(--page-slide-easing) both;
+}
+
+/* Let the old content fade out before revealing the new content. */
+.page-stack:has(> .start, > .onboarding, > .preparing) {
+    & > .shell-slide-enter-active,
+    & > .start.shell-slide-enter-active > main {
+        animation: fade-through var(--page-fade) both;
+    }
+
+    & > .shell-slide-leave-active,
+    & > .start.shell-slide-leave-active > main {
+        animation: fade-through var(--page-fade) reverse both;
+    }
+
+    /* The blue layer tracks the mobile body for the entire transition. */
+    & > .start:is(.shell-slide-enter-active, .shell-slide-leave-active) {
+        z-index: 1;
+        animation-name: page-fade;
+    }
+}
+
+@keyframes fade-through {
+    from, 50% { opacity: 0; }
+    to { opacity: 1; }
 }
 
 @keyframes hold-page {
@@ -106,15 +124,15 @@
 /* Use the same fade whether the tabs share a layout or switch layouts. */
 .tab-switch > .shell-slide-leave-active,
 .page-stack.tab-switch .panel-slide-leave-active {
-    animation: tab-fade 180ms ease-in-out reverse both;
+    animation: page-fade 180ms ease-in-out reverse both;
 }
 
 .tab-switch > .shell-slide-enter-active,
 .page-stack.tab-switch .panel-slide-enter-active {
-    animation: tab-fade 180ms ease-in-out both;
+    animation: page-fade 180ms ease-in-out both;
 }
 
-@keyframes tab-fade {
+@keyframes page-fade {
     from { opacity: 0; }
     to { opacity: 1; }
 }
