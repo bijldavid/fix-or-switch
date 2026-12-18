@@ -1,8 +1,8 @@
 # Fix or Switch
 
-Stand op 16 december 2026. Fix or Switch is een Nederlandstalig mobiel prototype voor een CMD-afstudeerproject met CirCollab. Het helpt mensen afwegen of ze een product kunnen repareren, lenen of tweedehands kopen voordat ze nieuw kopen.
+Stand op 18 december 2026. Fix or Switch is een Nederlandstalig mobiel prototype voor een CMD-afstudeerproject met CirCollab. Het helpt mensen afwegen of ze een product kunnen repareren, lenen of tweedehands kopen voordat ze nieuw kopen.
 
-**De werkende app is het uitgangspunt voor bestaand gedrag en vormgeving.** De 32 ontwerpen in `design/` laten de gebruikerskeuzes en schermvarianten zien. Sommige ontwerpen zijn ouder dan de code. Vooral het opnieuw gemaakte scherm 040 is een globale referentie. Neem afwijkende teksten, cijfers, iconen en knoppen daaruit niet automatisch over.
+**De werkende app is het uitgangspunt voor bestaand gedrag en vormgeving.** De ontwerpen in `design/` laten de gebruikerskeuzes en schermvarianten zien. Sommige ontwerpen zijn ouder dan de code. Vooral het opnieuw gemaakte scherm 040 is een globale referentie. Neem afwijkende teksten, cijfers, iconen en knoppen daaruit niet automatisch over.
 
 | Vraag | Document |
 | --- | --- |
@@ -15,7 +15,9 @@ Stand op 16 december 2026. Fix or Switch is een Nederlandstalig mobiel prototype
 
 | Route | Gedrag |
 | --- | --- |
-| `/` | Home, zoeken op naam of via categorieën, zoekgeschiedenis, eerdere bezoeken en tellers. Elke nieuwe sessie start de uitgewerkte casus **Boormachine**. |
+| `/` | [Startscherm](app/pages/index.vue) met links naar de eerste stap en direct naar Home als gast. |
+| `/onboarding/…` | [Vier basispagina’s](app/pages/onboarding/) voor profiel, voorkeuren, zelf aan de slag en locatie. Ze delen de [layout zonder footer](app/layouts/onboarding.vue) met het startscherm. |
+| `/home` | Home, zoeken op naam of via categorieën, zoekgeschiedenis, eerdere bezoeken en tellers. Elke nieuwe sessie start de uitgewerkte casus **Boormachine**. |
 | `/sessies` | Vorige sessies met terugknop, footer en filters voor type en favorieten. De demo start met één bezoek onder Gisteren en vier onder Eerder. Home toont de twee recentste bezoeken. |
 | `/profiel` | Terugknop, demomelding en footer. Favoriete aanbieders vind je via het filter op Sessies. |
 | `/situatie` | Situatie en gebruiksfrequentie zijn verplicht. Bij een defect komen optioneel merk/model en schade in beeld. |
@@ -32,7 +34,7 @@ Bezoeken aan een aanbieder zijn geen bevestigde reparaties of aankopen. Bedrijfs
 
 ## Waar zit het gedrag?
 
-- [Home](app/pages/index.vue) gebruikt de View Transitions API bij het openen en sluiten van zoeken, met een alternatief zonder animatie. Het invoerveld krijgt focus tijdens de gebruikersactie. De mobiele viewport volgt het toetsenbord.
+- [Home](app/pages/home.vue) gebruikt de View Transitions API bij het openen en sluiten van zoeken, met een alternatief zonder animatie. Het invoerveld krijgt focus tijdens de gebruikersactie. De mobiele viewport volgt het toetsenbord.
 - [De standaardlayout](app/layouts/default.vue) bevat de footer. [De breadcrumbslayout](app/layouts/breadcrumbs.vue) houdt één header in beeld en regelt het ticket, paneelwissels en scrollherstel. [AppHeader](app/components/AppHeader.vue) leest `headerTitle` en `parentPage` uit de routemetadata.
 - [De transities](app/assets/css/page-transitions.css) laten Home, Sessies en Profiel in elkaar overvloeien. Binnen een flow schuift de layout, het paneel of de inhoud onder het ticket. [Terugnavigatie](app/composables/useBackNavigation.js) volgt de vorige stap uit `parentPage`, ook bij een hervatte sessie.
 - [De zoekcatalogus](app/data/search-items.js) bepaalt de zoekresultaten en het vaste prototypeproduct. [Reparatiebedrijven](app/data/repair-companies.js) levert gegevens, opmaakfuncties en reviewteksten. [ProviderMap](app/components/provider/Map.vue) gebruikt MapLibre met een externe OpenFreeMap-kaartstijl.

@@ -1,5 +1,7 @@
+export const homePath = '/home'
+
 export const navigationTabs = [
-    { to: '/', label: 'Home', icon: 'tabler:home' },
+    { to: homePath, label: 'Home', icon: 'tabler:home' },
     { to: '/sessies', label: 'Sessies', icon: 'tabler:receipt' },
     { to: '/profiel', label: 'Profiel', icon: 'tabler:user' },
 ]

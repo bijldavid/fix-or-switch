@@ -1,5 +1,5 @@
 import { navigateTo, useRouter } from '#app'
-import { getParentRoute, isNavigationTab } from '~/utils/navigation.js'
+import { getParentRoute, homePath, isNavigationTab } from '~/utils/navigation.js'
 import { clearSessionData } from './useSessionStorage'
 
 export function usePreviousStep() {
@@ -14,8 +14,8 @@ export function usePreviousStep() {
             clearSessionData()
             // Tabs return to Home. A session returns to the tab that opened it.
             const returnToTab = !isNavigationTab(route.path) && isNavigationTab(previousPath)
-            if (previousPath === '/' || returnToTab) return router.back()
-            return navigateTo('/', { replace: true })
+            if (previousPath === homePath || returnToTab) return router.back()
+            return navigateTo(homePath, { replace: true })
         }
 
         // A resumed session skips the earlier steps. Replace the current step

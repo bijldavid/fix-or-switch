@@ -1,0 +1,516 @@
+<template>
+    <main class="home" :class="{ searching }">
+
+        <section class="hero">
+            <img src="/images/blue-noise.png" alt="banner background" class="banner-bg">
+            <img src="/images/floating-items-fs.png" alt="floating-items-fs" class="floating-items">
+            <span class="gradient"></span>
+            <div class="island">
+                <h1>Fix or Switch</h1>
+                <p>Wat wil je fixen of switchen?</p>
+                <label for="item" class="visually-hidden">Vul een item in</label>
+                <search>
+                    <div class="field white-card shadow">
+                        <Icon name="tabler:search" class="icon search-icon" />
+                        <input id="item" ref="searchInput" v-model="query" type="search"
+                            :placeholder="searching ? 'Zoek een item' : 'Start een nieuwe sessie'"
+                            :readonly="!searching" :tabindex="searching ? 0 : -1" :aria-hidden="!searching"
+                            @focus="setSearching(true)" />
+                        <button v-if="!searching" type="button" class="field-trigger"
+                            aria-label="Start een nieuwe sessie" @pointerdown="onSearchTriggerPointerDown"
+                            @pointermove="onSearchTriggerPointerMove" @pointerup="onSearchTriggerPointerUp"
+                            @pointercancel="onSearchTriggerPointerCancel" @click="onSearchTriggerClick"></button>
+                        <Icon v-if="!searching" name="tabler:chevron-right" class="icon chevron-right-icon" />
+                    </div>
+                    <button @click="cancel">Annuleer</button>
+                </search>
+            </div>
+        </section>
+
+        <SearchResults v-if="searching" :query="query" :history="history"
+            @category-toggle="searchInput.blur()" @open="startSession" />
+
+        <section class="sessions">
+            <div>
+                <h2>Vorige sessies</h2>
+                <NuxtLink to="/sessies">
+                    Alle sessies
+                    <Icon name="tabler:chevron-right" class="icon" aria-hidden="true" />
+                </NuxtLink>
+            </div>
+            <SessionList :sessions="sessions.slice(0, 2)" :favorites="favorites" @open="startSession" />
+        </section>
+
+        <section class="inzichten white-card shadow">
+            <h2>Jouw vooruitgang</h2>
+            <p>Goed bezig! Je geeft spullen langer de kans.</p>
+            <ul>
+                <li v-for="stat in progress" :key="stat.label" class="shadow">
+                    <div>
+                        <p>{{ stat.count }}</p>
+                        <Icon :name="stat.icon" class="icon" />
+                    </div>
+                    <p>{{ stat.label }}</p>
+                </li>
+            </ul>
+        </section>
+    </main>
+</template>
+
+<script setup>
+const searching = ref(false)
+const searchInput = ref(null)
+const query = ref('')
+let requestedSearching = false
+let searchTriggerPointer
+let searchTriggerTapEligible = false
+
+useHead({
+    bodyAttrs: {
+        class: computed(() => searching.value ? 'is-searching' : undefined),
+    },
+})
+
+definePageMeta({
+    layout: 'default',
+})
+
+function cancel() {
+    query.value = ''
+    setSearching(false)
+    searchInput.value.blur()
+}
+
+const { history, sessions, startSession, favorites } = useProviderHistory()
+const progress = computed(() => [
+    { label: 'Items gezocht', count: history.value.length, icon: 'tabler:search' },
+    { label: 'Sessies', count: sessions.value.length, icon: 'tabler:receipt' },
+    { label: 'Bedrijven bekeken', count: new Set(sessions.value.map(s => s.key)).size, icon: 'tabler:building-store' },
+    { label: 'Favorieten', count: favorites.value.length, icon: 'tabler:heart' },
+])
+
+function resetScroll() {
+    searchInput.value?.closest('main')?.scrollTo(0, 0)
+    window.scrollTo(0, 0)
+}
+
+function onSearchTriggerPointerDown(event) {
+    searchTriggerTapEligible = false
+    searchTriggerPointer = {
+        id: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        startedAt: performance.now(),
+        moved: false,
+    }
+}
+
+function onSearchTriggerPointerMove(event) {
+    if (!searchTriggerPointer || searchTriggerPointer.id !== event.pointerId) return
+
+    if (Math.hypot(event.clientX - searchTriggerPointer.x, event.clientY - searchTriggerPointer.y) > 8) {
+        searchTriggerPointer.moved = true
+    }
+}
+
+function onSearchTriggerPointerUp(event) {
+    if (!searchTriggerPointer || searchTriggerPointer.id !== event.pointerId) return
+
+    const pointer = searchTriggerPointer
+    searchTriggerPointer = undefined
+    const moved = pointer.moved
+        || Math.hypot(event.clientX - pointer.x, event.clientY - pointer.y) > 8
+    searchTriggerTapEligible = !moved && performance.now() - pointer.startedAt < 500
+}
+
+function onSearchTriggerPointerCancel() {
+    searchTriggerPointer = undefined
+    searchTriggerTapEligible = false
+}
+
+function onSearchTriggerClick(event) {
+    if (event.detail !== 0 && !searchTriggerTapEligible) return
+
+    searchTriggerTapEligible = false
+    const input = searchInput.value
+    if (!input) return
+
+    input.readOnly = false
+    input.tabIndex = 0
+    input.removeAttribute('aria-hidden')
+    setSearching(true)
+    input.focus({ preventScroll: true })
+}
+
+function setSearchViewportHeight(active) {
+    const rootStyle = document.documentElement.style
+
+    if (!active) {
+        rootStyle.removeProperty('--search-viewport-height')
+        return
+    }
+
+    const height = window.visualViewport?.height ?? window.innerHeight
+    rootStyle.setProperty('--search-viewport-height', `${height}px`)
+}
+
+function onViewportResize() {
+    if (!searching.value) return
+
+    setSearchViewportHeight(true)
+}
+
+onMounted(() => {
+    window.visualViewport?.addEventListener('resize', onViewportResize)
+})
+
+onBeforeUnmount(() => {
+    window.visualViewport?.removeEventListener('resize', onViewportResize)
+    setSearchViewportHeight(false)
+})
+
+function setSearching(next) {
+    if (requestedSearching === next) return
+    requestedSearching = next
+
+    if (!document.startViewTransition) {
+        searching.value = next
+        setSearchViewportHeight(next)
+        if (next) resetScroll()
+        return
+    }
+
+    document.startViewTransition(async () => {
+        searching.value = next
+        await nextTick()
+        setSearchViewportHeight(next)
+        if (next) resetScroll()
+    })
+}
+
+</script>
+
+<style scoped>
+main {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+main > section {
+    flex: none;
+}
+
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
+/* HERO SECTION                                        */
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
+
+main .hero {
+    position: relative;
+    height: 15rem;
+    width: 100%;
+    margin-top: 5rem;
+}
+
+main .hero img {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    height: 100%;
+    translate: -50%;
+    max-width: 100%;
+    object-fit: cover;
+}
+
+main .hero img.banner-bg {
+    border-radius: 1.5rem 1.5rem 0 0;
+}
+
+main .hero img.floating-items {
+    top: -2rem;
+    max-width: calc(100% + (var(--inline-padding) * 2));
+    height: auto;
+}
+
+main .hero .gradient {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    translate: -50%;
+    width: calc(100% + (var(--inline-padding) * 2));
+    height: 80%;
+    background-image: linear-gradient(transparent, var(--neutral-200));
+}
+
+main .hero .island {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    translate: -50%;
+    padding: 1.35rem;
+    padding-bottom: .5rem;
+    background: rgba(244, 237, 221, 0.5);
+    border-radius: 1.5rem 1.5rem 0 0;
+
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+    align-items: center;
+    width: 85%;
+
+    backdrop-filter: blur(5px);
+}
+
+main .hero .island::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid transparent;
+    border-bottom: none;
+    border-radius: inherit;
+    background: linear-gradient(0deg, var(--neutral-200), var(--neutral-100)) border-box;
+    mask:
+        linear-gradient(#000 0 0) padding-box,
+        linear-gradient(#000 0 0) border-box;
+    mask-composite: exclude;
+    pointer-events: none;
+}
+
+main .hero .island > p {
+    color: var(--neutral-700);
+}
+
+@media (max-width: 360px) {
+    main:not(.searching) .hero .island {
+        padding-inline: .5rem;
+    }
+
+    main:not(.searching) .hero .island search .field {
+        padding-inline: 1rem;
+    }
+
+    main:not(.searching) .hero .island search .field input {
+        padding-left: 2.5rem;
+    }
+}
+
+main .hero .island search {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    margin-top: .5rem;
+}
+
+/* cancel button hidden by default */
+main .hero .island search>button {
+    display: none;
+}
+
+/* SEARCH MODE */
+main.searching {
+    gap: 1.625rem;
+    padding-bottom: 0;
+}
+
+@media (min-width: 601px) {
+    main.searching {
+        padding-top: 4rem;
+    }
+}
+
+main.searching .hero {
+    height: auto;
+    margin-top: 0;
+}
+
+main.searching .hero> :not(.island),
+main.searching .hero .island>h1,
+main.searching .hero .island>p,
+main.searching .sessions,
+main.searching .inzichten {
+    display: none;
+}
+
+main.searching .hero .island {
+    position: static;
+    translate: none;
+    width: 100%;
+    padding: 0;
+    background: none;
+    backdrop-filter: none;
+    border-radius: 0;
+}
+
+main.searching .hero .island::after {
+    display: none;
+}
+
+main.searching .hero .island search {
+    margin-top: 0;
+    gap: .5rem;
+}
+
+main.searching .hero .island search>button {
+    display: block;
+    font-family: cal-sans-ui, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: var(--h3-size);
+}
+
+main .hero .island search .field {
+    position: relative;
+    display: flex;
+    gap: .75rem;
+    align-items: center;
+    width: 100%;
+    padding: .75rem 1.5rem;
+    background: var(--neutral-100);
+    border-radius: 9999px;
+}
+
+main.searching .hero .island search .field {
+    padding-inline: 1rem;
+}
+
+main .hero .island search .field .field-trigger {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border-radius: inherit;
+}
+
+main .hero .island search .field svg {
+    height: 1rem;
+    width: auto;
+}
+
+main .hero .island search .field .chevron-right-icon {
+    margin-left: auto;
+    height: 1.25rem;
+}
+
+main .hero .island search .field input {
+    position: absolute;
+    inset: 0;
+    padding-left: 3rem;
+    font-family: cal-sans-ui, sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: var(--h3-size);
+    line-height: 1.15em;
+    color: var(--neutral-900);
+    width: 100%;
+}
+
+main.searching .hero .island search .field input {
+    padding-inline: 2.75rem 1rem;
+    font-size: var(--h2-size);
+}
+
+@supports (-webkit-touch-callout: none) {
+    main.home .hero .island search .field input {
+        font-size: 16px;
+    }
+}
+
+main .hero .island search .field input::placeholder {
+    color: var(--neutral-600);
+    font-size: var(--h3-size);
+}
+
+main.searching .hero .island search .field input::placeholder {
+    color: var(--neutral-700);
+    font-size: var(--h2-size);
+}
+
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
+/* SESSIONS                                            */
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
+
+main .sessions {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+main .sessions>div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+main .sessions>div>a {
+    display: flex;
+    gap: .25rem;
+    align-items: center;
+    color: var(--neutral-600);
+    font-size: var(--p-size);
+}
+
+main .sessions>div>a .icon {
+    max-height: 100%;
+}
+
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
+/* INZICHTEN                                           */
+/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
+
+main .inzichten {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    padding: 1.5rem;
+    border-radius: 1.5rem;
+    background: var(--neutral-100);
+}
+
+main .inzichten ul {
+    margin-top: .5rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .5rem;
+}
+
+main .inzichten ul li {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: .75rem;
+    border-radius: 1rem;
+    border: 1px solid var(--neutral-300);
+}
+
+main .inzichten ul li p {
+    color: var(--neutral-900);
+}
+
+main .inzichten ul li div {
+    display: flex;
+    justify-content: space-between;
+}
+
+main .inzichten ul li div .icon {
+    height: 2rem;
+    width: 2rem;
+    background: var(--blue-accent);
+    padding: .33rem;
+    border-radius: .75rem;
+}
+
+main .inzichten ul li div .icon :deep(path) {
+    stroke-width: 1.5px;
+    stroke: var(--blue);
+}
+
+main .inzichten ul li div p {
+    font-size: 1.5rem;
+    font-weight: 400;
+}
+
+
+</style>
