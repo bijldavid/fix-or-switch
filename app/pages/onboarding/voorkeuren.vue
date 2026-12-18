@@ -7,7 +7,7 @@
                 :class="{ 'white-card': onboarding.preference !== option }">
                 <span class="placeholder" aria-hidden="true"></span>
                 <span class="caption">
-                    <input v-model="onboarding.preference" type="radio" name="preference" :value="option">
+                    <input v-model="onboarding.preference" type="radio" name="preference" :value="option" data-press-label>
                     {{ option }}
                 </span>
             </label>

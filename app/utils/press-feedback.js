@@ -23,7 +23,7 @@ export function animateButtonSheen(event) {
 // Animate confirmed clicks, including keyboard activation, without intercepting swipes.
 export function animatePress(event) {
     const control = event.target.closest(
-        'button, a[href], [role="button"], summary, input.visually-hidden:is([type="radio"], [type="checkbox"])'
+        'button, a[href], [role="button"], summary, input.visually-hidden:is([type="radio"], [type="checkbox"]), input[data-press-label]'
     )
     if (!canAnimate(control)) return
     if (event.detail === 0) animateButtonSheen(event)
@@ -32,8 +32,8 @@ export function animatePress(event) {
     if (control.matches('.field-trigger, .options-toggle, .favorite[aria-pressed="false"]')) return
     if (control.closest('.maplibregl-marker, .maplibregl-ctrl')) return
 
-    // Only the hidden inputs used by chips forward their press to a label.
-    const surface = control.matches('input.visually-hidden') ? control.labels[0] ?? control : control
+    // Use the input click so a tap on its label triggers just one bounce.
+    const surface = control.matches('input') ? control.labels[0] ?? control : control
 
     // Keep the movement within 3px per side, even on full-width cards.
     const depth = Math.min(.09, 6 / surface.offsetWidth)

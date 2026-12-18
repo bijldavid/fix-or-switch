@@ -2,7 +2,8 @@
 :where(
     button:enabled, a[href], [role="button"], summary, select:enabled,
     .date-field, .field:has(> .field-trigger),
-    label:has(> :is(input[type="radio"], input[type="checkbox"]).visually-hidden:enabled)
+    label:has(> :is(input[type="radio"], input[type="checkbox"]).visually-hidden:enabled),
+    label:has(input[data-press-label]:enabled)
 ):not(:where([aria-disabled="true"], .btn-disabled, .maplibregl-marker, .maplibregl-ctrl *, .field-trigger)) {
     -webkit-tap-highlight-color: transparent;
     transition: filter .14s ease-out;

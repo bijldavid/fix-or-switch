@@ -91,6 +91,7 @@ legend {
 }
 
 .username input::placeholder {
+    font-size: var(--h3-size);
     color: var(--neutral-600);
 }
 

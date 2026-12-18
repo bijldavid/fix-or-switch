@@ -1,5 +1,5 @@
 <template>
-    <OnboardingStep label="Jouw omgeving" title="Waar mogen we voor je zoeken?"
+    <OnboardingStep class="location-step" label="Jouw omgeving" title="Waar mogen we voor je zoeken?"
         description="Gebruik je locatie om reparateurs, uitleenpunten en andere mogelijkheden in de buurt te ontdekken.">
         <div class="location white-card shadow">
             <div class="map">
@@ -64,8 +64,16 @@ onUnmounted(async () => {
 </script>
 
 <style scoped>
+.location-step {
+    height: 100%;
+}
+
 .location {
-    flex: none;
+    display: flex;
+    flex-direction: column;
+    flex: 0 1 23rem;
+    min-height: 12rem;
+    margin-bottom: 1.25rem;
     background: var(--neutral-100);
     border-radius: 1.25rem;
     overflow: hidden;
@@ -75,13 +83,13 @@ onUnmounted(async () => {
     position: relative;
     display: grid;
     place-items: center;
-    height: 23rem;
+    flex: 1;
     background: var(--neutral-300);
 }
 
 @media (max-width: 600px) {
-    .map {
-        height: clamp(12rem, 100dvh - 26rem, 23rem);
+    .location {
+        flex-basis: min(42dvh, 23rem);
     }
 }
 

@@ -56,6 +56,10 @@ body {
     body {
         background: var(--neutral-200);
     }
+
+    body:has(.app-shell.start) {
+        background: var(--blue);
+    }
 }
 
 .app-shell {
