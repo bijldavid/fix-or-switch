@@ -1,12 +1,12 @@
 <template>
     <main>
         <header>
-            <img src="/images/fixorswitch-logo-white.png" alt="">
+            <img src="/images/fixorswitch-logo-white.png" alt="Fix or Switch">
         </header>
 
         <div class="image-container">
             <img class="waterkoker" src="/images/koker-frame.png" alt="">
-            <img class="lamp" src="/images/lamp-frame.png" alt="">
+            <img class="lamp" src="/images/Lamp-frame.png" alt="">
             <img class="koffie" src="/images/koffie-frame.png" alt="">
         </div>
 
@@ -16,8 +16,8 @@
                 <p>Ontdek alternatieven die passen bij jou en jouw situatie.</p>
             </div>
             <nav>
-                <button class="btn btn-inverted">Get started</button>
-                <button class="btn btn-outline">Ga door als een gast</button>
+                <NuxtLink class="btn btn-inverted" to="/onboarding/profiel">Beginnen</NuxtLink>
+                <NuxtLink class="btn btn-outline" to="/home">Ga door als een gast</NuxtLink>
             </nav>
         </footer>
     </main>
@@ -25,22 +25,22 @@
 
 <script setup>
 definePageMeta({
-    layout: 'onboarding',
+    layout: 'start',
 })
 </script>
 
-<style>
-/* temporary */
-.app-shell {
-    background: var(--blue);
-}
-</style>
-
 <style scoped>
 main {
+    --logo-height: 10rem;
     display: flex;
     flex-direction: column;
     flex: 1;
+}
+
+@media (max-width: 600px) {
+    main {
+        --logo-height: min(10rem, 19dvh);
+    }
 }
 
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - */
@@ -66,7 +66,7 @@ main header::after {
 }
 
 main header img {
-    height: 10rem;
+    height: var(--logo-height);
 }
 
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - */
@@ -75,40 +75,52 @@ main header img {
 
 main .image-container {
     position: relative;
-    display: flex;
     flex: 1;
-    margin-top: -5rem;
+    min-height: 14rem;
+    margin: calc(var(--logo-height) / -2) calc(-1 * var(--inline-padding)) 0;
+    container-type: size;
+    overflow-x: clip;
     z-index: 0;
+    pointer-events: none;
+}
+
+main .image-container img {
+    position: absolute;
+    /* Scale the cards and their offsets together on shorter screens. */
+    font-size: clamp(.45rem, 3.2cqh, 1rem);
+    transform: translate(-50%, 50%);
+    rotate: var(--angle);
+    box-shadow: 0 7px 2rem rgba(8, 6, 42, 0.33);
 }
 
 main .waterkoker {
-    position: absolute;
-    bottom: calc(50% - 8rem);
-    left: calc(50% + 4rem);
-    transform: translate(-50%, 50%);
-    rotate: -2.5deg;
-    width: 12.5rem;
-    height: auto;
+    --order: 0;
+    --angle: -2.5deg;
+    --start-angle: 15deg;
+    --from: 26rem 5rem;
+    bottom: calc(50% - 8em);
+    left: calc(50% + 4em);
+    width: 12.5em;
 }
 
 main .lamp {
-    position: absolute;
-    bottom: calc(50% + 6rem);
-    left: calc(50% + 5.5rem);
-    transform: translate(-50%, 50%);
-    rotate: -14deg;
-    width: 17rem;
-    height: auto;
+    --order: 1;
+    --angle: -14deg;
+    --start-angle: -31deg;
+    --from: 22rem -7rem;
+    bottom: calc(50% + 6em);
+    left: calc(50% + 5.5em);
+    width: 17em;
 }
 
 main .koffie {
-    position: absolute;
-    bottom: calc(50% - 3rem);
-    left: calc(50% - 5.5rem);
-    transform: translate(-50%, 50%);
-    rotate: 10deg;
-    width: 15.5rem;
-    height: auto;
+    --order: 2;
+    --angle: 10deg;
+    --start-angle: -11deg;
+    --from: -27rem 2rem;
+    bottom: calc(50% - 3em);
+    left: calc(50% - 5.5em);
+    width: 15.5em;
 }
 
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - */
@@ -148,19 +160,20 @@ main footer div h1 {
     font-size: var(--large-text);
     font-weight: 700;
     color: var(--neutral-100);
+    text-align: center;
 }
 
 main footer div p {
     color: var(--blue-accent);
     max-width: 30ch;
     text-align: center;
+    line-height: 1.4em;
 }
-
 
 main footer nav {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: .875rem;
     width: 100%;
 }
 
@@ -187,7 +200,43 @@ main footer nav .btn::after {
     background-repeat: no-repeat;
 }
 
-main footer nav button.btn-inverted::after {
+main footer nav .btn-inverted::after {
     background-image: url('/images/blue-arrow-right.png');
+}
+</style>
+
+<style scoped>
+@media (prefers-reduced-motion: no-preference) {
+    main .image-container img {
+        --cycle: 4.5s;
+        animation:
+            slide-card var(--cycle) cubic-bezier(.16, .72, .24, 1) calc(var(--order) * 360ms) infinite backwards,
+            fade-card var(--cycle) cubic-bezier(.55, 0, .85, .4) calc(var(--order) * 135ms) infinite;
+    }
+}
+
+/* Slide back offscreen only while the card is invisible. */
+@keyframes slide-card {
+    0%, 4%, 89%, 100% {
+        translate: var(--from);
+        rotate: var(--start-angle);
+    }
+
+    19%, 88% {
+        translate: 0 0;
+        rotate: var(--angle);
+    }
+}
+
+@keyframes fade-card {
+    0%, 80% {
+        opacity: 1;
+        transform: translate(-50%, 50%);
+    }
+
+    87%, 100% {
+        opacity: 0;
+        transform: translate(-50%, 50%) scale(.55);
+    }
 }
 </style>

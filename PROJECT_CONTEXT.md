@@ -15,8 +15,8 @@ Stand op 18 december 2026. Fix or Switch is een Nederlandstalig mobiel prototype
 
 | Route | Gedrag |
 | --- | --- |
-| `/` | [Startscherm](app/pages/index.vue) met links naar de eerste stap en direct naar Home als gast. |
-| `/onboarding/…` | [Vier basispagina’s](app/pages/onboarding/) voor profiel, voorkeuren, zelf aan de slag en locatie. Ze delen de [layout zonder footer](app/layouts/onboarding.vue) met het startscherm. |
+| `/` | [Startscherm](app/pages/index.vue) met een eigen [blauwe layout](app/layouts/start.vue). Start de onboarding of ga als gast meteen naar Home. |
+| `/onboarding/…` | [Vier stappen](app/pages/onboarding/) voor profiel, voorkeur, zelf repareren en locatie. De [layout](app/layouts/onboarding.vue) houdt de voortgang en knoppen in beeld. Elke vraag kan worden overgeslagen. |
 | `/home` | Home, zoeken op naam of via categorieën, zoekgeschiedenis, eerdere bezoeken en tellers. Elke nieuwe sessie start de uitgewerkte casus **Boormachine**. |
 | `/sessies` | Vorige sessies met terugknop, footer en filters voor type en favorieten. De demo start met één bezoek onder Gisteren en vier onder Eerder. Home toont de twee recentste bezoeken. |
 | `/profiel` | Terugknop, demomelding en footer. Favoriete aanbieders vind je via het filter op Sessies. |
@@ -34,6 +34,7 @@ Bezoeken aan een aanbieder zijn geen bevestigde reparaties of aankopen. Bedrijfs
 
 ## Waar zit het gedrag?
 
+- [De onboarding](app/composables/useOnboarding.js) bewaart de antwoorden en een eventuele eigen foto lokaal tot de pagina opnieuw wordt geladen. De kaart toont Amsterdam als demolocatie. De keuzes veranderen de suggesties nog niet.
 - [Home](app/pages/home.vue) gebruikt de View Transitions API bij het openen en sluiten van zoeken, met een alternatief zonder animatie. Het invoerveld krijgt focus tijdens de gebruikersactie. De mobiele viewport volgt het toetsenbord.
 - [De standaardlayout](app/layouts/default.vue) bevat de footer. [De breadcrumbslayout](app/layouts/breadcrumbs.vue) houdt één header in beeld en regelt het ticket, paneelwissels en scrollherstel. [AppHeader](app/components/AppHeader.vue) leest `headerTitle` en `parentPage` uit de routemetadata.
 - [De transities](app/assets/css/page-transitions.css) laten Home, Sessies en Profiel in elkaar overvloeien. Binnen een flow schuift de layout, het paneel of de inhoud onder het ticket. [Terugnavigatie](app/composables/useBackNavigation.js) volgt de vorige stap uit `parentPage`, ook bij een hervatte sessie.

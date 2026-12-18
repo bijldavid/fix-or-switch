@@ -19,6 +19,17 @@
     grid-area: 1 / 1;
 }
 
+/* Clip the full-screen slides at the edge of the phone preview. */
+.page-stack:has(> .start, > .onboarding) {
+    overflow: clip;
+}
+
+@media (max-width: 600px) {
+    .page-stack {
+        border-radius: 0;
+    }
+}
+
 /* Slide over the previous screen, or reveal the screen underneath on back. */
 .shell-slide-leave-active,
 .panel-slide-leave-active,
@@ -32,12 +43,14 @@
 }
 
 .breadcrumbs.shell-slide-enter-active,
+.page-stack:not(.is-back):has(> .start, > .onboarding) > .shell-slide-enter-active,
 .page-stack:not(.is-back) .panel-slide-enter-active {
     z-index: 1;
     animation: slide-from-right var(--page-slide-duration) var(--page-slide-easing) both;
 }
 
 .breadcrumbs.shell-slide-leave-active,
+.page-stack.is-back:has(> .start, > .onboarding) > .shell-slide-leave-active,
 .page-stack.is-back .panel-slide-leave-active {
     z-index: 1;
     animation: slide-to-right var(--page-slide-duration) var(--page-slide-easing) both;
@@ -55,7 +68,7 @@
     to { transform: translateX(100%); }
 }
 
-/* Inside the shared ticket panel, swap only the content below the ticket. */
+/* Swap the content inside a persistent ticket panel or onboarding layout. */
 .page-container > .page-slide-leave-active {
     position: absolute;
     inset: 0;

@@ -1,10 +1,12 @@
 <template>
     <header>
         <nav>
-            <button type="button" class="back-button white-card shadow" @click="$emit('back')">
-                <Icon name="tabler:chevron-left" class="icon back-chevron" aria-label="Back" />
+            <button type="button" class="back-button white-card shadow" aria-label="Terug" @click="$emit('back')">
+                <Icon name="tabler:chevron-left" class="icon back-chevron" aria-hidden="true" />
             </button>
-            <h1>{{ headerTitle }}</h1>
+            <slot>
+                <h1>{{ headerTitle }}</h1>
+            </slot>
         </nav>
     </header>
 </template>
@@ -52,22 +54,9 @@ header nav {
     width: 100%;
 }
 
-header nav > :nth-child(1) {
-    align-self: center;
-    justify-self: start;
-}
-
-header nav > :nth-child(2) {
+header nav h1 {
     align-self: center;
     justify-self: center;
-}
-
-header nav > :nth-child(3) {
-    align-self: center;
-    justify-self: end;
-}
-
-header nav h1 {
     text-align: center;
     font-family: cal-sans-ui, sans-serif;
     font-size: var(--p-size);
@@ -76,6 +65,8 @@ header nav h1 {
 }
 
 header nav .back-button {
+    align-self: center;
+    justify-self: start;
     height: 40px;
     width: 40px;
     display: grid;

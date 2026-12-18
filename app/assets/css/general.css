@@ -201,6 +201,69 @@ svg path {
     border: 1px solid var(--neutral-400);
 }
 
+.radio-card {
+    display: flex;
+    background: var(--neutral-100);
+    border-radius: 1.25rem;
+    color: var(--neutral-900);
+    font-family: cal-sans-ui, sans-serif;
+    font-size: var(--h3-size);
+    font-weight: 400;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.radio-card input[type="radio"] {
+    appearance: none;
+    -webkit-appearance: none;
+    flex: none;
+    height: 1rem;
+    width: 1rem;
+    border-radius: 50%;
+    border: 1.5px solid var(--neutral-400);
+    background: none;
+    cursor: inherit;
+}
+
+.radio-card .icon {
+    flex: none;
+    height: 2.5rem;
+    width: 2.5rem;
+    background: var(--neutral-300);
+    padding: .5rem;
+    border-radius: .75rem;
+}
+
+.radio-card .icon path {
+    vector-effect: none;
+    stroke-width: 1.875px;
+    stroke: var(--neutral-700);
+}
+
+.radio-card .radio-description {
+    font-size: var(--p-size);
+    color: var(--neutral-600);
+    line-height: 1.4em;
+}
+
+.radio-card input[type="radio"]:checked {
+    border: none;
+    background: var(--neutral-200) url('/images/checkmark-blue.svg') center / 55% no-repeat;
+}
+
+.radio-card:has(input:checked) {
+    background: var(--blue);
+    color: var(--neutral-100);
+}
+
+.radio-card:has(input:checked) .icon path {
+    stroke: var(--blue);
+}
+
+.radio-card:has(input:checked) .radio-description {
+    color: var(--blue-accent);
+}
+
 .btn {
     position: relative;
     display: block;
@@ -210,6 +273,7 @@ svg path {
     text-align: start;
     padding: .875rem;
     border-radius: .875rem;
+    font-weight: 500;
 }
 
 .btn-primary {

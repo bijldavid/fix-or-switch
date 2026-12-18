@@ -3,7 +3,8 @@
     margin-top: .5rem;
 }
 
-.select-field select {
+.select-field select,
+.select-field input[type="text"] {
     font-family: cal-sans-ui, sans-serif;
     font-size: var(--h3-size);
     font-weight: 400;
@@ -18,7 +19,8 @@
     width: 100%;
 }
 
-.select-field select:has(option:checked:not([value=""])) {
+.select-field select:has(option:checked:not([value=""])),
+.select-field input[type="text"]:not(:placeholder-shown) {
     color: var(--neutral-900);
 }
 

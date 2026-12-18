@@ -12,6 +12,7 @@
 
 <script setup>
 import { getMapLocations } from '~/data/provider-flows.js'
+import { applyMapStyle } from '~/utils/map-style.js'
 import { formatDistance, formatRating } from '~/utils/provider-display.js'
 import { navigateTo } from '#app'
 import 'maplibre-gl/dist/maplibre-gl.css'
@@ -253,16 +254,7 @@ onMounted(async () => {
             ready.value = true
             unavailable.value = false
         })
-        map.setStyle('https://tiles.openfreemap.org/styles/positron', {
-            transformStyle: (_, style) => ({
-                ...style,
-                layers: style.layers
-                    .filter(layer => layer.type !== 'symbol')
-                    .map(layer => layer.type === 'fill' && layer['source-layer'] === 'water'
-                        ? { ...layer, paint: { ...layer.paint, 'fill-color': '#b5dce9' } }
-                        : layer),
-            }),
-        })
+        applyMapStyle(map)
 
         bounds = new LngLatBounds(center, center)
         for (const location of getMapLocations(props.flowId)) {

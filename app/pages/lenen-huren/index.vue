@@ -13,18 +13,18 @@
         <fieldset class="lend-method">
             <legend>Hoe wil je een {{ product }} lenen?</legend>
             <div class="methods">
-                <label for="lend-message" class="method shadow" :class="{ 'white-card': method !== 'message' }">
+                <label for="lend-message" class="radio-card shadow" :class="{ 'white-card': method !== 'message' }">
                     <input id="lend-message" v-model="method" type="radio" name="method" value="message">
                     <Icon name="tabler:users" class="icon" aria-hidden="true" />
                     <span class="method-title">Bericht versturen</span>
-                    <span>Vraag het aan vrienden, familie of buren</span>
+                    <span class="radio-description">Vraag het aan vrienden, familie of buren</span>
                 </label>
 
-                <label for="lend-search" class="method shadow" :class="{ 'white-card': method !== 'search' }">
+                <label for="lend-search" class="radio-card shadow" :class="{ 'white-card': method !== 'search' }">
                     <input id="lend-search" v-model="method" type="radio" name="method" value="search">
                     <Icon name="tabler:building-store" class="icon" aria-hidden="true" />
                     <span class="method-title">Zelf op zoek gaan</span>
-                    <span>Bekijk het aanbod bij jou in de buurt</span>
+                    <span class="radio-description">Bekijk het aanbod bij jou in de buurt</span>
                 </label>
             </div>
         </fieldset>
@@ -281,90 +281,19 @@ main .lend-method .methods {
 
 main .lend-method .methods label {
     position: relative;
-    display: flex;
     flex-direction: column;
     gap: .25rem;
-    background: var(--neutral-100);
     padding: .875rem;
-    border-radius: 1.25rem;
-    -webkit-tap-highlight-color: transparent;
-}
-
-/* RESET */
-main .lend-method .methods label input[type="radio"] {
-    appearance: none;
-    -webkit-appearance: none;
-    margin: 0;
-    padding: 0;
-    border: none;
-    background: none;
 }
 
 main .lend-method .methods label input[type="radio"] {
-    height: 1rem;
-    width: 1rem;
-    border-radius: 50%;
-    border: 1.5px solid var(--neutral-400);
     position: absolute;
     top: .875rem;
     right: .875rem;
 }
 
-/* - - - - - - - - CHECKED STATES - - - - - - - - - */
-
-main .lend-method .methods label input[type="radio"]:checked {
-    border: none;
-    background-image: url('/images/checkmark-blue.svg');
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: 55%;
-    background-color: var(--neutral-200);
-}
-
-main .lend-method .methods label:has(input[type="radio"]:checked) {
-    background: var(--blue);
-}
-
-main .lend-method .methods label:has(input[type="radio"]:checked) .method-title {
-    color: var(--neutral-100);
-}
-
-main .lend-method .methods label:has(input[type="radio"]:checked) .icon :deep(path) {
-    stroke: var(--blue);
-}
-
-main .lend-method .methods label:has(input[type="radio"]:checked) span:last-child {
-    color: var(--blue-accent);
-}
-
-main .lend-method .methods label .icon {
-    height: 2.5rem;
-    width: 2.5rem;
-    background: var(--neutral-300);
-    padding: .5rem;
-    border-radius: .75rem;
-}
-
-main .lend-method .methods label .icon :deep(path) {
-    vector-effect: none;
-    stroke-width: 1.875px;
-    stroke: var(--neutral-700);
-}
-
 main .lend-method .methods label .method-title {
-    font-family: cal-sans-ui, sans-serif;
-    font-weight: 400;
-    font-size: var(--h3-size);
-    color: var(--neutral-900);
     margin-top: .5rem;
-}
-
-main .lend-method .methods label span:last-child {
-    font-family: cal-sans-ui, sans-serif;
-    font-size: var(--p-size);
-    color: var(--neutral-600);
-    line-height: 1.4em;
-    font-weight: 400;
 }
 
 .hr:nth-of-type(2) {
