@@ -5,12 +5,14 @@
 <script setup>
 const props = defineProps({
     src: { type: String, required: true },
+    loop: { type: Boolean, default: true },
 })
 
 const container = ref(null)
 let animation
 
 onMounted(async () => {
+    const startedAt = performance.now()
     try {
         const [lottieModule, animationData] = await Promise.all([
             import('lottie-web'),
@@ -19,13 +21,19 @@ onMounted(async () => {
 
         if (!container.value) return
 
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
         animation = lottieModule.default.loadAnimation({
             container: container.value,
             renderer: 'svg',
-            loop: true,
-            autoplay: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+            loop: props.loop,
+            autoplay: props.loop && !reducedMotion,
             animationData,
         })
+
+        // Keep a one-shot animation in sync with its screen even on a cold load.
+        if (!props.loop && !reducedMotion) {
+            animation.goToAndPlay(performance.now() - startedAt, false)
+        }
     } catch (error) {
         console.warn('Could not load animation', props.src, error)
     }
