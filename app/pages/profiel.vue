@@ -37,7 +37,7 @@ main {
 }
 
 .icon :deep(path) {
-    stroke-width: 2px;
+    stroke-width: 1.875px;
 }
 
 p {

@@ -30,9 +30,9 @@ onMounted(() => {
 
     // Match the gear's second turn and the checkmark in profile-setup.json.
     timeouts.push(
-        window.setTimeout(() => { message.value = nextMessage() }, 650),
-        window.setTimeout(() => { message.value = 'Klaar!' }, 1150),
-        window.setTimeout(() => navigateTo(homePath, { replace: true }), 1500),
+        window.setTimeout(() => { message.value = nextMessage() }, 1300),
+        window.setTimeout(() => { message.value = 'Klaar!' }, 2300),
+        window.setTimeout(() => navigateTo(homePath, { replace: true }), 3000),
     )
 })
 
@@ -53,6 +53,16 @@ main {
 .profile-setup {
     width: 2.5rem;
     height: 2.5rem;
+    padding: .375rem;
+    border: 1px solid var(--neutral-400);
+    border-radius: .875rem;
+    background: var(--neutral-300);
+    color: var(--neutral-900);
+}
+
+.profile-setup :deep(path) {
+    stroke: currentColor;
+    stroke-width: 1.875px;
 }
 
 p {
