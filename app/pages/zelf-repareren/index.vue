@@ -154,7 +154,7 @@ main .warning-message .icon {
     border: 1px solid var(--neutral-400);
     border-radius: .875rem;
     background: var(--neutral-300);
-    color: var(--neutral-900);
+    color: var(--neutral-700);
 }
 
 main .warning-message .icon :deep(path) {

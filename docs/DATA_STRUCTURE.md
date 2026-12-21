@@ -17,7 +17,9 @@
 | [provider-display.js](../app/utils/provider-display.js) | Gedeelde opmaak van afstand, score en sterren en de standaardbanner. |
 | [useSessionStorage.js](../app/composables/useSessionStorage.js) | De huidige situatie, frequentie, merk, schade, overige tekst en productkeuze per tabblad. |
 | [useProviderHistory.js](../app/composables/useProviderHistory.js) | Zoekgeschiedenis, bezoeken en favorieten. Deze blijven bewaard bij een nieuwe sessie in hetzelfde tabblad. |
-| [session-history.js](../app/data/session-history.js) | Vijf voorbeeldbezoeken en de indeling per lokale kalenderdag. |
+| [session-history.js](../app/data/session-history.js) | Vijf voorbeeldbezoeken, de indeling per lokale kalenderdag en de koppeling met keuzes op basis van richting, aanbieder en product. |
+| [useImpactChoices.js](../app/composables/useImpactChoices.js) | Bewaart eigen keuzes in `sessionStorage` onder `fix-or-switch:impact-choices` tot de volgende refresh. Een gekoppelde keuze bewaart de oorspronkelijke sessie apart. Handmatige keuzes hebben geen sessie. |
+| [impact.js](../app/data/impact.js) | Zes uitkomsten, grafiekkleuren, fictieve nieuwprijzen en CO₂e-waarden per product of categorie. Alleen ‘Ja, waarschijnlijk wel’ telt mee voor de schattingen. De prijsvergelijking vraagt ook een ingevuld bedrag in centen. Nul betekent gratis, `null` betekent onbekend. |
 | [reset-demo.client.js](../app/plugins/reset-demo.client.js) | Verwijdert bij een refresh de sleutels met prefix `fix-or-switch:` uit `sessionStorage` voordat de pagina de demo opent. |
 
 ## Afbeeldingen van aanbieders

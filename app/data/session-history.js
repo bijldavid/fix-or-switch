@@ -20,15 +20,51 @@ export function demoVisits(now = new Date()) {
 
 const dateFormat = new Intl.DateTimeFormat('nl-NL', { dateStyle: 'long' })
 
-export function groupSessionsByDate(sessions, now = new Date()) {
-    const today = dateFormat.format(now)
-    const previousDay = dateFormat.format(yesterday(now))
+// Bezoeken worden ook in useProviderHistory per richting, aanbieder en product samengevoegd.
+export function sessionId({ flow, id, term }) {
+    return `${flow}:${id}:${term}`
+}
+
+export function choicesBySession(choices) {
+    const recorded = new Map()
+    for (const choice of choices) {
+        if (choice.session) recorded.set(sessionId(choice.session), choice)
+    }
+    return recorded
+}
+
+export function pendingSessions(sessions, choices) {
+    const recorded = choicesBySession(choices)
+    return sessions.filter(session => !recorded.has(sessionId(session))).slice(0, 3)
+}
+
+function dayLabel(value, now) {
+    const date = dateFormat.format(value)
+    if (date === dateFormat.format(now)) return 'Vandaag'
+    if (date === dateFormat.format(yesterday(now))) return 'Gisteren'
+    return date
+}
+
+export function sessionDateLabel(session, now = new Date()) {
+    return session.visitedAt ? dayLabel(new Date(session.visitedAt), now) : 'Eerder'
+}
+
+function groupByDay(entries, labelFor) {
     const days = new Map()
-    for (const session of sessions) {
-        const date = session.visitedAt ? dateFormat.format(new Date(session.visitedAt)) : 'Eerder'
-        const label = date === today ? 'Vandaag' : date === previousDay ? 'Gisteren' : date
+    for (const entry of entries) {
+        const label = labelFor(entry)
         if (!days.has(label)) days.set(label, [])
-        days.get(label).push(session)
+        days.get(label).push(entry)
     }
     return days
+}
+
+export function groupSessionsByDate(sessions, now = new Date()) {
+    return groupByDay(sessions, session => sessionDateLabel(session, now))
+}
+
+export function groupChoicesByDate(choices, now = new Date()) {
+    // Sorteer alleen het overzicht. Op Impact blijft de laatst toegevoegde keuze bovenaan staan.
+    const sorted = [...choices].sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))
+    return groupByDay(sorted, ({ date }) => date ? dayLabel(new Date(`${date}T00:00:00`), now) : 'Zonder datum')
 }

@@ -2,7 +2,7 @@
     /* COLORS */
 
     --blue: #0084DD;
-    --green: #005C1E;
+    --green: #208e44;
     --yellow: #EEDF00;
 
     --blue-accent: #CDEBFF;
@@ -206,6 +206,12 @@ svg path {
     border: 1px solid var(--neutral-400);
 }
 
+.session-list {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+}
+
 .radio-card {
     display: flex;
     background: var(--neutral-100);
@@ -218,7 +224,7 @@ svg path {
     -webkit-tap-highlight-color: transparent;
 }
 
-.radio-card input[type="radio"] {
+.radio-card input:is([type="radio"], [type="checkbox"]) {
     appearance: none;
     -webkit-appearance: none;
     flex: none;
@@ -251,7 +257,7 @@ svg path {
     line-height: 1.4em;
 }
 
-.radio-card input[type="radio"]:checked {
+.radio-card input:is([type="radio"], [type="checkbox"]):checked {
     border: none;
     background: var(--neutral-200) url('/images/checkmark-blue.svg') center / 55% no-repeat;
 }

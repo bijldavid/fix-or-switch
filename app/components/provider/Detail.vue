@@ -390,8 +390,7 @@ main .company-info li p {
 .info-icon {
     display: grid;
     place-items: center;
-    width: 2.5rem;
-    height: 1.35rem;
+    padding: .15rem .5rem;
     color: var(--neutral-900);
     background: var(--neutral-300);
     border: 1px solid var(--neutral-400);
@@ -399,8 +398,9 @@ main .company-info li p {
 }
 
 .info-icon .icon {
-    width: .9rem;
-    height: .9rem;
+    width: 1.2rem;
+    height: 1.2rem;
+    color: var(--neutral-900);
 }
 
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - */

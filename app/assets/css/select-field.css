@@ -4,6 +4,7 @@
 }
 
 .select-field select,
+.select-field input[type="date"],
 .select-field input[type="text"] {
     font-family: cal-sans-ui, sans-serif;
     font-size: var(--h3-size);

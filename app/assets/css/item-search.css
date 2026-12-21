@@ -1,0 +1,77 @@
+.item-search {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    width: 100%;
+    --search-size: var(--h3-size);
+}
+
+.item-search > button {
+    font: 400 var(--h3-size) cal-sans-ui, sans-serif;
+}
+
+.item-search .field {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    width: 100%;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: .75rem 1.5rem;
+    border-radius: 9999px;
+    background: var(--neutral-100);
+    color: var(--neutral-900);
+}
+
+.item-search .field svg {
+    height: 1rem;
+    width: auto;
+}
+
+.item-search .field input[type="search"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    padding-inline: 3rem 1rem;
+    font: 400 var(--search-size)/1.15 cal-sans-ui, sans-serif;
+    color: var(--neutral-900);
+}
+
+.item-search .field input::placeholder {
+    color: var(--neutral-600);
+    font-size: var(--search-size);
+}
+
+@media (max-width: 360px) {
+    .item-search .field {
+        padding-inline: 1rem;
+    }
+
+    .item-search .field input[type="search"] {
+        padding-left: 2.5rem;
+    }
+}
+
+.searching .item-search {
+    --search-size: var(--h2-size);
+}
+
+.searching .item-search .field {
+    min-height: 2.5rem;
+    padding-inline: 1rem;
+}
+
+.searching .item-search .field input[type="search"] {
+    padding-left: 2.75rem;
+}
+
+.searching .item-search .field input::placeholder {
+    color: var(--neutral-700);
+}
+
+@supports (-webkit-touch-callout: none) {
+    .item-search .field input[type="search"] {
+        font-size: 16px;
+    }
+}

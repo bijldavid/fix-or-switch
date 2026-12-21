@@ -392,10 +392,10 @@ onUnmounted(async () => {
 .map-canvas :deep(.repair-map-dot--alternative::before) {
     content: '';
     position: absolute;
-    inset: 5px;
-    border: 2px solid var(--neutral-100);
+    inset: 8px;
     border-radius: 50%;
-    background: var(--neutral-600);
+    background: var(--blue);
+    opacity: .5;
     box-shadow: 0 1px 4px rgb(0 0 0 / 25%);
 }
 

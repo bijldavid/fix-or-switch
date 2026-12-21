@@ -36,7 +36,7 @@ flowchart TD
 
 Het overzicht in het diagram is één gedeelde weergave. Elke richting behoudt zijn eigen URL, aanbod en filters. Bij repareren staan er nu uitsluitend fysieke locaties in de lijst.
 
-## Alle 32 schermen
+## Ontwerpschermen
 
 | Nummer(s) | Wat de gebruiker ziet of doet | Betekenis voor de opbouw |
 | --- | --- | --- |
@@ -55,6 +55,8 @@ Het overzicht in het diagram is één gedeelde weergave. Elke richting behoudt z
 | 230, 231 | Hulpbronnen of eerst meer informatie vragen | Bij een ontbrekend veld toont 231 het formulier met de bekende waarden. Het ticket werkt direct bij. Na verzenden of bij twee vooraf ingevulde velden toont 230 de bronnen met filters voor type en moeilijkheid. De waarschuwing biedt een overstap naar Laten repareren. |
 | 330, 340, 341 | Tweedehands overzicht, fysieke winkel en Marktplaats | Filter op type, afstand en prijs. Toon informatie over onder meer garantie en assortiment. |
 | 430, 440, 441 | Nieuw overzicht, fysieke winkel en online winkel | Dezelfde opbouw als tweedehands, met eigen aanbod, prijzen, argumenten en garanties. |
+| 500, 501 | Impact zonder en met keuzes | De vijf neutrale segmenten tonen de lege staat. Na de eerste registratie volgt de verdeling uit de vastgelegde keuzes. Swipe naar milieu-impact of financiële besparing. |
+| 510, 511 | Keuze vanuit een sessie of handmatig toevoegen | Vanuit Sessies of een suggestie staat het product vast. Handmatig kies je een product uit de zoekcatalogus. Na opslaan of verwijderen opent de eerste slide van Impact. |
 
 ## Welke keuzes staan nog open?
 

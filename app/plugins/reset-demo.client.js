@@ -6,4 +6,7 @@ export default defineNuxtPlugin(() => {
     for (const key of Object.keys(sessionStorage)) {
         if (key.startsWith('fix-or-switch:')) sessionStorage.removeItem(key)
     }
+
+    // Ruim ook de keuzes op die de vorige versie permanent bewaarde.
+    localStorage.removeItem('fix-or-switch:impact-choices')
 })

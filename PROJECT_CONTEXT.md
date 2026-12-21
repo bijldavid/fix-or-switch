@@ -1,6 +1,6 @@
 # Fix or Switch
 
-Stand op 18 december 2026. Fix or Switch is een Nederlandstalig mobiel prototype voor een CMD-afstudeerproject met CirCollab. Het helpt mensen afwegen of ze een product kunnen repareren, lenen of tweedehands kopen voordat ze nieuw kopen.
+Stand op 20 december 2026. Fix or Switch is een Nederlandstalig mobiel prototype voor een CMD-afstudeerproject met CirCollab. Het helpt mensen afwegen of ze een product kunnen repareren, lenen of tweedehands kopen voordat ze nieuw kopen. In Impact kunnen ze achteraf vastleggen wat ze hebben gedaan.
 
 **De werkende app is het uitgangspunt voor bestaand gedrag en vormgeving.** De ontwerpen in `design/` laten de gebruikerskeuzes en schermvarianten zien. Sommige ontwerpen zijn ouder dan de code. Vooral het opnieuw gemaakte scherm 040 is een globale referentie. Neem afwijkende teksten, cijfers, iconen en knoppen daaruit niet automatisch over.
 
@@ -16,11 +16,14 @@ Stand op 18 december 2026. Fix or Switch is een Nederlandstalig mobiel prototype
 | Route | Gedrag |
 | --- | --- |
 | `/` | [Startscherm](app/pages/index.vue) met een eigen [blauwe layout](app/layouts/start.vue). Start de onboarding of ga verder als gast. |
-| `/onboarding/…` | [Vier stappen](app/pages/onboarding/) voor profiel, voorkeur, zelf repareren en locatie. De [layout](app/layouts/onboarding.vue) houdt de voortgang en knoppen in beeld. Elke vraag kan worden overgeslagen. |
+| `/onboarding/…` | [Vier stappen](app/pages/onboarding/) voor profiel, maximaal drie voorkeuren, zelf repareren en locatie. De [layout](app/layouts/onboarding.vue) houdt de voortgang en knoppen in beeld. Elke vraag kan worden overgeslagen. |
 | `/voorbereiden` | [Kort laadscherm](app/pages/voorbereiden.vue) na stap 4 of bij doorgaan als gast. Home vervangt dit scherm in de browsergeschiedenis. |
 | `/home` | Home, zoeken op naam of via categorieën, zoekgeschiedenis, eerdere bezoeken en tellers. Elke nieuwe sessie start de uitgewerkte casus **Boormachine**. |
-| `/sessies` | Vorige sessies met terugknop, footer en filters voor type en favorieten. De demo start met één bezoek onder Gisteren en vier onder Eerder. Home toont de twee recentste bezoeken. |
-| `/profiel` | Terugknop, demomelding en footer. Favoriete aanbieders vind je via het filter op Sessies. |
+| `/sessies` | Vorige sessies met filters voor type en favorieten. Bovenaan de kaart open je de aanbieder, onderaan voeg je de uitkomst toe aan Impact of pas je die aan. Home toont de twee recentste bezoeken zonder die extra rij. |
+| `/impact` | Drie swipebare visualisaties, maximaal drie sessiesuggesties en de vijf laatst toegevoegde keuzes. De grafieken gebruiken alle vastgelegde keuzes. |
+| `/impact/keuzes` | Alle keuzes gegroepeerd per keuzedatum, met filter op type keuze. Open een kaart om de keuze te wijzigen of te verwijderen. |
+| `/impact/keuze` | Hetzelfde formulier voor handmatig toevoegen, toevoegen vanuit een sessie en aanpassen of verwijderen van een eerdere keuze. |
+| `/profiel` | Bereikbaar via de avatar rechtsboven op Home. Terugknop, demomelding en footer. Favoriete aanbieders vind je via het filter op Sessies. |
 | `/situatie` | Situatie en gebruiksfrequentie zijn verplicht. Bij een defect komen optioneel merk/model en schade in beeld. |
 | `/suggesties` | Vijf opties bij een defect en drie bij vervangen of nog geen bezit. Bij teruggaan verschijnen de opties direct. |
 | `/zelf-repareren` | Vul zo nodig merk of model en defect aan. Filter zes externe bronnen op type en moeilijkheid. De accumelding verschijnt bij de eerste weergave van de lijst na elke refresh. |
@@ -35,12 +38,14 @@ Bezoeken aan een aanbieder zijn geen bevestigde reparaties of aankopen. Bedrijfs
 
 ## Waar zit het gedrag?
 
-- [De onboarding](app/composables/useOnboarding.js) bewaart de antwoorden en een eventuele eigen foto lokaal tot de pagina opnieuw wordt geladen. De kaart toont Amsterdam als demolocatie. De keuzes veranderen de suggesties nog niet.
-- [Home](app/pages/home.vue) gebruikt de View Transitions API bij het openen en sluiten van zoeken, met een alternatief zonder animatie. Het invoerveld krijgt focus tijdens de gebruikersactie. De mobiele viewport volgt het toetsenbord.
+- [De onboarding](app/composables/useOnboarding.js) bewaart de antwoorden en een eventuele eigen foto lokaal tot de pagina opnieuw wordt geladen. De kaart toont eerst Nederland. Na een tik op de locatieknop of het invoeren van minstens drie tekens zonder spaties zoomt de demo zonder gps in op het centrum van Amsterdam. De keuzes veranderen de suggesties nog niet.
+- [ClearableRadio](app/components/ClearableRadio.vue) laat gebruikers een keuze wissen door er nogmaals op te tikken of op de spatiebalk te drukken. Bij filters wordt dan ‘Alles’ actief.
+- [Home](app/pages/home.vue) en [handmatig toevoegen](app/components/impact/ProductPicker.vue) delen het [zoekgedrag](app/composables/useItemSearch.js) en de [veldopmaak](app/assets/css/item-search.css). De mobiele viewport volgt het toetsenbord. Bij verminderde beweging of zonder View Transitions API wisselt de inhoud direct.
 - [De standaardlayout](app/layouts/default.vue) bevat de footer. [De breadcrumbslayout](app/layouts/breadcrumbs.vue) houdt één header in beeld en regelt het ticket, paneelwissels en scrollherstel. [AppHeader](app/components/AppHeader.vue) leest `headerTitle` en `parentPage` uit de routemetadata.
-- [De transities](app/assets/css/page-transitions.css) laten Home, Sessies en Profiel in elkaar overvloeien. Binnen een flow schuift de layout, het paneel of de inhoud onder het ticket. [Terugnavigatie](app/composables/useBackNavigation.js) volgt de vorige stap uit `parentPage`, ook bij een hervatte sessie.
+- [De transities](app/assets/css/page-transitions.css) laten Home, Sessies en Impact in elkaar overvloeien. Binnen een flow schuift de layout, het paneel of de inhoud onder het ticket. [Terugnavigatie](app/composables/useBackNavigation.js) volgt de vorige stap uit `parentPage`, ook bij een hervatte sessie.
 - [De zoekcatalogus](app/data/search-items.js) bepaalt de zoekresultaten en het vaste prototypeproduct. [Reparatiebedrijven](app/data/repair-companies.js) levert gegevens, opmaakfuncties en reviewteksten. [ProviderMap](app/components/provider/Map.vue) gebruikt MapLibre met een externe OpenFreeMap-kaartstijl.
 - [Sessieopslag](app/composables/useSessionStorage.js) bewaart keuzes per tabblad. [De geschiedenis](app/composables/useProviderHistory.js) beheert zoektermen, bezoeken en favorieten. Een gewone of harde refresh [zet de demo terug](app/plugins/reset-demo.client.js) naar de voorbeeldgegevens. Er is geen backend voor aanbieders, reserveringen of beschikbaarheid.
+- [Impact](app/composables/useImpactChoices.js) bewaart de vastgelegde keuzes per tabblad tot de volgende refresh. [De berekeningen](app/data/impact.js) gebruiken fictieve waarden. De [carrousel](app/components/impact/Carousel.vue) en de [voorkeurskaarten](app/pages/onboarding/voorkeuren.vue) laden hun afbeeldingen uit [public/images](public/images/).
 
 ## Opbouw van de aanbiederspagina’s
 

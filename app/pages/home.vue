@@ -1,15 +1,28 @@
 <template>
     <main class="home" :class="{ searching }">
+        <NuxtLink v-if="!searching" to="/profiel" class="profile-link white-card shadow" aria-label="Profiel">
+            <img v-if="onboarding.photo" :src="onboarding.photo" alt="">
+            <Icon v-else name="tabler:user" aria-hidden="true" />
+        </NuxtLink>
 
         <section class="hero">
             <img src="/images/blue-noise.png" alt="banner background" class="banner-bg">
             <img src="/images/floating-items-fs.png" alt="floating-items-fs" class="floating-items">
             <span class="gradient"></span>
             <div class="island">
-                <h1>Fix or Switch</h1>
+                <h1>
+                    <svg viewBox="0 0 240 44" role="presentation">
+                        <defs>
+                            <path :id="titleArcId" d="M0 41 Q120 20 240 41" />
+                        </defs>
+                        <text fill="currentColor" font-size="38" text-anchor="middle">
+                            <textPath :href="`#${titleArcId}`" startOffset="50%">Fix or Switch</textPath>
+                        </text>
+                    </svg>
+                </h1>
                 <p>Wat wil je fixen of switchen?</p>
                 <label for="item" class="visually-hidden">Vul een item in</label>
-                <search>
+                <search class="item-search">
                     <div class="field white-card shadow">
                         <Icon name="tabler:search" class="icon search-icon" />
                         <input id="item" ref="searchInput" v-model="query" type="search"
@@ -22,7 +35,7 @@
                             @pointercancel="onSearchTriggerPointerCancel" @click="onSearchTriggerClick"></button>
                         <Icon v-if="!searching" name="tabler:chevron-right" class="icon chevron-right-icon" />
                     </div>
-                    <button @click="cancel">Annuleer</button>
+                    <button v-if="searching" type="button" @click="setSearching(false)">Annuleer</button>
                 </search>
             </div>
         </section>
@@ -31,13 +44,7 @@
             @category-toggle="searchInput.blur()" @open="startSession" />
 
         <section class="sessions">
-            <div>
-                <h2>Vorige sessies</h2>
-                <NuxtLink to="/sessies">
-                    Alle sessies
-                    <Icon name="tabler:chevron-right" class="icon" aria-hidden="true" />
-                </NuxtLink>
-            </div>
+            <HistoryHeading title="Vorige sessies" to="/sessies" link-label="Alle sessies" />
             <SessionList :sessions="sessions.slice(0, 2)" :favorites="favorites" @open="startSession" />
         </section>
 
@@ -58,28 +65,15 @@
 </template>
 
 <script setup>
-const searching = ref(false)
-const searchInput = ref(null)
-const query = ref('')
-let requestedSearching = false
+const titleArcId = useId()
+const onboarding = useOnboarding()
+const { searchInput, query, searching, setSearching } = useItemSearch()
 let searchTriggerPointer
 let searchTriggerTapEligible = false
-
-useHead({
-    bodyAttrs: {
-        class: computed(() => searching.value ? 'is-searching' : undefined),
-    },
-})
 
 definePageMeta({
     layout: 'default',
 })
-
-function cancel() {
-    query.value = ''
-    setSearching(false)
-    searchInput.value.blur()
-}
 
 const { history, sessions, startSession, favorites } = useProviderHistory()
 const progress = computed(() => [
@@ -88,11 +82,6 @@ const progress = computed(() => [
     { label: 'Bedrijven bekeken', count: new Set(sessions.value.map(s => s.key)).size, icon: 'tabler:building-store' },
     { label: 'Favorieten', count: favorites.value.length, icon: 'tabler:heart' },
 ])
-
-function resetScroll() {
-    searchInput.value?.closest('main')?.scrollTo(0, 0)
-    window.scrollTo(0, 0)
-}
 
 function onSearchTriggerPointerDown(event) {
     searchTriggerTapEligible = false
@@ -141,57 +130,11 @@ function onSearchTriggerClick(event) {
     setSearching(true)
     input.focus({ preventScroll: true })
 }
-
-function setSearchViewportHeight(active) {
-    const rootStyle = document.documentElement.style
-
-    if (!active) {
-        rootStyle.removeProperty('--search-viewport-height')
-        return
-    }
-
-    const height = window.visualViewport?.height ?? window.innerHeight
-    rootStyle.setProperty('--search-viewport-height', `${height}px`)
-}
-
-function onViewportResize() {
-    if (!searching.value) return
-
-    setSearchViewportHeight(true)
-}
-
-onMounted(() => {
-    window.visualViewport?.addEventListener('resize', onViewportResize)
-})
-
-onBeforeUnmount(() => {
-    window.visualViewport?.removeEventListener('resize', onViewportResize)
-    setSearchViewportHeight(false)
-})
-
-function setSearching(next) {
-    if (requestedSearching === next) return
-    requestedSearching = next
-
-    if (!document.startViewTransition) {
-        searching.value = next
-        setSearchViewportHeight(next)
-        if (next) resetScroll()
-        return
-    }
-
-    document.startViewTransition(async () => {
-        searching.value = next
-        await nextTick()
-        setSearchViewportHeight(next)
-        if (next) resetScroll()
-    })
-}
-
 </script>
 
 <style scoped>
 main {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 2rem;
@@ -199,6 +142,34 @@ main {
 
 main > section {
     flex: none;
+}
+
+.profile-link {
+    position: absolute;
+    top: var(--block-padding);
+    right: var(--inline-padding);
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: var(--neutral-100);
+    color: var(--neutral-900);
+    font-size: 1.25rem;
+}
+
+.profile-link img {
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    object-fit: cover;
+}
+
+@media (max-width: 600px) {
+    .profile-link {
+        top: 1rem;
+    }
 }
 
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - */
@@ -276,6 +247,15 @@ main .hero .island::after {
     pointer-events: none;
 }
 
+main .hero .island > h1 {
+    width: min(100%, 15rem);
+}
+
+main .hero .island h1 svg {
+    display: block;
+    width: 100%;
+}
+
 main .hero .island > p {
     color: var(--neutral-700);
 }
@@ -284,26 +264,10 @@ main .hero .island > p {
     main:not(.searching) .hero .island {
         padding-inline: .5rem;
     }
-
-    main:not(.searching) .hero .island search .field {
-        padding-inline: 1rem;
-    }
-
-    main:not(.searching) .hero .island search .field input {
-        padding-left: 2.5rem;
-    }
 }
 
-main .hero .island search {
-    display: flex;
-    align-items: center;
-    width: 100%;
+main:not(.searching) .hero .island search {
     margin-top: .5rem;
-}
-
-/* cancel button hidden by default */
-main .hero .island search>button {
-    display: none;
 }
 
 /* SEARCH MODE */
@@ -345,34 +309,6 @@ main.searching .hero .island::after {
     display: none;
 }
 
-main.searching .hero .island search {
-    margin-top: 0;
-    gap: .5rem;
-}
-
-main.searching .hero .island search>button {
-    display: block;
-    font-family: cal-sans-ui, sans-serif;
-    font-style: normal;
-    font-weight: 400;
-    font-size: var(--h3-size);
-}
-
-main .hero .island search .field {
-    position: relative;
-    display: flex;
-    gap: .75rem;
-    align-items: center;
-    width: 100%;
-    padding: .75rem 1.5rem;
-    background: var(--neutral-100);
-    border-radius: 9999px;
-}
-
-main.searching .hero .island search .field {
-    padding-inline: 1rem;
-}
-
 main .hero .island search .field .field-trigger {
     display: block;
     position: absolute;
@@ -384,48 +320,9 @@ main .hero .island search .field .field-trigger {
     border-radius: inherit;
 }
 
-main .hero .island search .field svg {
-    height: 1rem;
-    width: auto;
-}
-
 main .hero .island search .field .chevron-right-icon {
     margin-left: auto;
     height: 1.25rem;
-}
-
-main .hero .island search .field input {
-    position: absolute;
-    inset: 0;
-    padding-left: 3rem;
-    font-family: cal-sans-ui, sans-serif;
-    font-style: normal;
-    font-weight: 400;
-    font-size: var(--h3-size);
-    line-height: 1.15em;
-    color: var(--neutral-900);
-    width: 100%;
-}
-
-main.searching .hero .island search .field input {
-    padding-inline: 2.75rem 1rem;
-    font-size: var(--h2-size);
-}
-
-@supports (-webkit-touch-callout: none) {
-    main.home .hero .island search .field input {
-        font-size: 16px;
-    }
-}
-
-main .hero .island search .field input::placeholder {
-    color: var(--neutral-600);
-    font-size: var(--h3-size);
-}
-
-main.searching .hero .island search .field input::placeholder {
-    color: var(--neutral-700);
-    font-size: var(--h2-size);
 }
 
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - */
@@ -436,24 +333,6 @@ main .sessions {
     display: flex;
     flex-direction: column;
     gap: 1rem;
-}
-
-main .sessions>div {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-main .sessions>div>a {
-    display: flex;
-    gap: .25rem;
-    align-items: center;
-    color: var(--neutral-600);
-    font-size: var(--p-size);
-}
-
-main .sessions>div>a .icon {
-    max-height: 100%;
 }
 
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - */

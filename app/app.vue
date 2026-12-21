@@ -11,6 +11,7 @@
 import '~/assets/css/reset.css'
 import '~/assets/css/general.css'
 import '~/assets/css/select-field.css'
+import '~/assets/css/item-search.css'
 import '~/assets/css/interactions.css'
 import '~/assets/css/page-transitions.css'
 import '~/assets/css/fonts.css'

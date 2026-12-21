@@ -30,9 +30,9 @@
 <script setup>
 const steps = [
     { next: '/onboarding/voorkeuren', fields: ['username', 'photo'] },
-    { next: '/onboarding/zelf-aan-de-slag', fields: ['preference'] },
+    { next: '/onboarding/zelf-aan-de-slag', fields: ['preferences'] },
     { next: '/onboarding/locatie', fields: ['repair'] },
-    { next: '/voorbereiden', fields: ['location'] },
+    { next: '/voorbereiden', fields: ['location', 'manualLocation'], isComplete: hasOnboardingLocation },
 ]
 
 const route = useRoute()
@@ -40,7 +40,14 @@ const step = computed(() => route.meta.step)
 const currentStep = computed(() => steps[step.value - 1])
 const content = ref(null)
 const onboarding = useOnboarding()
-const canAdvance = computed(() => currentStep.value.fields.some(field => onboarding.value[field].trim()))
+const canAdvance = computed(() => {
+    const { fields, isComplete } = currentStep.value
+    if (isComplete) return isComplete(onboarding.value)
+    return fields.some(field => {
+        const answer = onboarding.value[field]
+        return Array.isArray(answer) ? answer.length > 0 : answer.trim() !== ''
+    })
+})
 const navigateBack = usePreviousStep()
 
 watch(step, () => content.value?.scrollTo(0, 0), { flush: 'post' })
@@ -54,7 +61,9 @@ function skip() {
         URL.revokeObjectURL(onboarding.value.customPhoto)
         onboarding.value.customPhoto = ''
     }
-    for (const field of currentStep.value.fields) onboarding.value[field] = ''
+    for (const field of currentStep.value.fields) {
+        onboarding.value[field] = Array.isArray(onboarding.value[field]) ? [] : ''
+    }
     return navigateTo(currentStep.value.next)
 }
 </script>

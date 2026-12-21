@@ -3,7 +3,7 @@
         <nav aria-label="Hoofdnavigatie">
             <ul>
                 <li v-for="tab in navigationTabs" :key="tab.to">
-                    <NuxtLink :to="tab.to">
+                    <NuxtLink :to="tab.to" :class="{ active: route.path.startsWith(tab.to + '/') }">
                         <Icon :name="tab.icon" class="icon" aria-hidden="true" />
                         {{ tab.label }}
                     </NuxtLink>
@@ -15,6 +15,8 @@
 
 <script setup>
 import { navigationTabs } from '~/utils/navigation.js'
+
+const route = useRoute()
 </script>
 
 <style scoped>
@@ -48,7 +50,7 @@ a {
     line-height: 1rem;
 }
 
-a[aria-current="page"] {
+a:is([aria-current="page"], .active) {
     color: var(--blue);
     font-weight: 600;
 }
@@ -58,7 +60,7 @@ a[aria-current="page"] {
     width: 1.5rem;
 }
 
-a[aria-current="page"] .icon :deep(path) {
+a:is([aria-current="page"], .active) .icon :deep(path) {
     stroke-width: 1.75px;
 }
 

@@ -1,0 +1,61 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { formatEuros, impactOptions, summarizeImpact } from '../app/data/impact.js'
+import { items } from '../app/data/search-items.js'
+
+const loan = { term: 'Boormachine', outcome: 'lenen-huren', insteadOfNew: 'yes', paidCents: 0 }
+
+test('De europrijs toont nul en centen, maar laat een ontbrekend bedrag leeg', () => {
+    assert.equal(formatEuros(null), '')
+    assert.match(formatEuros(0), /^€\s0,00$/)
+    assert.match(formatEuros(1295), /^€\s12,95$/)
+})
+
+test('De legenda begint leeg en telt alle keuzes, ook zonder vermeden aankoop', () => {
+    const empty = summarizeImpact([])
+    assert.deepEqual(Object.values(empty.counts), [0, 0, 0, 0, 0, 0])
+    const choices = [
+        { ...loan, insteadOfNew: '' },
+        { ...loan, insteadOfNew: 'unknown' },
+        { ...loan, outcome: 'zelf-repareren', insteadOfNew: 'no' },
+        { ...loan, outcome: 'nieuw' },
+    ]
+    const { counts, environment, money } = summarizeImpact(choices)
+    assert.deepEqual(counts, {
+        'laten-repareren': 0, 'zelf-repareren': 1, 'lenen-huren': 2, tweedehands: 0, nieuw: 1, 'niet-gekocht': 0,
+    })
+    assert.deepEqual(environment, empty.environment)
+    assert.deepEqual(money, empty.money)
+})
+
+test('Gratis lenen telt financieel mee, een ontbrekende prijs en niet kopen niet', () => {
+    const { environment, money } = summarizeImpact([
+        loan,
+        { ...loan, paidCents: null },
+        { ...loan, outcome: 'niet-gekocht', paidCents: null },
+    ])
+    assert.deepEqual(environment, { count: 3, kg: 67.2, km: 336 })
+    assert.deepEqual(money, { count: 1, spentCents: 0, newCents: 7500, savedCents: 7500 })
+})
+
+test('Een duurdere keuze geeft een negatief verschil en herberekenen laat oude waarden weg', () => {
+    const repair = { ...loan, outcome: 'laten-repareren', paidCents: 7925 }
+    const updated = summarizeImpact([repair])
+    assert.equal(updated.money.savedCents, -425)
+    assert.equal(updated.environment.kg, 16.8)
+    assert.equal(summarizeImpact([]).money.savedCents, 0)
+    assert.equal(summarizeImpact([{ ...repair, term: 'Laptop' }]).money.savedCents, 77075)
+})
+
+test('Alle producten en alternatieven hebben voorbeeldwaarden, een onbekend product niet', () => {
+    for (const { id } of impactOptions) {
+        if (id === 'nieuw') continue
+        const summary = summarizeImpact(items.map(({ term }) => ({ ...loan, term, outcome: id })))
+        assert.equal(summary.environment.count, items.length)
+        assert.ok(Number.isFinite(summary.environment.kg) && summary.environment.kg > 0)
+        if (id !== 'niet-gekocht') assert.ok(summary.money.newCents > 0)
+    }
+    const unknown = summarizeImpact([{ ...loan, term: 'Onbekend' }])
+    assert.equal(unknown.environment.count, 0)
+    assert.equal(unknown.money.count, 0)
+})

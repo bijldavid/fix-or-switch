@@ -11,7 +11,7 @@ function visitFields(flow) {
 }
 
 // De eerste versie bewaarde alleen reparateurs, zonder flow in de sleutel.
-function resolveSession(visit) {
+export function resolveSession(visit) {
     const flow = getProviderFlow(visit.flow ?? professionalRepairFlow.id)
     const provider = flow?.providers.find(entry => entry.id === visit.id)
     const item = findItem(visit.term)

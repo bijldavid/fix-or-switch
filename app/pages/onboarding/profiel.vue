@@ -13,8 +13,8 @@
             <legend>Kies een profielfoto</legend>
             <div class="photos">
                 <label v-for="photo in photos" :key="photo.src" class="photo shadow">
-                    <input v-model="onboarding.photo" type="radio" name="photo" class="visually-hidden"
-                        :value="photo.src" :aria-label="photo.label" @change="photoError = false">
+                    <ClearableRadio v-model="onboarding.photo" name="photo" class="visually-hidden"
+                        :value="photo.src" :aria-label="photo.label" @change="photoError = false" />
                     <img :src="photo.src" alt="">
                 </label>
 
@@ -135,6 +135,11 @@ legend {
 
 .photo:has(:checked) {
     border-color: var(--blue);
+}
+
+.photos label:has(input:focus-visible) {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
 }
 
 .photo:has(:checked)::after {

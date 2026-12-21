@@ -12,9 +12,9 @@
                 <span>{{ group.label }}</span>
             </legend>
             <label v-for="option in [all, ...group.options]" :key="option.value ?? 'all'" class="filter-option">
-                <input type="radio" class="visually-hidden" :name="group.id" :value="option.value"
-                    :checked="(filters[group.id] ?? null) === option.value"
-                    @change="filters = { ...filters, [group.id]: option.value }">
+                <ClearableRadio class="visually-hidden" :name="group.id" :value="option.value"
+                    :model-value="filters[group.id] ?? null" :empty-value="null"
+                    @update:model-value="filters = { ...filters, [group.id]: $event }" />
                 <span>{{ option.label }}</span>
             </label>
         </fieldset>

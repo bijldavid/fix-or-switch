@@ -4,8 +4,13 @@ export function useOnboarding() {
         username: '',
         photo: '',
         customPhoto: '',
-        preference: '',
+        preferences: [],
         repair: '',
         location: '',
+        manualLocation: '',
     }))
+}
+
+export function hasOnboardingLocation({ location, manualLocation }) {
+    return Boolean(location) || manualLocation.replace(/\s/g, '').length >= 3
 }

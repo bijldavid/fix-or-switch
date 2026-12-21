@@ -18,6 +18,9 @@ Bij de herstructurering van 12 december 2026 zijn in lokaal Chrome op 393 × 852
 
 ## Controlelijst voor de bestaande app
 
+- [ ] Kies in stap 2 drie voorkeuren. Bij 3/3 zijn alleen de gekozen kaarten nog actief. Maak één keuze ongedaan en kies een andere. Teruggaan behoudt de keuzes en overslaan wist ze.
+- [ ] Stap 4 begint met Nederland in beeld. Tik op de locatieknop of typ drie tekens. De kaart zoomt één keer in op Amsterdam, de stip verschijnt en ‘Aan de slag!’ wordt actief. Spaties tellen niet mee. Wis de keuze of ga terug naar twee tekens om Nederland weer te zien.
+- [ ] Tik een gekozen profielfoto, reparatievoorkeur of leenduur opnieuw aan om de keuze te wissen. Controleer ook met de spatiebalk. Bij een filter zoals ‘Gratis’ wordt ‘Alles’ weer actief.
 - [ ] Zoeken en annuleren werken met toetsenbord en aanraking. Ook Waterkoker opent de boormachine. De zoekgeschiedenis houdt de werkelijke zoekterm.
 - [ ] Kies Gereedschap en typ ‘telefoon’. De suggestie Telefoon verschijnt boven de volledige categorie Gereedschap. Na annuleren en opnieuw openen zijn het zoekveld en de categoriekeuze leeg.
 - [ ] Bij ‘kapot’ verschijnen vijf suggesties. Bij vervangen of nog geen bezit verschijnen drie. Het potlood opent Situatie met de eerder ingevulde waarden.
@@ -33,6 +36,8 @@ Bij de herstructurering van 12 december 2026 zijn in lokaal Chrome op 393 × 852
 ## Extra controles zodra de nieuwe routes bestaan
 
 - [ ] Een app verschijnt zonder kaartpin. Bij uitsluitend online resultaten blijven de resultaten bereikbaar. Het weglaten van afstand, contactknoppen of reviews laat geen lege rij achter.
-- [ ] Na 131 kan de gebruiker het bericht kopiëren of delen. Na 132 blijven datum en duur bewaard bij terugkeer uit 140.
+- [ ] Deel bij 131 het bericht via de knop onder het voorbeeld in de witte kaart. Zonder deelmenu kopieert de knop het bericht. Controleer ook annuleren en de melding na kopiëren.
+- [ ] Wissel op een iPhone in Safari een paar keer tussen 131 en 132. De ruimte boven de knoppen blijft 2rem. Controleer dit ook na het sluiten van het toetsenbord.
+- [ ] Na 132 blijven datum en duur bewaard bij terugkeer uit 140. Ook een gewiste duur blijft leeg.
 - [ ] Na 231 zijn de nieuwe gegevens ook zichtbaar in het ticket van 230. ‘Toch laten repareren’ behoudt de sessie.
 - [ ] Een hervat bezoek opent de juiste richting, ook als dezelfde aanbieder in twee richtingen voorkomt.

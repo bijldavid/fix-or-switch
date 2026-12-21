@@ -7,17 +7,15 @@
                     {{ isLoading ? loadingMessages[loadingMessageIndex] : 'Op basis van jouw situatie, raden wij aan:'
                     }}
                 </h2>
-                <button v-if="!isLoading" type="button" class="shadow" popovertarget="suggesties-uitleg"
-                    aria-label="Uitleg bij de suggesties">
-                    <Icon name="tabler:info-circle" class="icon" aria-hidden="true" />
-                </button>
-                <div id="suggesties-uitleg" class="suggesties-popover white-card shadow" popover="auto">
-                    <div>
-                        <Icon name="tabler:sparkles-filled" class="icon" />
-                        <p>Slimme AI functionaliteit</p>
+                <InfoPopover v-if="!isLoading" label="Uitleg bij de suggesties">
+                    <div class="suggesties-popover">
+                        <div>
+                            <Icon name="tabler:sparkles-filled" class="icon" />
+                            <p>Slimme AI functionaliteit</p>
+                        </div>
+                        <p>We rangschikken deze suggesties op jouw situatie en hoe vaak je het product nodig hebt.</p>
                     </div>
-                    <p>We rangschikken deze suggesties op jouw situatie en hoe vaak je het product nodig hebt.</p>
-                </div>
+                </InfoPopover>
             </div>
             <ul v-if="isLoading" class="suggestion-skeletons" aria-hidden="true">
                 <li v-for="placeholder in 5" :key="placeholder" class="suggestion-skeleton white-card shadow">
@@ -46,7 +44,7 @@
                 </li>
                 <li>
                     <NuxtLink :to="lendingFlow.startPath" class="white-card shadow">
-                        <img src="/images/Lenen/huren.png" alt="">
+                        <img src="/images/huren.png" alt="">
                         <div>
                             <h3>{{ lendingFlow.title }}</h3>
                             <p>Handig als je hem maar af en toe nodig hebt</p>
@@ -179,36 +177,13 @@ main .suggestions>div {
     align-items: center;
 }
 
-main .suggestions>div button {
+.suggestion-heading .info-popover {
     margin-left: auto;
-    display: grid;
-    place-items: center;
-}
-
-main .suggestions>div button .icon {
-    height: 1.25rem;
-    width: 1.25rem;
-}
-
-main .suggestions>div button .icon :deep(path) {
-    stroke: var(--neutral-900);
-}
-
-.suggestion-heading:has(.suggesties-popover:popover-open) button .icon :deep(path) {
-    stroke: var(--blue);
 }
 
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - */
 /* POPOVER                                             */
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - */
-
-.suggesties-popover {
-    width: min(14rem, calc(100vw - 2rem));
-    padding: .875rem;
-    border-radius: 1rem;
-    background: var(--neutral-100);
-    border: none;
-}
 
 .suggesties-popover div {
     display: flex;
@@ -237,15 +212,6 @@ main .suggestions>div button .icon :deep(path) {
 .suggesties-popover p {
     color: var(--neutral-900);
     line-height: 1.4em;
-}
-
-@supports (position-area: bottom span-left) {
-    .suggesties-popover {
-        position-area: bottom span-left;
-        margin: .5rem 0;
-        translate: -4px 2px;
-        overflow: visible;
-    }
 }
 
 main .suggestions ul {

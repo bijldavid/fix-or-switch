@@ -34,10 +34,13 @@ export function animatePress(event) {
 
     // Use the input click so a tap on its label triggers just one bounce.
     const surface = control.matches('input') ? control.labels[0] ?? control : control
+    // Keep popover anchors stationary while their icons give feedback.
+    const target = control.hasAttribute('popovertarget') ? control.querySelector('svg') : surface
+    if (!target) return
 
     // Keep the movement within 3px per side, even on full-width cards.
     const depth = Math.min(.09, 6 / surface.offsetWidth)
-    surface.animate([
+    target.animate([
         { scale: 1, easing: 'ease-out' },
         { scale: 1 - depth, offset: .22, easing: 'cubic-bezier(.2, .85, .3, 1.65)' },
         { scale: 1 },

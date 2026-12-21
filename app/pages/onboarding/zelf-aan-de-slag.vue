@@ -10,7 +10,7 @@
                     <span>{{ option.label }}</span>
                     <span class="radio-description">{{ option.description }}</span>
                 </span>
-                <input v-model="onboarding.repair" type="radio" name="repair" :value="option.value">
+                <ClearableRadio v-model="onboarding.repair" name="repair" :value="option.value" />
             </label>
         </fieldset>
     </OnboardingStep>

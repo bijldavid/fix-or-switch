@@ -15,13 +15,13 @@ definePageMeta({
 })
 
 const guest = 'gast' in useRoute().query
-const { preference, repair, location } = useOnboarding().value
+const onboarding = useOnboarding().value
 const message = ref(guest ? 'Als gast starten…' : 'Profiel instellen…')
 const timeouts = []
 
 function nextMessage() {
-    if (!guest && (preference || repair)) return 'Voorkeuren toepassen…'
-    if (!guest && location) return 'Locatie instellen…'
+    if (!guest && (onboarding.preferences.length || onboarding.repair)) return 'Voorkeuren toepassen…'
+    if (!guest && hasOnboardingLocation(onboarding)) return 'Locatie instellen…'
     return 'Overzicht laden…'
 }
 
@@ -57,7 +57,7 @@ main {
     border: 1px solid var(--neutral-400);
     border-radius: .875rem;
     background: var(--neutral-300);
-    color: var(--neutral-900);
+    color: var(--neutral-700);
 }
 
 .profile-setup :deep(path) {

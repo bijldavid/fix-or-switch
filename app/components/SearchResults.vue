@@ -16,11 +16,11 @@
                 <h2>Suggesties</h2>
                 <ul v-if="suggestions.length" class="white-card shadow">
                     <li v-for="item in suggestions" :key="item.term">
-                        <NuxtLink to="/situatie" @click="$emit('open', $event, item)">
+                        <component :is="result.tag" v-bind="result.attrs" class="result" @click="$emit('open', $event, item)">
                             <Icon :name="getIcon(item)" aria-hidden="true" />
                             {{ item.label ?? item.term }}
                             <Icon name="tabler:chevron-right" class="chevron" aria-hidden="true" />
-                        </NuxtLink>
+                        </component>
                     </li>
                 </ul>
                 <p v-else role="status">Geen suggesties. Probeer een andere zoekterm.</p>
@@ -30,10 +30,11 @@
                 <h2>Zoekgeschiedenis</h2>
                 <ul>
                     <li v-for="item in history.slice(0, 4)" :key="item.term">
-                        <NuxtLink to="/situatie" class="white-card shadow" @click="$emit('open', $event, item)">
+                        <component :is="result.tag" v-bind="result.attrs" class="result white-card shadow"
+                            @click="$emit('open', $event, item)">
                             <Icon name="tabler:history" aria-hidden="true" />
                             {{ item.label ?? item.term }}
-                        </NuxtLink>
+                        </component>
                     </li>
                 </ul>
             </section>
@@ -45,11 +46,12 @@
                 </header>
                 <ul>
                     <li v-for="item in categoryItems" :key="item.term">
-                        <NuxtLink to="/situatie" class="white-card shadow" @click="$emit('open', $event, item)">
+                        <component :is="result.tag" v-bind="result.attrs" class="result white-card shadow"
+                            @click="$emit('open', $event, item)">
                             <Icon :name="getIcon(item)" class="item-icon" aria-hidden="true" />
                             <span>{{ item.label ?? item.term }}</span>
                             <Icon name="tabler:chevron-right" class="chevron" aria-hidden="true" />
-                        </NuxtLink>
+                        </component>
                     </li>
                 </ul>
             </section>
@@ -58,14 +60,19 @@
 </template>
 
 <script setup>
+import { NuxtLink } from '#components'
 import { categories, getIcon, items, searchItems } from '~/data/search-items.js'
 
 const props = defineProps({
     query: { type: String, required: true },
     history: { type: Array, required: true },
+    selectable: Boolean,
 })
 const emit = defineEmits(['open', 'category-toggle'])
 
+const result = computed(() => props.selectable
+    ? { tag: 'button', attrs: { type: 'button' } }
+    : { tag: NuxtLink, attrs: { to: '/situatie' } })
 const results = ref(null)
 const selectedCategory = shallowRef(null)
 const suggestions = computed(() => searchItems(props.query))
@@ -158,21 +165,22 @@ header {
     align-items: baseline;
 }
 
-a {
+.result {
     display: flex;
     align-items: center;
     gap: .5rem;
     color: var(--neutral-900);
-    font-size: var(--h3-size);
+    font: 400 var(--h3-size)/1.15 cal-sans-ui, sans-serif;
+    text-align: left;
 }
 
-a svg {
+.result svg {
     flex: none;
     width: 1.125rem;
     height: 1.125rem;
 }
 
-a .chevron {
+.result .chevron {
     width: 1rem;
     height: 1rem;
     margin-left: auto;
@@ -184,7 +192,7 @@ a .chevron {
     gap: .5rem
 }
 
-.history a {
+.history .result {
     background: var(--neutral-100);
     padding: .625rem .875rem .625rem .75rem;
     border-radius: .875rem;
@@ -210,7 +218,8 @@ a .chevron {
     border-top: 1px solid var(--neutral-200);
 }
 
-.suggestions a {
+.suggestions .result {
+    width: 100%;
     min-height: 2.625rem;
 }
 
@@ -220,7 +229,8 @@ a .chevron {
     gap: .5rem;
 }
 
-.category-items a {
+.category-items .result {
+    width: 100%;
     height: 100%;
     padding: .875rem;
     gap: .375rem;
@@ -249,7 +259,7 @@ a .chevron {
 }
 
 @media (max-width: 374px) {
-    .category-items a {
+    .category-items .result {
         padding-inline: .5rem .375rem;
         gap: .25rem;
         font-size: var(--p-size);

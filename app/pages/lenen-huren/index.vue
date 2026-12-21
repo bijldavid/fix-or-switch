@@ -1,5 +1,5 @@
 <template>
-    <main>
+    <main :class="{ choosing: !method }">
         <section class="intro">
             <div>
                 <h2>Een {{ product }} lenen</h2>
@@ -14,14 +14,14 @@
             <legend>Hoe wil je een {{ product }} lenen?</legend>
             <div class="methods">
                 <label for="lend-message" class="radio-card shadow" :class="{ 'white-card': method !== 'message' }">
-                    <input id="lend-message" v-model="method" type="radio" name="method" value="message">
+                    <ClearableRadio id="lend-message" v-model="method" name="method" value="message" />
                     <Icon name="tabler:users" class="icon" aria-hidden="true" />
                     <span class="method-title">Bericht versturen</span>
                     <span class="radio-description">Vraag het aan vrienden, familie of buren</span>
                 </label>
 
                 <label for="lend-search" class="radio-card shadow" :class="{ 'white-card': method !== 'search' }">
-                    <input id="lend-search" v-model="method" type="radio" name="method" value="search">
+                    <ClearableRadio id="lend-search" v-model="method" name="method" value="search" />
                     <Icon name="tabler:building-store" class="icon" aria-hidden="true" />
                     <span class="method-title">Zelf op zoek gaan</span>
                     <span class="radio-description">Bekijk het aanbod bij jou in de buurt</span>
@@ -29,7 +29,7 @@
             </div>
         </fieldset>
 
-        <span class="hr" aria-hidden="true"></span>
+        <span v-if="method" class="hr" aria-hidden="true"></span>
 
         <section v-if="method === 'message'" class="message white-card shadow">
             <header>
@@ -52,15 +52,19 @@
                 <header>
                     <Icon name="tabler:message" class="icon" aria-hidden="true" />
                     <h3>Voorbeeldbericht</h3>
-                    <button v-if="canShare" type="button" aria-label="Bericht delen" @click="shareMessage">
-                        <Icon name="tabler:share" class="icon" aria-hidden="true" />
-                    </button>
-                    <button type="button" aria-label="Bericht kopiëren" @click="copyMessage">
+                    <button v-if="canShare" type="button" aria-label="Bericht kopiëren" @click="copyMessage">
                         <Icon :name="copied ? 'tabler:check' : 'tabler:copy'" class="icon" aria-hidden="true" />
                     </button>
                 </header>
                 <p>{{ message }}</p>
             </section>
+
+            <button type="button" class="btn btn-primary share" @click="shareMessage">
+                {{ canShare ? 'Bericht delen' : 'Bericht kopiëren' }}
+                <Icon :name="canShare ? 'tabler:share' : copied ? 'tabler:check' : 'tabler:copy'"
+                    class="icon" aria-hidden="true" />
+            </button>
+            <p v-if="feedback" role="status">{{ feedback }}</p>
         </section>
 
         <div v-else-if="method === 'search'" class="lend-search">
@@ -82,8 +86,8 @@
                 <div class="durations">
                     <label v-for="option in durations" :key="option.value" :for="`duration-${option.value}`"
                         class="shadow" :class="{ 'white-card': duration !== option.value }">
-                        <input :id="`duration-${option.value}`" v-model="duration" type="radio" name="duration"
-                            class="visually-hidden" :value="option.value">
+                        <ClearableRadio :id="`duration-${option.value}`" v-model="duration" name="duration"
+                            class="visually-hidden" :value="option.value" />
                         {{ option.label }}
                     </label>
                 </div>
@@ -159,14 +163,12 @@ let copyTimer
 
 onMounted(() => { canShare.value = typeof navigator.share === 'function' })
 onUnmounted(() => clearTimeout(copyTimer))
-watch([method, message], () => {
-    resetCopy()
-    feedback.value = ''
-})
+watch([method, message], resetFeedback)
 
-function resetCopy() {
+function resetFeedback() {
     clearTimeout(copyTimer)
     copied.value = false
+    feedback.value = ''
 }
 
 async function copyMessage() {
@@ -175,20 +177,25 @@ async function copyMessage() {
         await navigator.clipboard.writeText(text)
         if (message.value !== text || method.value !== 'message') return
 
-        feedback.value = ''
+        feedback.value = 'Bericht gekopieerd. Plak het in je chat om het te versturen.'
         copied.value = true
         clearTimeout(copyTimer)
-        copyTimer = setTimeout(resetCopy, 3000)
+        copyTimer = setTimeout(resetFeedback, 3000)
     } catch {
-        resetCopy()
+        if (message.value !== text || method.value !== 'message') return
+        resetFeedback()
         feedback.value = 'Kopiëren lukt niet. Selecteer de tekst om hem zelf te kopiëren.'
     }
 }
 
 async function shareMessage() {
+    if (!canShare.value) return copyMessage()
+    resetFeedback()
+    const text = message.value
     try {
-        await navigator.share({ text: message.value })
+        await navigator.share({ text })
     } catch (error) {
+        if (message.value !== text || method.value !== 'message') return
         if (error.name !== 'AbortError') feedback.value = 'Delen lukt niet. Je kunt het bericht wel kopiëren.'
     }
 }
@@ -197,10 +204,11 @@ async function shareMessage() {
 <style scoped>
 main {
     flex: 1 0 auto;
-    display: flex;
-    flex-direction: column;
-    gap: 2rem;
     margin-bottom: calc(-1 * var(--block-padding));
+}
+
+main > * + * {
+    margin-top: 2rem;
 }
 
 main .actions {
@@ -208,9 +216,15 @@ main .actions {
     gap: .875rem;
 }
 
-/* Only the initial choice screen needs the actions pinned to the bottom. */
-.lend-method+.actions {
+/* Keep the actions in normal flow when switching between message and search. */
+main.choosing {
+    display: flex;
+    flex-direction: column;
+}
+
+main.choosing .actions {
     margin-top: auto;
+    padding-top: 2rem;
 }
 
 .hr {
@@ -296,14 +310,6 @@ main .lend-method .methods label .method-title {
     margin-top: .5rem;
 }
 
-.hr:nth-of-type(2) {
-    display: none;
-}
-
-main:has(input[type="radio"]:checked) .hr:nth-of-type(2) {
-    display: block;
-}
-
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - */
 /* BERICHT VERSTUREN                                   */
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - */
@@ -380,17 +386,40 @@ main .message .preview h3 {
 main .message .preview button {
     display: grid;
     place-items: center;
-    width: .75rem;
-    height: .75rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin: -.625rem -.625rem -.625rem 0;
 }
 
 main .message .preview button .icon {
+    width: 1.125rem;
+    height: 1.125rem;
     color: var(--neutral-600);
 }
 
 main .message .preview p {
     color: var(--neutral-700);
     line-height: 1.4em;
+}
+
+.share {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.share::after {
+    content: none;
+}
+
+.share .icon {
+    width: 1rem;
+    height: 1rem;
+}
+
+p[role="status"] {
+    color: var(--neutral-700);
+    line-height: 1.4;
 }
 
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - */
@@ -507,6 +536,11 @@ main .durations label {
 main .durations label:has(input:checked) {
     background: var(--blue);
     color: var(--neutral-100);
+}
+
+main .durations label:has(input:focus-visible) {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
 }
 
 @media (max-width: 23rem) {
