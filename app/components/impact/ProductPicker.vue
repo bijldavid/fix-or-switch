@@ -9,7 +9,9 @@
                     @input="query = $event.target.value" @keydown.enter.prevent="select(searchItems(query)[0])">
                 <Icon v-if="item && !searching" name="tabler:pencil" class="edit-icon" aria-hidden="true" />
             </label>
-            <button v-if="searching" type="button" @click="setSearching(false)">Annuleer</button>
+            <button type="button" class="cancel" :inert="!searching" @click="setSearching(false)">
+                <span>Annuleer</span>
+            </button>
         </search>
         <SearchResults v-if="searching" selectable :query="query" :history="history"
             @category-toggle="searchInput.blur()" @open="(_, product) => select(product)" />
@@ -23,7 +25,7 @@ defineProps({ history: { type: Array, required: true } })
 const term = defineModel({ type: String, required: true })
 const searching = defineModel('searching', { type: Boolean, required: true })
 const item = computed(() => findItem(term.value))
-const { searchInput, query, setSearching } = useItemSearch(searching)
+const { searchInput, query, setSearching } = useItemSearch(searching, { viewTransition: false })
 
 function select(product) {
     if (!product) return
@@ -41,6 +43,42 @@ function select(product) {
 
 .product-picker.searching {
     flex: 1;
+}
+
+/* Laat het veld meebewegen met de natuurlijke breedte van Annuleer. */
+.item-search {
+    gap: 0;
+}
+
+.cancel {
+    display: grid;
+    flex: none;
+    grid-template-columns: 0fr;
+    opacity: 0;
+}
+
+.cancel span {
+    overflow: hidden;
+    text-indent: .5rem;
+}
+
+.searching .cancel {
+    grid-template-columns: 1fr;
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .cancel {
+        transition: grid-template-columns var(--page-slide-duration) var(--page-slide-easing), opacity .1s ease;
+    }
+
+    .searching .cancel {
+        transition-delay: 0s, .1s;
+    }
+
+    .search-results {
+        animation: page-fade .2s ease-out;
+    }
 }
 
 label {

@@ -20,8 +20,7 @@ Stand op 20 december 2026. Fix or Switch is een Nederlandstalig mobiel prototype
 | `/voorbereiden` | [Kort laadscherm](app/pages/voorbereiden.vue) na stap 4 of bij doorgaan als gast. Home vervangt dit scherm in de browsergeschiedenis. |
 | `/home` | Home, zoeken op naam of via categorieën, zoekgeschiedenis, eerdere bezoeken en tellers. Elke nieuwe sessie start de uitgewerkte casus **Boormachine**. |
 | `/sessies` | Vorige sessies met filters voor type en favorieten. Bovenaan de kaart open je de aanbieder, onderaan voeg je de uitkomst toe aan Impact of pas je die aan. Home toont de twee recentste bezoeken zonder die extra rij. |
-| `/impact` | Drie swipebare visualisaties, maximaal drie sessiesuggesties en de vijf laatst toegevoegde keuzes. De grafieken gebruiken alle vastgelegde keuzes. |
-| `/impact/keuzes` | Alle keuzes gegroepeerd per keuzedatum, met filter op type keuze. Open een kaart om de keuze te wijzigen of te verwijderen. |
+| `/impact` | Drie swipebare visualisaties en maximaal drie sessiesuggesties. De vijf recentste keuzes tonen de uitkomst, vermeden uitstoot of besparing van de actieve slide. ‘Meer tonen’ klapt de rest uit. Open een kaart om de keuze te wijzigen of te verwijderen. De totalen gebruiken ook de ingeklapte keuzes. |
 | `/impact/keuze` | Hetzelfde formulier voor handmatig toevoegen, toevoegen vanuit een sessie en aanpassen of verwijderen van een eerdere keuze. |
 | `/profiel` | Bereikbaar via de avatar rechtsboven op Home. Terugknop, demomelding en footer. Favoriete aanbieders vind je via het filter op Sessies. |
 | `/situatie` | Situatie en gebruiksfrequentie zijn verplicht. Bij een defect komen optioneel merk/model en schade in beeld. |

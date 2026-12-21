@@ -19,6 +19,11 @@ export const impactOptions = [
 export const impactById = Object.fromEntries(impactOptions.map(option => [option.id, option]))
 
 const euros = new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' })
+const number = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 1 })
+
+export function formatCO2(kg) {
+    return `${number.format(kg)} kg CO₂e`
+}
 
 export function formatEuros(cents) {
     return Number.isSafeInteger(cents) ? euros.format(cents / 100) : ''
@@ -72,35 +77,59 @@ const avoidedShare = {
     [secondhandFlow.id]: 0.6,
     [notPurchased.id]: 1,
 }
-const carKmPerKg = 5
+export const carKmPerKg = 5
+
+function estimateChoice(choice) {
+    const { term, outcome, insteadOfNew, paidCents } = choice
+    if (outcome === newFlow.id) return { choice, reason: 'Nieuw gekocht' }
+    if (insteadOfNew === 'no') return { choice, reason: 'Geen nieuwe aankoop gepland' }
+    if (insteadOfNew !== 'yes') return { choice, reason: 'Nieuwe aankoop onzeker' }
+
+    const item = findItem(term)
+    const example = item && (productExamples[term] ?? categoryExamples[item.category])
+    if (!example) return { choice, reason: 'Geen schatting beschikbaar' }
+
+    const share = avoidedShare[outcome]
+    const environment = {
+        newKg: example.kg,
+        percent: Math.round(share * 100),
+        kg: Math.round(example.kg * share * 10) / 10,
+    }
+
+    // Bij ‘Niet gekocht’ vragen we geen prijs. Alleen een ingevulde nul betekent gratis.
+    if (outcome === notPurchased.id) return { choice, environment, reason: 'Geen aankoop gedaan' }
+    if (!Number.isSafeInteger(paidCents) || paidCents < 0) {
+        return { choice, environment, reason: 'Geen bedrag ingevuld' }
+    }
+
+    const newCents = example.price * 100
+    return {
+        choice, environment,
+        money: { newCents, spentCents: paidCents, savedCents: newCents - paidCents },
+    }
+}
 
 export function summarizeImpact(choices) {
     const counts = Object.fromEntries(impactOptions.map(({ id }) => [id, 0]))
     const environment = { count: 0, kg: 0, km: 0 }
     const money = { count: 0, spentCents: 0, newCents: 0, savedCents: 0 }
 
-    for (const { term, outcome, insteadOfNew, paidCents } of choices) {
-        if (!Object.hasOwn(counts, outcome)) continue
-        counts[outcome]++
-
-        if (insteadOfNew !== 'yes' || outcome === newFlow.id) continue
-        const item = findItem(term)
-        if (!item) continue
-        const example = productExamples[term] ?? categoryExamples[item.category]
-        if (!example) continue
-
-        environment.count++
-        environment.kg += example.kg * avoidedShare[outcome]
-
-        // Bij ‘Niet gekocht’ vragen we geen prijs. Alleen een ingevulde nul betekent gratis.
-        if (outcome === notPurchased.id || !Number.isSafeInteger(paidCents) || paidCents < 0) continue
-        money.count++
-        money.spentCents += paidCents
-        money.newCents += example.price * 100
+    const entries = choices.filter(choice => Object.hasOwn(counts, choice.outcome)).map(estimateChoice)
+    for (const entry of entries) {
+        counts[entry.choice.outcome]++
+        if (entry.environment) {
+            environment.count++
+            environment.kg += entry.environment.kg
+        }
+        if (entry.money) {
+            money.count++
+            money.spentCents += entry.money.spentCents
+            money.newCents += entry.money.newCents
+            money.savedCents += entry.money.savedCents
+        }
     }
 
     environment.kg = Math.round(environment.kg * 10) / 10
     environment.km = Math.round(environment.kg * carKmPerKg)
-    money.savedCents = money.newCents - money.spentCents
-    return { counts, environment, money }
+    return { counts, environment, money, entries }
 }

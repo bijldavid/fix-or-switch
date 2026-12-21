@@ -163,6 +163,12 @@ function remove() {
     gap: 1.25rem;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+    .product-picker ~ * {
+        animation: page-fade .2s ease-out;
+    }
+}
+
 fieldset {
     min-width: 0;
 }

@@ -137,8 +137,8 @@
     to { opacity: 1; }
 }
 
-/* Home and manual Impact search */
-.item-search .field {
+/* Home search */
+.hero .item-search .field {
     view-transition-name: search-field;
 }
 

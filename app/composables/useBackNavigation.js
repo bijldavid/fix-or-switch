@@ -21,7 +21,7 @@ export function usePreviousStep({ parentOnly = false } = {}) {
         // A resumed session skips the earlier steps. Replace the current step
         // until we reach the tab that opened it, without creating a back loop.
         if (previousPath === parent.path) return router.back()
-        if (!parentOnly && route.meta.returnTo?.includes(previousPath)) return router.back()
+        if (!parentOnly && route.meta.returnTo && previousPath === route.meta.returnTo) return router.back()
         return navigateTo(parent.fullPath, { replace: true })
     }
 }

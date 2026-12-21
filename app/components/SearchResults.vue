@@ -246,8 +246,8 @@ header {
 }
 
 .item-icon {
-    width: 2rem;
-    height: 2rem;
+    width: 2rem !important;
+    height: 2rem !important;
     padding: .33rem;
     border-radius: .75rem;
     background: var(--neutral-300);

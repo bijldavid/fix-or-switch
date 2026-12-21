@@ -38,33 +38,20 @@ export function pendingSessions(sessions, choices) {
     return sessions.filter(session => !recorded.has(sessionId(session))).slice(0, 3)
 }
 
-function dayLabel(value, now) {
-    const date = dateFormat.format(value)
+export function sessionDateLabel(session, now = new Date()) {
+    if (!session.visitedAt) return 'Eerder'
+    const date = dateFormat.format(new Date(session.visitedAt))
     if (date === dateFormat.format(now)) return 'Vandaag'
     if (date === dateFormat.format(yesterday(now))) return 'Gisteren'
     return date
 }
 
-export function sessionDateLabel(session, now = new Date()) {
-    return session.visitedAt ? dayLabel(new Date(session.visitedAt), now) : 'Eerder'
-}
-
-function groupByDay(entries, labelFor) {
+export function groupSessionsByDate(sessions, now = new Date()) {
     const days = new Map()
-    for (const entry of entries) {
-        const label = labelFor(entry)
+    for (const session of sessions) {
+        const label = sessionDateLabel(session, now)
         if (!days.has(label)) days.set(label, [])
-        days.get(label).push(entry)
+        days.get(label).push(session)
     }
     return days
-}
-
-export function groupSessionsByDate(sessions, now = new Date()) {
-    return groupByDay(sessions, session => sessionDateLabel(session, now))
-}
-
-export function groupChoicesByDate(choices, now = new Date()) {
-    // Sorteer alleen het overzicht. Op Impact blijft de laatst toegevoegde keuze bovenaan staan.
-    const sorted = [...choices].sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))
-    return groupByDay(sorted, ({ date }) => date ? dayLabel(new Date(`${date}T00:00:00`), now) : 'Zonder datum')
 }

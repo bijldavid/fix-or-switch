@@ -17,7 +17,7 @@ import { choicesBySession, sessionId } from '~/data/session-history.js'
 definePageMeta({
     layout: 'breadcrumbs',
     parentPage: 'impact',
-    returnTo: ['/sessies', '/impact/keuzes'],
+    returnTo: '/sessies',
     headerTitle: route => route.query.bewerken ? 'Keuze aanpassen'
         : findItem(route.query.product)?.term ?? 'Keuze toevoegen',
     showFooter: true,

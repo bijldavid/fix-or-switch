@@ -3,7 +3,9 @@
         <Icon :name="getIcon(item)" class="icon" aria-hidden="true" />
         <div>
             <h3>{{ item.term }}</h3>
-            <span v-if="detail" class="detail">{{ detail }}</span>
+            <span v-if="detail || $slots.detail" class="detail">
+                <slot name="detail">{{ detail }}</slot>
+            </span>
             <p>
                 <slot />
             </p>

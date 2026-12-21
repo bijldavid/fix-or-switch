@@ -1,6 +1,6 @@
 <template>
     <main>
-        <ImpactCarousel :choices="choices" />
+        <ImpactCarousel :summary="summary" @change="metric = $event" />
 
         <NuxtLink to="/impact/keuze" class="btn btn-primary">
             Voeg een keuze toe
@@ -27,14 +27,12 @@
             </ul>
         </section>
 
-        <section v-if="choices.length">
-            <HistoryHeading title="Vastgelegde keuzes" to="/impact/keuzes" link-label="Alle keuzes" />
-            <ImpactChoiceList :choices="choices.slice(0, 5)" show-date />
-        </section>
+        <ImpactChoiceList v-if="summary.entries.length" :entries="summary.entries" :metric="metric" />
     </main>
 </template>
 
 <script setup>
+import { summarizeImpact } from '~/data/impact.js'
 import { pendingSessions, sessionDateLabel, sessionId } from '~/data/session-history.js'
 import { sessionChoiceRoute } from '~/utils/navigation.js'
 
@@ -46,6 +44,8 @@ definePageMeta({
 
 const { sessions } = useProviderHistory()
 const { choices, error } = useImpactChoices()
+const metric = ref('choices')
+const summary = computed(() => summarizeImpact(choices.value))
 const suggestions = computed(() => pendingSessions(sessions.value, choices.value))
 </script>
 
@@ -77,7 +77,7 @@ main {
     height: 1.125rem;
 }
 
-h2, .history-heading {
+h2 {
     margin-bottom: .875rem;
 }
 

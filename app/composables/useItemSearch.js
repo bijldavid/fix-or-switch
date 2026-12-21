@@ -1,5 +1,5 @@
-// Home en Impact delen de overgang, het zoekveld en de ruimte boven het mobiele toetsenbord.
-export function useItemSearch(searching = ref(false)) {
+// Home verplaatst het zoekveld via een view transition. Impact past alleen de breedte aan.
+export function useItemSearch(searching = ref(false), { viewTransition = true } = {}) {
     const searchInput = ref(null)
     const query = ref('')
     let requested = searching.value
@@ -42,7 +42,7 @@ export function useItemSearch(searching = ref(false)) {
             window.scrollTo(0, 0)
         }
 
-        if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        if (viewTransition && document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             document.startViewTransition(update)
         } else {
             update()

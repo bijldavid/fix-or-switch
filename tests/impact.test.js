@@ -47,6 +47,48 @@ test('Een duurdere keuze geeft een negatief verschil en herberekenen laat oude w
     assert.equal(summarizeImpact([{ ...repair, term: 'Laptop' }]).money.savedCents, 77075)
 })
 
+test('De uitsplitsing per keuze telt op tot de grafieken, ook voorbij de eerste vijf kaarten', () => {
+    const choices = [
+        loan,
+        { ...loan, paidCents: 7500 },
+        { ...loan, paidCents: null },
+        { ...loan, outcome: 'niet-gekocht', paidCents: null },
+        { ...loan, outcome: 'nieuw' },
+        { ...loan, outcome: 'laten-repareren', paidCents: 7925 },
+    ]
+    const { entries, money, environment } = summarizeImpact(choices)
+    assert.deepEqual(entries.map(entry => entry.choice), choices)
+    assert.deepEqual(entries[0].environment, { newKg: 24, percent: 90, kg: 21.6 })
+    assert.deepEqual(entries[0].money, { newCents: 7500, spentCents: 0, savedCents: 7500 })
+    assert.equal(entries[1].money.savedCents, 0)
+    assert.equal(entries[2].money, undefined)
+    assert.equal(entries[2].environment.kg, 21.6)
+    assert.equal(entries[3].environment.percent, 100)
+    assert.equal(entries[3].money, undefined)
+    assert.equal(entries[4].environment, undefined)
+    assert.equal(entries[4].money, undefined)
+    assert.equal(entries[5].money.savedCents, -425)
+    assert.deepEqual(money, { count: 3, spentCents: 15425, newCents: 22500, savedCents: 7075 })
+    assert.deepEqual(environment, { count: 5, kg: 105.6, km: 528 })
+})
+
+test('Een kaart zonder schatting heeft een reden en krijgt geen verzonnen nulwaarde', () => {
+    const choices = [
+        ...['', 'unknown', 'no'].map(insteadOfNew => ({ ...loan, insteadOfNew })),
+        { ...loan, outcome: 'nieuw' },
+        { ...loan, term: 'Onbekend' },
+        { ...loan, paidCents: null },
+        { ...loan, outcome: 'niet-gekocht', paidCents: null },
+    ]
+    const { entries } = summarizeImpact(choices)
+    assert.equal(entries.length, choices.length)
+    for (const entry of entries) {
+        assert.ok(entry.reason)
+        assert.equal(entry.money, undefined)
+        if (entry.choice.paidCents !== null) assert.equal(entry.environment, undefined)
+    }
+})
+
 test('Alle producten en alternatieven hebben voorbeeldwaarden, een onbekend product niet', () => {
     for (const { id } of impactOptions) {
         if (id === 'nieuw') continue

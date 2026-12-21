@@ -53,20 +53,20 @@
     }
 }
 
-.searching .item-search {
+:is(.searching, .product-picker) .item-search {
     --search-size: var(--h2-size);
 }
 
-.searching .item-search .field {
+:is(.searching, .product-picker) .item-search .field {
     min-height: 2.5rem;
     padding-inline: 1rem;
 }
 
-.searching .item-search .field input[type="search"] {
+:is(.searching, .product-picker) .item-search .field input[type="search"] {
     padding-left: 2.75rem;
 }
 
-.searching .item-search .field input::placeholder {
+:is(.searching, .product-picker) .item-search .field input::placeholder {
     color: var(--neutral-700);
 }
 

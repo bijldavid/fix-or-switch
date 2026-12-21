@@ -3,29 +3,29 @@
         @keydown.left.prevent="move(-1)" @keydown.right.prevent="move(1)">
         <div ref="track" class="slides" tabindex="0" @scroll.passive="updateSlide">
             <section class="slide" :aria-hidden="current !== 0">
-                <h2>{{ titles[0] }}</h2>
-                <ImpactDonut class="chart" :counts="counts" :total="choices.length" />
+                <h2>{{ slides[0].title }}</h2>
+                <ImpactDonut class="chart" :counts="summary.counts" :total="summary.entries.length" />
             </section>
 
             <section class="slide" :aria-hidden="current !== 1">
-                <h2>{{ titles[1] }}</h2>
+                <h2>{{ slides[1].title }}</h2>
                 <div class="estimate">
                     <img src="/images/Milieu-impact.png" alt="" draggable="false">
                     <p class="result">
-                        <strong>{{ environment.count ? number.format(environment.kg) + ' kg CO₂e' : 'Nog geen schatting' }}</strong>
+                        <strong>{{ environment.count ? formatCO2(environment.kg) : 'Nog geen schatting' }}</strong>
                         <span v-if="environment.count">mogelijk vermeden uitstoot</span>
                     </p>
                     <div class="details driving">
                         <Icon name="tabler:car" aria-hidden="true" />
                         <p>Vergelijkbaar met de uitstoot van
-                            <b>{{ environment.count ? number.format(environment.km) : '—' }} km autorijden</b>
+                            <b>{{ environment.count ? environment.km.toLocaleString('nl-NL') : '—' }} km autorijden</b>
                         </p>
                     </div>
                 </div>
             </section>
 
             <section class="slide" :aria-hidden="current !== 2">
-                <h2>{{ titles[2] }}</h2>
+                <h2>{{ slides[2].title }}</h2>
                 <div class="estimate">
                     <img src="/images/financiele-besparing.png" alt="" draggable="false">
                     <p class="result">
@@ -53,21 +53,34 @@
             </section>
         </div>
 
-        <InfoPopover v-if="current === 0" class="legend-toggle" button-class="white-card" label="Legenda van jouw keuzes">
-            <template #icon>
+        <InfoPopover :key="current" class="chart-info" :class="{ 'legend-toggle': current === 0 }"
+            button-class="white-card" :label="slides[current].info">
+            <template v-if="current === 0" #icon>
                 <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
                     <rect v-for="y in [2, 8, 14]" :key="y" x="2" :y="y" width="4" height="4" rx="1"
                         fill="currentColor" stroke="none" />
                     <path d="M9 4h9M9 10h9M9 16h9" stroke="currentColor" stroke-linecap="round" />
                 </svg>
             </template>
-            <ul class="legend" aria-label="Aantal keuzes per categorie">
+            <ul v-if="current === 0" class="legend" aria-label="Aantal keuzes per categorie">
                 <li v-for="option in impactOptions" :key="option.id">
                     <span class="swatch" :style="{ background: option.color }"></span>
                     {{ option.shortLabel }}
-                    <span class="count">{{ counts[option.id] }}</span>
+                    <span class="count">{{ summary.counts[option.id] }}</span>
                 </li>
             </ul>
+            <template v-else>
+                <h3>{{ slides[current].info }}</h3>
+                <p v-if="current === 1">
+                    We nemen per type keuze een vast percentage van de uitstoot bij nieuwkoop.
+                    De cijfers zijn fictief. In de demo staat 1 kg CO₂e voor {{ carKmPerKg }} km autorijden.
+                </p>
+                <p v-else>
+                    We trekken je uitgaven af van de fictieve nieuwprijs.
+                    Een minteken betekent dat je meer betaalde. Zonder bedrag telt de keuze niet mee.
+                </p>
+                <p>We tellen alleen keuzes mee waarbij je anders waarschijnlijk iets nieuws had gekocht.</p>
+            </template>
         </InfoPopover>
 
         <button type="button" class="previous white-card shadow" aria-label="Vorige visualisatie" @click="move(-1)">
@@ -77,27 +90,30 @@
             <Icon name="tabler:arrow-right" aria-hidden="true" />
         </button>
         <div class="pagination">
-            <button v-for="(title, index) in titles" :key="title" type="button" :aria-label="title"
+            <button v-for="({ title }, index) in slides" :key="title" type="button" :aria-label="title"
                 :aria-current="index === current ? 'true' : undefined" @click="showSlide(index)"></button>
         </div>
-        <p class="visually-hidden" role="status">{{ titles[current] }}, {{ current + 1 }} van {{ titles.length }}</p>
+        <p class="visually-hidden" role="status">{{ slides[current].title }}, {{ current + 1 }} van {{ slides.length }}</p>
     </section>
 </template>
 
 <script setup>
-import { formatEuros, impactOptions, summarizeImpact } from '~/data/impact.js'
+import { carKmPerKg, formatCO2, formatEuros, impactOptions } from '~/data/impact.js'
 
 const props = defineProps({
-    choices: { type: Array, required: true },
+    summary: { type: Object, required: true },
 })
-const titles = ['Jouw keuzes', 'Milieu-impact', 'Financiële besparing']
+const emit = defineEmits(['change'])
+const slides = [
+    { metric: 'choices', title: 'Jouw keuzes', info: 'Legenda van jouw keuzes' },
+    { metric: 'environment', title: 'Milieu-impact', info: 'Hoe schatten we de uitstoot?' },
+    { metric: 'money', title: 'Financiële besparing', info: 'Hoe berekenen we je besparing?' },
+]
 const track = ref(null)
 const current = ref(0)
-const number = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 1 })
-const summary = computed(() => summarizeImpact(props.choices))
-const counts = computed(() => summary.value.counts)
-const environment = computed(() => summary.value.environment)
-const money = computed(() => summary.value.money)
+watch(current, index => emit('change', slides[index].metric))
+const environment = computed(() => props.summary.environment)
+const money = computed(() => props.summary.money)
 const comparison = computed(() => {
     const { spentCents, newCents } = money.value
     const largest = Math.max(spentCents, newCents, 1)
@@ -109,7 +125,7 @@ const comparison = computed(() => {
 
 function updateSlide() {
     const { scrollLeft, clientWidth } = track.value
-    current.value = Math.max(0, Math.min(titles.length - 1, Math.round(scrollLeft / clientWidth)))
+    current.value = Math.max(0, Math.min(slides.length - 1, Math.round(scrollLeft / clientWidth)))
 }
 
 function showSlide(index) {
@@ -117,7 +133,7 @@ function showSlide(index) {
 }
 
 function move(delta) {
-    showSlide((current.value + delta + titles.length) % titles.length)
+    showSlide((current.value + delta + slides.length) % slides.length)
 }
 </script>
 
@@ -168,7 +184,7 @@ function move(delta) {
     height: var(--diameter);
 }
 
-.previous, .next, .legend-toggle :deep(button) {
+.previous, .next, .chart-info :deep(button) {
     position: relative;
     width: 2rem;
     height: 2rem;
@@ -192,7 +208,7 @@ function move(delta) {
     justify-self: end;
 }
 
-.previous::before, .next::before, .legend-toggle :deep(button::before) {
+.previous::before, .next::before, .chart-info :deep(button::before) {
     content: "";
     position: absolute;
     inset: -.375rem;
@@ -233,7 +249,7 @@ function move(delta) {
     background: var(--blue);
 }
 
-.legend-toggle {
+.chart-info {
     position: absolute;
     top: var(--heading-height);
     right: 0;
@@ -243,8 +259,21 @@ function move(delta) {
     color: var(--neutral-900);
 }
 
-.legend-toggle :deep([popover]) {
+.chart-info :deep([popover]) {
     max-width: var(--diameter);
+}
+
+@supports (position-area: bottom span-left) {
+    .chart-info :deep([popover]) {
+        /* Centreer de uitleg tussen de pijlen, ook bij een bredere carrousel. */
+        translate: calc(50% - 50cqw) 2px;
+    }
+}
+
+.chart-info p {
+    margin-top: .5rem;
+    color: var(--neutral-700);
+    line-height: 1.4;
 }
 
 .legend {
@@ -317,8 +346,7 @@ function move(delta) {
     height: 2.5rem;
     padding: .5rem;
     border-radius: .75rem;
-    color: var(--blue);
-    background: var(--blue-accent);
+    background: var(--neutral-300);
 }
 
 .driving p {
