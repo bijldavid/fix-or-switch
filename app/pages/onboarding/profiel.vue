@@ -39,13 +39,13 @@ definePageMeta({
 const onboarding = useOnboarding()
 const photoError = ref(false)
 const profilePhotos = [
-    { src: '/images/elektronica-pfp.png', label: 'Koptelefoon' },
-    { src: '/images/muziek-pfp.png', label: 'Gitaar' },
-    { src: '/images/meubels-pfp.png', label: 'Fauteuil' },
-    { src: '/images/gereedschap-pfp.png', label: 'Steeksleutel' },
-    { src: '/images/kleding-pfp.png', label: 'T-shirt' },
-    { src: '/images/keuken-pfp.png', label: 'Blender' },
-    { src: '/images/baby-pfp.png', label: 'Babyfles' },
+    { src: '/images/elektronica-pfp.webp', label: 'Koptelefoon' },
+    { src: '/images/muziek-pfp.webp', label: 'Gitaar' },
+    { src: '/images/meubels-pfp.webp', label: 'Fauteuil' },
+    { src: '/images/gereedschap-pfp.webp', label: 'Steeksleutel' },
+    { src: '/images/kleding-pfp.webp', label: 'T-shirt' },
+    { src: '/images/keuken-pfp.webp', label: 'Blender' },
+    { src: '/images/baby-pfp.webp', label: 'Babyfles' },
 ]
 const photos = computed(() => {
     const src = onboarding.value.customPhoto

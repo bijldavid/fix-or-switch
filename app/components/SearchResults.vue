@@ -4,7 +4,7 @@
             <button v-for="category in categories" :key="category.id" type="button"
                 :aria-pressed="selectedCategory === category"
                 @click="toggleCategory(category, $event)">
-                <img :src="`/images/${category.id}.png`" alt="">
+                <img :src="`/images/${category.id}.webp`" alt="">
                 {{ category.label }}
             </button>
         </div>

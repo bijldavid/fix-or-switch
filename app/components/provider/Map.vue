@@ -160,7 +160,7 @@ function createProviderPopupContent({ provider, flow, active, to }) {
     arrow.className = 'repair-map-popup-arrow'
     if (!active) arrow.textContent = `Ga naar ${flow.title}`
     const arrowImage = document.createElement('img')
-    arrowImage.src = '/images/blue-arrow-right.png'
+    arrowImage.src = '/images/blue-arrow-right.webp'
     arrowImage.alt = ''
     arrow.append(arrowImage)
     link.append(arrow)

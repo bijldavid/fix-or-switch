@@ -108,7 +108,6 @@ main form {
     flex-direction: column;
     gap: 1.5rem;
     padding-bottom: 1.5rem;
-    margin-bottom: var(--keyboard-space, 0px);
 }
 
 /* Houd de suggesties boven de vaste knop bij het laatste veld. */

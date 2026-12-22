@@ -1,13 +1,13 @@
 <template>
     <main>
         <header>
-            <img src="/images/fixorswitch-logo-white.png" alt="Fix or Switch">
+            <img src="/images/fixorswitch-logo-white.webp" alt="Fix or Switch">
         </header>
 
         <div class="image-container">
-            <img class="waterkoker" src="/images/koker-frame.png" alt="">
-            <img class="lamp" src="/images/Lamp-frame.png" alt="">
-            <img class="koffie" src="/images/koffie-frame.png" alt="">
+            <img class="waterkoker" src="/images/koker-frame.webp" alt="">
+            <img class="lamp" src="/images/Lamp-frame.webp" alt="">
+            <img class="koffie" src="/images/koffie-frame.webp" alt="">
         </div>
 
         <footer>
@@ -194,14 +194,14 @@ main footer nav .btn::after {
     right: .875rem;
     width: 1rem;
     height: 1rem;
-    background-image: url('/images/arrow-right.png');
+    background-image: url('/images/arrow-right.webp');
     background-size: 80%;
     background-position: center;
     background-repeat: no-repeat;
 }
 
 main footer nav .btn-inverted::after {
-    background-image: url('/images/blue-arrow-right.png');
+    background-image: url('/images/blue-arrow-right.webp');
 }
 </style>
 

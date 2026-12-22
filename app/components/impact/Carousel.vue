@@ -8,7 +8,7 @@
                 <ImpactDonut v-if="slide.metric === 'choices'" class="chart"
                     :counts="summary.counts" :total="summary.entries.length" />
                 <div v-else-if="slide.metric === 'environment'" class="estimate">
-                    <img src="/images/Milieu-impact.png" alt="" draggable="false">
+                    <img src="/images/Milieu-impact.webp" alt="" draggable="false">
                     <p class="result">
                         <strong>{{ environment.count ? formatCO2(environment.kg) : 'Nog geen schatting' }}</strong>
                         <span v-if="environment.count">mogelijk vermeden uitstoot</span>
@@ -21,7 +21,7 @@
                     </div>
                 </div>
                 <div v-else class="estimate">
-                    <img src="/images/financiele-besparing.png" alt="" draggable="false">
+                    <img src="/images/financiele-besparing.webp" alt="" draggable="false">
                     <p class="result">
                         <strong>{{ money.count ? formatEuros(Math.abs(money.savedCents)) : 'Nog geen schatting' }}</strong>
                         <span v-if="money.count">

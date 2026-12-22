@@ -25,7 +25,7 @@
 
 ## Afbeeldingen van aanbieders
 
-Vul `logo` en eventueel `banner` in met een pad vanaf `public`, zoals `/images/Peerby.png`. Zonder logo gebruikt de kaart de initialen. Zet bij een licht logo `logoBorder: true` naast `logo` voor een rand van 1 px in `var(--neutral-400)`. De rand verschijnt in het aanbod, in de pop-up op de kaart en op de detailpagina van een app.
+Vul `logo` en eventueel `banner` in met een pad vanaf `public`, zoals `/images/Peerby.webp`. Zonder logo gebruikt de kaart de initialen. Zet bij een licht logo `logoBorder: true` naast `logo` voor een rand van 1 px in `var(--neutral-400)`. De rand verschijnt in het aanbod, in de pop-up op de kaart en op de detailpagina van een app.
 
 ## Voorstel voor uitbreiding
 

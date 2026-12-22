@@ -6,8 +6,8 @@
         </NuxtLink>
 
         <section class="hero">
-            <img src="/images/blue-noise.png" alt="banner background" class="banner-bg">
-            <img src="/images/floating-items-fs.png" alt="floating-items-fs" class="floating-items">
+            <img src="/images/blue-noise.webp" alt="banner background" class="banner-bg">
+            <img src="/images/floating-items-fs.webp" alt="floating-items-fs" class="floating-items">
             <span class="gradient"></span>
             <div class="island">
                 <h1>

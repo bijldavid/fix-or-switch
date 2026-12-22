@@ -7,6 +7,7 @@ Stand op 22 december 2026. Fix or Switch is een Nederlandstalig mobiel prototype
 | Vraag | Document |
 | --- | --- |
 | Welke keuzes leiden naar welk scherm? | [Gebruikersroutes en alle ontwerpnummers](docs/USER_FLOWS.md) |
+| Wat moet de gebruiker invullen en hoe berekent Impact de resultaten? | [Werking van Impact met rekenvoorbeeld](docs/IMPACT.md) |
 | Wat kunnen de vijf flows delen? | [Gedeelde componenten](docs/COMPONENTS.md) |
 | Waar horen gegevens, filters en sessiestatus thuis? | [Gegevensmodel](docs/DATA_STRUCTURE.md) |
 | In welke volgorde kunnen we verbouwen en wat moet blijven werken? | [Stappen en controles](docs/ROADMAP.md) |
@@ -23,7 +24,7 @@ Stand op 22 december 2026. Fix or Switch is een Nederlandstalig mobiel prototype
 | `/impact` | Drie swipebare visualisaties en maximaal drie sessiesuggesties. De vijf recentste keuzes tonen de uitkomst, vermeden uitstoot of besparing van de actieve slide. ‘Meer tonen’ klapt de rest uit. Open een kaart om de keuze te wijzigen of te verwijderen. De totalen gebruiken ook de ingeklapte keuzes. |
 | `/impact/keuze` | Hetzelfde formulier voor toevoegen, aanpassen en verwijderen. Een sessie vult het bewerkbare veld ‘Merk of model’ alvast in. Bij handmatige invoer geeft alleen dit veld [productsuggesties](app/data/product-models.js). |
 | `/profiel` | Bereikbaar via de avatar rechtsboven op Home. Terugknop, demomelding en footer. Favoriete aanbieders vind je via het filter op Sessies. |
-| `/situatie` | Situatie en gebruiksfrequentie zijn verplicht. Bij een defect komen merk/model en schade in beeld. Alleen het actieve tekstveld toont [suggesties](app/data/situation-suggestions.js), boven het schermtoetsenbord of direct onder het veld. |
+| `/situatie` | Situatie en gebruiksfrequentie zijn verplicht. Bij een defect komen merk/model en schade in beeld. Alleen het actieve tekstveld toont een horizontaal scrollbare rij [suggesties](app/data/situation-suggestions.js) direct onder het veld. |
 | `/suggesties` | Vijf opties bij een defect en drie bij vervangen of nog geen bezit. Bij teruggaan verschijnen de opties direct. |
 | `/zelf-repareren` | Vul zo nodig merk of model en defect aan. Filter zes externe bronnen op type en moeilijkheid. De accumelding verschijnt bij de eerste weergave van de lijst na elke refresh. |
 | `/laten-repareren` | Kaart en lijst met zes reparateurs, filters, selectie, popup en drie standen van het resultatenpaneel. |

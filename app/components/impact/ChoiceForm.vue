@@ -155,7 +155,6 @@ function remove() {
     flex-direction: column;
     flex: 1;
     gap: 1.25rem;
-    margin-bottom: var(--keyboard-space, 0px);
 }
 
 @media (prefers-reduced-motion: no-preference) {

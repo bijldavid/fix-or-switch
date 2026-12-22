@@ -7,7 +7,7 @@ test('Elke zoekcategorie heeft een afbeelding en bevat producten', () => {
     const ids = new Set(categories.map(category => category.id))
     assert.equal(ids.size, categories.length)
     for (const { id } of categories) {
-        assert.ok(existsSync(new URL(`../public/images/${id}.png`, import.meta.url)), id)
+        assert.ok(existsSync(new URL(`../public/images/${id}.webp`, import.meta.url)), id)
         assert.ok(items.some(item => item.category === id), id)
     }
     for (const item of items) {

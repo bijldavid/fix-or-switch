@@ -10,7 +10,7 @@
             </legend>
             <label v-for="option in options" :key="option" class="radio-card shadow"
                 :class="{ 'white-card': !onboarding.preferences.includes(option) }">
-                <img :src="`/images/${option}.png`" width="1158" height="464" alt="" draggable="false">
+                <img :src="`/images/${option}.webp`" width="1158" height="464" alt="" draggable="false">
                 <span class="caption">
                     <input v-model="onboarding.preferences" type="checkbox" name="preferences" :value="option"
                         :disabled="atLimit && !onboarding.preferences.includes(option)" data-press-label>

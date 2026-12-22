@@ -28,7 +28,7 @@ export const homeRepairOptions = [
         type: 'Video',
         difficulty: 'Makkelijk',
         href: 'https://www.youtube.com/watch?v=a_FpO8hns8E',
-        image: '/images/Artikel 1.png',
+        image: '/images/Artikel 1.webp',
         icon: 'tabler:battery-charging',
     },
     {
@@ -39,7 +39,7 @@ export const homeRepairOptions = [
         type: 'Handleiding',
         difficulty: 'Makkelijk',
         href: 'https://www.bosch-diy.com/nl/nl/p/easydrill-18v-40-06039d8002',
-        image: '/images/Artikel 2.png',
+        image: '/images/Artikel 2.webp',
         icon: cordlessDrillIcon,
     },
     {

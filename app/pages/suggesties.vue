@@ -30,7 +30,7 @@
             <ul class="suggestions-list" v-else>
                 <li v-if="situationIsBroken">
                     <NuxtLink :to="professionalRepairFlow.startPath" class="white-card shadow">
-                        <img src="/images/Laten repareren.png" alt="">
+                        <img src="/images/Laten repareren.webp" alt="">
                         <div>
                             <h3>{{ professionalRepairFlow.title }}</h3>
                             <p>Laat jouw {{ product }} nakijken of herstellen</p>
@@ -44,7 +44,7 @@
                 </li>
                 <li>
                     <NuxtLink :to="lendingFlow.startPath" class="white-card shadow">
-                        <img src="/images/huren.png" alt="">
+                        <img src="/images/huren.webp" alt="">
                         <div>
                             <h3>{{ lendingFlow.title }}</h3>
                             <p>Handig als je hem maar af en toe nodig hebt</p>
@@ -59,7 +59,7 @@
                 </li>
                 <li v-if="situationIsBroken">
                     <NuxtLink :to="homeRepairFlow.startPath" class="white-card shadow">
-                        <img src="/images/Zelf repareren.png" alt="">
+                        <img src="/images/Zelf repareren.webp" alt="">
                         <div>
                             <h3>{{ homeRepairFlow.title }}</h3>
                             <p>Volg een do-it-yourself stappenplan</p>
@@ -72,7 +72,7 @@
                 </li>
                 <li>
                     <NuxtLink :to="secondhandFlow.startPath" class="white-card shadow">
-                        <img src="/images/Tweedehands.png" alt="">
+                        <img src="/images/Tweedehands.webp" alt="">
                         <div>
                             <h3>{{ secondhandFlow.title }}</h3>
                             <p>Kijk of een gebruikt alternatief past</p>
@@ -86,7 +86,7 @@
                 </li>
                 <li>
                     <NuxtLink :to="newFlow.startPath" class="white-card shadow">
-                        <img src="/images/Nieuew.png" alt="">
+                        <img src="/images/Nieuew.webp" alt="">
                         <div>
                             <h3>{{ newFlow.title }}</h3>
                             <p>Als repareren of lenen niet past</p>
