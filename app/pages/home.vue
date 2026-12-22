@@ -1,8 +1,7 @@
 <template>
     <main class="home" :class="{ searching }">
         <NuxtLink v-if="!searching" to="/profiel" class="profile-link white-card shadow" aria-label="Profiel">
-            <img v-if="onboarding.photo" :src="onboarding.photo" alt="">
-            <Icon v-else name="tabler:user" aria-hidden="true" />
+            <Icon name="tabler:user" aria-hidden="true" />
         </NuxtLink>
 
         <section class="hero">
@@ -66,7 +65,6 @@
 
 <script setup>
 const titleArcId = useId()
-const onboarding = useOnboarding()
 const { searchInput, query, searching, setSearching } = useItemSearch()
 let searchTriggerPointer
 let searchTriggerTapEligible = false
@@ -157,13 +155,6 @@ main > section {
     background: var(--neutral-100);
     color: var(--neutral-900);
     font-size: 1.25rem;
-}
-
-.profile-link img {
-    width: 100%;
-    height: 100%;
-    border-radius: inherit;
-    object-fit: cover;
 }
 
 @media (max-width: 600px) {

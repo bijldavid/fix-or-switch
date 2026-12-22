@@ -6,7 +6,7 @@
             <span v-if="detail || $slots.detail" class="detail">
                 <slot name="detail">{{ detail }}</slot>
             </span>
-            <p>
+            <p class="sub-text">
                 <slot />
             </p>
         </div>
@@ -65,6 +65,10 @@ defineProps({
 
 .session-card p {
     width: 100%;
+}
+
+.session-card .sub-text {
+    line-height: 1.4;
 }
 
 .session-card .icon {
