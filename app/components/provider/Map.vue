@@ -1,5 +1,5 @@
 <template>
-    <div class="repair-map">
+    <div ref="viewport" class="repair-map">
         <div ref="mapElement" class="map-canvas" :class="{ 'map-canvas--ready': ready }"
             :aria-label="label + ' en locaties uit andere categorieën'" @keydown.esc="dismissPopup"></div>
         <button v-if="ready" type="button" class="map-reset white-card shadow" aria-label="Terug naar het kaartoverzicht"
@@ -25,6 +25,7 @@ const props = defineProps({
 const emit = defineEmits(['select', 'clear'])
 
 const route = useRoute()
+const viewport = ref(null)
 const mapElement = ref(null)
 const ready = ref(false)
 const unavailable = ref(false)
@@ -35,23 +36,21 @@ let map
 let bounds
 let pendingSelection
 let activePopup
-let mainElement
+let optionsPanel
 let selectionFrame = null
 
 function animateSelection() {
     const selection = pendingSelection
     if (!selection) return
 
-    map.resize()
-
     // Keep the pan in sync with the panel without skipping ahead on a second tap.
-    const resize = mainElement.getAnimations().find(animation => animation.transitionProperty === 'grid-template-rows')
+    const resize = optionsPanel.getAnimations().find(animation => animation.transitionProperty === 'height')
     const progress = Math.min((performance.now() - selection.startedAt) / selection.duration, 1)
     const panProgress = 1 - (1 - progress) ** 3
     const easedProgress = Math.min(resize?.effect.getComputedTiming().progress ?? 1, panProgress)
 
     // On short maps leave room for the ticket and popup above the pin, and the panel below it.
-    const height = mapElement.value.clientHeight
+    const height = viewport.value.clientHeight
     const minY = selection.startY + (160 - selection.startY) * easedProgress
     const offsetY = Math.max(0, Math.min(minY, height - 48) - height / 2)
     map.easeTo({
@@ -77,8 +76,8 @@ function animateSelection() {
     selectionFrame = requestAnimationFrame(animateSelection)
 }
 
-function getMainTransitionDuration() {
-    const duration = getComputedStyle(mainElement).transitionDuration.split(',')[0].trim()
+function getPanelTransitionDuration() {
+    const duration = getComputedStyle(optionsPanel).transitionDuration.split(',')[0].trim()
     const value = Number.parseFloat(duration)
     return duration.endsWith('ms') ? value : value * 1000
 }
@@ -195,7 +194,9 @@ function resetView() {
     clearSelection()
     // The ticket covers 32px more than the list. Don't squeeze all pins together
     // when the map is still expanding on a short screen.
-    const padding = Math.min(48, Math.max(0, (mapElement.value.clientHeight - 180) / 2))
+    const height = viewport.value.clientHeight
+    const clipped = Math.max(0, (mapElement.value.clientHeight - height) / 2)
+    const padding = clipped + Math.min(48, Math.max(0, (height - 180) / 2))
     map.fitBounds(bounds, {
         // Leave the top-left reset button clear even on a 320px-wide screen.
         padding: { top: padding + 32, bottom: padding, left: 54, right: 24 },
@@ -211,11 +212,11 @@ function centerOnProvider({ provider, active, dot, popup }) {
     pendingSelection = {
         target: { lng, lat },
         start: map.getCenter(),
-        startY: mapElement.value.clientHeight / 2,
+        startY: viewport.value.clientHeight / 2,
         dot,
         popup,
         startedAt: performance.now(),
-        duration: Math.max(1, getMainTransitionDuration()),
+        duration: Math.max(1, getPanelTransitionDuration()),
     }
     emit('select', active ? provider.id : null)
     selectionFrame = requestAnimationFrame(animateSelection)
@@ -237,7 +238,7 @@ onMounted(async () => {
         const { Map, Marker, Popup, LngLatBounds } = await import('maplibre-gl')
         if (!mapElement.value) return
 
-        mainElement = mapElement.value.closest('main')
+        optionsPanel = viewport.value.closest('main').querySelector('.options')
 
         map = new Map({
             container: mapElement.value,
@@ -311,7 +312,7 @@ onBeforeUnmount(() => {
 
 onUnmounted(async () => {
     // Vue unmounts before the outgoing page has finished sliding off screen.
-    const leaving = mainElement?.closest('[class*="-leave-active"]')
+    const leaving = optionsPanel?.closest('[class*="-leave-active"]')
     if (leaving) await Promise.allSettled(leaving.getAnimations().map(animation => animation.finished))
     map?.remove()
 })
@@ -325,8 +326,11 @@ onUnmounted(async () => {
 }
 
 .map-canvas {
+    /* Keep MapLibre's drawing buffer stable while the viewport reveals more of the map. */
     position: absolute;
-    inset: 0;
+    inset: 50% 0 auto;
+    height: calc(100cqh - var(--collapsed-height) + var(--map-overlap));
+    translate: 0 -50%;
     opacity: 0;
     transition: opacity .2s ease;
     overflow: hidden;
@@ -395,7 +399,7 @@ onUnmounted(async () => {
     inset: 8px;
     border-radius: 50%;
     background: var(--blue);
-    opacity: .5;
+    opacity: .75;
     box-shadow: 0 1px 4px rgb(0 0 0 / 25%);
 }
 

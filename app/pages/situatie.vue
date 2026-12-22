@@ -14,19 +14,12 @@
                     </div>
                 </fieldset>
 
-                <fieldset v-if="situatie === 'optie0'">
-                    <legend class="visually-hidden">Merk</legend>
-                    <label for="merk">Merk of model <span>Optioneel</span></label>
-                    <textarea id="merk" name="merk" rows="3" placeholder="Vul het merk of model in"
-                        v-model="merk"></textarea>
-                </fieldset>
-
-                <fieldset v-if="situatie === 'optie0'">
-                    <legend class="visually-hidden">Stuk</legend>
-                    <label for="stuk">Wat is er stuk? <span>Optioneel</span></label>
-                    <textarea id="stuk" name="stuk" rows="3" placeholder="Beschrijf wat er misgaat"
-                        v-model="stuk"></textarea>
-                </fieldset>
+                <template v-if="situatie === 'optie0'">
+                    <SituationField id="merk" v-model="merk" label="Merk of model"
+                        placeholder="Vul het merk of model in" :options="models" />
+                    <SituationField id="stuk" v-model="stuk" label="Wat is er stuk?"
+                        placeholder="Beschrijf wat er misgaat" :options="problems" />
+                </template>
 
                 <span class="hr"></span>
 
@@ -44,12 +37,8 @@
 
                 <span class="hr"></span>
 
-                <fieldset>
-                    <legend class="visually-hidden">Overig</legend>
-                    <label for="overig">Overig <span>Optioneel</span></label>
-                    <textarea id="overig" name="overig" rows="3" placeholder="Geef extra informatie"
-                        v-model="overig"></textarea>
-                </fieldset>
+                <SituationField id="overig" v-model="overig" label="Overig"
+                    placeholder="Geef extra informatie" :options="extras" />
             </form>
         </main>
 
@@ -62,6 +51,7 @@
 
 <script setup>
 import { sessionDataKeys } from '~/composables/useSessionStorage'
+import { extraSuggestions, models, problems } from '~/data/situation-suggestions.js'
 
 const { product, situationLabels } = useSelectedItem()
 const situatie = useSessionStorage(sessionDataKeys.situation)
@@ -69,6 +59,7 @@ const frequentie = useSessionStorage(sessionDataKeys.frequency)
 const merk = useSessionStorage(sessionDataKeys.brand)
 const stuk = useSessionStorage(sessionDataKeys.damage)
 const overig = useSessionStorage(sessionDataKeys.other)
+const extras = computed(() => extraSuggestions(situatie.value))
 const canSubmit = computed(() => situatie.value !== '' && frequentie.value !== '')
 
 function showSuggestions() {
@@ -119,7 +110,7 @@ main form {
     padding-bottom: 1.5rem;
 }
 
-main form fieldset label {
+main form :deep(fieldset label) {
     display: flex;
     align-items: center;
     width: 100%;
@@ -130,58 +121,13 @@ main form fieldset label {
     line-height: 1.15em;
 }
 
-main form fieldset label span {
+main form :deep(fieldset label span) {
     font-family: cal-sans-ui, sans-serif;
     font-size: var(--small-text);
     font-weight: 400;
     color: var(--neutral-600);
     margin-left: auto;
 }
-
-/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
-/* TEXT AREA                                           */
-/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
-
-main fieldset textarea {
-    font-family: cal-sans-ui, sans-serif;
-    font-size: var(--h3-size);
-    font-weight: 400;
-    line-height: 1.5em;
-
-    display: block;
-    width: 100%;
-    min-height: 6rem;
-    margin-top: .5rem;
-    padding: .875rem;
-    border-radius: .875rem;
-    background: var(--neutral-400);
-    color: var(--neutral-900);
-    resize: vertical;
-}
-
-@supports (-webkit-touch-callout: none) {
-    main fieldset textarea {
-        font-size: 16px;
-    }
-}
-
-main fieldset textarea::placeholder {
-    font-size: var(--h3-size);
-}
-
-main fieldset textarea::placeholder {
-    color: var(--neutral-700);
-}
-
-/* main fieldset textarea:focus-visible {
-    outline: 2px dashed var(--blue);
-    outline-offset: 2px;
-}
-
-main fieldset .select-field select:open {
-    outline: 2px dashed var(--blue);
-    outline-offset: 2px;
-} */
 
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - */
 /* BUTOON                                              */
