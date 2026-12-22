@@ -63,15 +63,16 @@
                     </ul>
                     <template v-else>
                         <h3>{{ slide.info }}</h3>
+                        <p>We vergelijken je keuzes altijd met nieuw kopen. De cijfers zijn fictief.</p>
                         <p v-if="slide.metric === 'environment'">
-                            We nemen per type keuze een vast percentage van de uitstoot bij nieuwkoop.
-                            De cijfers zijn fictief. In de demo staat 1 kg CO₂e voor {{ carKmPerKg }} km autorijden.
+                            Per type keuze schatten we welk deel van de uitstoot je bespaart.
+                            In deze demo staat 1 kg CO₂e voor {{ carKmPerKg }} km autorijden.
                         </p>
                         <p v-else>
-                            We trekken je uitgaven af van de fictieve nieuwprijs.
-                            Een minteken betekent dat je meer betaalde. Zonder bedrag telt de keuze niet mee.
+                            We gebruiken de nieuwprijs van het merk of model als we die kennen.
+                            Anders gebruiken we een gemiddelde voor het product.
+                            We trekken het betaalde bedrag ervan af. Zonder bedrag telt de keuze niet mee.
                         </p>
-                        <p>We tellen alleen keuzes mee waarbij je anders waarschijnlijk iets nieuws had gekocht.</p>
                     </template>
                 </InfoPopover>
             </section>

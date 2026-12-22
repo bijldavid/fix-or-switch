@@ -1,5 +1,6 @@
 import { professionalRepairFlow, homeRepairFlow, lendingFlow, secondhandFlow, newFlow } from './provider-flows.js'
 import { findItem } from './search-items.js'
+import { modelPrice } from './product-models.js'
 
 const notPurchased = { id: 'niet-gekocht', title: 'Niet gekocht' }
 
@@ -80,10 +81,8 @@ const avoidedShare = {
 export const carKmPerKg = 5
 
 function estimateChoice(choice) {
-    const { term, outcome, insteadOfNew, paidCents } = choice
+    const { term, outcome, brand, paidCents } = choice
     if (outcome === newFlow.id) return { choice, reason: 'Nieuw gekocht' }
-    if (insteadOfNew === 'no') return { choice, reason: 'Geen nieuwe aankoop gepland' }
-    if (insteadOfNew !== 'yes') return { choice, reason: 'Nieuwe aankoop onzeker' }
 
     const item = findItem(term)
     const example = item && (productExamples[term] ?? categoryExamples[item.category])
@@ -102,7 +101,7 @@ function estimateChoice(choice) {
         return { choice, environment, reason: 'Geen bedrag ingevuld' }
     }
 
-    const newCents = example.price * 100
+    const newCents = (modelPrice(term, brand) ?? example.price) * 100
     return {
         choice, environment,
         money: { newCents, spentCents: paidCents, savedCents: newCents - paidCents },

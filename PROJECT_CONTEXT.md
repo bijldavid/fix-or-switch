@@ -1,6 +1,6 @@
 # Fix or Switch
 
-Stand op 20 december 2026. Fix or Switch is een Nederlandstalig mobiel prototype voor een CMD-afstudeerproject met CirCollab. Het helpt mensen afwegen of ze een product kunnen repareren, lenen of tweedehands kopen voordat ze nieuw kopen. In Impact kunnen ze achteraf vastleggen wat ze hebben gedaan.
+Stand op 22 december 2026. Fix or Switch is een Nederlandstalig mobiel prototype voor een CMD-afstudeerproject met CirCollab. Het helpt mensen afwegen of ze een product kunnen repareren, lenen of tweedehands kopen voordat ze nieuw kopen. In Impact kunnen ze achteraf vastleggen wat ze hebben gedaan.
 
 **De werkende app is het uitgangspunt voor bestaand gedrag en vormgeving.** De ontwerpen in `design/` laten de gebruikerskeuzes en schermvarianten zien. Sommige ontwerpen zijn ouder dan de code. Vooral het opnieuw gemaakte scherm 040 is een globale referentie. Neem afwijkende teksten, cijfers, iconen en knoppen daaruit niet automatisch over.
 
@@ -21,9 +21,9 @@ Stand op 20 december 2026. Fix or Switch is een Nederlandstalig mobiel prototype
 | `/home` | Home, zoeken op naam of via categorieën, zoekgeschiedenis, eerdere bezoeken en tellers. Elke nieuwe sessie start de uitgewerkte casus **Boormachine**. |
 | `/sessies` | Vorige sessies met filters voor type en favorieten. Bovenaan de kaart open je de aanbieder, onderaan voeg je de uitkomst toe aan Impact of pas je die aan. Home toont de twee recentste bezoeken zonder die extra rij. |
 | `/impact` | Drie swipebare visualisaties en maximaal drie sessiesuggesties. De vijf recentste keuzes tonen de uitkomst, vermeden uitstoot of besparing van de actieve slide. ‘Meer tonen’ klapt de rest uit. Open een kaart om de keuze te wijzigen of te verwijderen. De totalen gebruiken ook de ingeklapte keuzes. |
-| `/impact/keuze` | Hetzelfde formulier voor handmatig toevoegen, toevoegen vanuit een sessie en aanpassen of verwijderen van een eerdere keuze. |
+| `/impact/keuze` | Hetzelfde formulier voor toevoegen, aanpassen en verwijderen. Een sessie vult het bewerkbare veld ‘Merk of model’ alvast in. Bij handmatige invoer geeft alleen dit veld [productsuggesties](app/data/product-models.js). |
 | `/profiel` | Bereikbaar via de avatar rechtsboven op Home. Terugknop, demomelding en footer. Favoriete aanbieders vind je via het filter op Sessies. |
-| `/situatie` | Situatie en gebruiksfrequentie zijn verplicht. De optionele tekstvelden tonen [suggesties](app/data/situation-suggestions.js) die meefilteren tijdens het typen. Bij een defect komen merk/model en schade in beeld. |
+| `/situatie` | Situatie en gebruiksfrequentie zijn verplicht. Bij een defect komen merk/model en schade in beeld. Alleen het actieve tekstveld toont [suggesties](app/data/situation-suggestions.js), boven het schermtoetsenbord of direct onder het veld. |
 | `/suggesties` | Vijf opties bij een defect en drie bij vervangen of nog geen bezit. Bij teruggaan verschijnen de opties direct. |
 | `/zelf-repareren` | Vul zo nodig merk of model en defect aan. Filter zes externe bronnen op type en moeilijkheid. De accumelding verschijnt bij de eerste weergave van de lijst na elke refresh. |
 | `/laten-repareren` | Kaart en lijst met zes reparateurs, filters, selectie, popup en drie standen van het resultatenpaneel. |

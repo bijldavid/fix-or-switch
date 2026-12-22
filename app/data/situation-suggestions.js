@@ -1,5 +1,8 @@
+import { prototypeItem } from './search-items.js'
+import { modelSuggestions } from './product-models.js'
+
 // Voorbeelden voor de boormachine uit het prototype.
-export const models = ['Bosch EasyDrill 18V-40', 'Makita', 'DeWalt', 'Parkside', 'Black+Decker', 'Einhell']
+export const models = modelSuggestions(prototypeItem.term)
 
 export const problems = [
     'De accu laadt niet op',

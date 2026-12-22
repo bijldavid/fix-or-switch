@@ -38,12 +38,13 @@ export function useImpactChoices() {
 
     function saveChoice(values, initial, session) {
         if (initial) {
-            return store(choices.value.map(choice => choice.id === initial.id ? { ...choice, ...values } : choice))
+            return store(choices.value.map(choice => choice.id === initial.id
+                ? { ...values, id: choice.id, session: choice.session } : choice))
         }
 
         // Bewaar de bekeken optie apart van de uitkomst, ook als het bezoek later uit de demo verdwijnt.
         const source = session && {
-            flow: session.flow, id: session.id, term: session.term, visitedAt: session.visitedAt,
+            flow: session.flow, id: session.id, term: session.term, visitedAt: session.visitedAt, brand: session.brand,
         }
         const id = crypto.randomUUID?.() ?? String(Date.now())
         return store([{ ...values, id, session: source }, ...choices.value])

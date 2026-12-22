@@ -1,6 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { extraSuggestions, matchingSuggestions, models, problems } from '../app/data/situation-suggestions.js'
+import { modelSuggestions } from '../app/data/product-models.js'
+import { items } from '../app/data/search-items.js'
+
+test('De merksuggesties volgen het gekozen product en werken voor de hele catalogus', () => {
+    assert.deepEqual(modelSuggestions('Boormachine'), models)
+    assert.ok(modelSuggestions('Laptop').includes('Apple MacBook Air'))
+    assert.ok(!modelSuggestions('Laptop').includes('Makita'))
+    for (const { term } of items) assert.ok(modelSuggestions(term).length > 0)
+})
 
 test('Suggesties filteren op delen van een merk, model of klacht, ongeacht hoofdletters en woordvolgorde', () => {
     assert.deepEqual(matchingSuggestions(models, '   '), models)

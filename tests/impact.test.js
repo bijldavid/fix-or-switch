@@ -1,9 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { formatEuros, impactOptions, summarizeImpact } from '../app/data/impact.js'
+import { modelPrice } from '../app/data/product-models.js'
 import { items } from '../app/data/search-items.js'
 
-const loan = { term: 'Boormachine', outcome: 'lenen-huren', insteadOfNew: 'yes', paidCents: 0 }
+const loan = { term: 'Boormachine', outcome: 'lenen-huren', paidCents: 0 }
 
 test('De europrijs toont nul en centen, maar laat een ontbrekend bedrag leeg', () => {
     assert.equal(formatEuros(null), '')
@@ -11,11 +12,11 @@ test('De europrijs toont nul en centen, maar laat een ontbrekend bedrag leeg', (
     assert.match(formatEuros(1295), /^€\s12,95$/)
 })
 
-test('De legenda begint leeg en telt alle keuzes, ook zonder vermeden aankoop', () => {
+test('De legenda telt alle keuzes en de vergelijking met nieuw vereist geen aankoopintentie', () => {
     const empty = summarizeImpact([])
     assert.deepEqual(Object.values(empty.counts), [0, 0, 0, 0, 0, 0])
     const choices = [
-        { ...loan, insteadOfNew: '' },
+        loan,
         { ...loan, insteadOfNew: 'unknown' },
         { ...loan, outcome: 'zelf-repareren', insteadOfNew: 'no' },
         { ...loan, outcome: 'nieuw' },
@@ -24,8 +25,28 @@ test('De legenda begint leeg en telt alle keuzes, ook zonder vermeden aankoop', 
     assert.deepEqual(counts, {
         'laten-repareren': 0, 'zelf-repareren': 1, 'lenen-huren': 2, tweedehands: 0, nieuw: 1, 'niet-gekocht': 0,
     })
-    assert.deepEqual(environment, empty.environment)
-    assert.deepEqual(money, empty.money)
+    assert.deepEqual(environment, { count: 3, kg: 62.4, km: 312 })
+    assert.deepEqual(money, { count: 3, spentCents: 0, newCents: 22500, savedCents: 22500 })
+})
+
+test('Een bekend merk of model verfijnt de prijs alleen bij het passende product', () => {
+    assert.equal(modelPrice('Boormachine', 'EasyDrill'), 109)
+    assert.equal(modelPrice('Laptop', 'IdeaPad'), 599)
+    assert.equal(modelPrice('Lego', 'LEGO Technic'), 69)
+    assert.equal(modelPrice('Lego', 'LEGO'), undefined)
+    const choices = [
+        { ...loan, brand: 'Bosch EasyDrill' },
+        { ...loan, brand: '  bosch easydrill 18V-40 ' },
+        { ...loan, brand: 'Makita', paidCents: 6000 },
+        { ...loan, brand: 'Anders' },
+        { ...loan, term: 'Laptop', brand: 'Makita' },
+        { ...loan, term: 'Laptop', brand: 'Lenovo' },
+    ]
+    const { entries, money } = summarizeImpact(choices)
+    assert.deepEqual(entries.map(entry => entry.money.newCents), [10900, 10900, 12900, 7500, 85000, 59900])
+    assert.equal(entries[2].money.savedCents, 6900)
+    assert.equal(money.savedCents, 181100)
+    assert.equal(entries[1].environment.kg, entries[3].environment.kg)
 })
 
 test('Gratis lenen telt financieel mee, een ontbrekende prijs en niet kopen niet', () => {
@@ -74,7 +95,6 @@ test('De uitsplitsing per keuze telt op tot de grafieken, ook voorbij de eerste 
 
 test('Een kaart zonder schatting heeft een reden en krijgt geen verzonnen nulwaarde', () => {
     const choices = [
-        ...['', 'unknown', 'no'].map(insteadOfNew => ({ ...loan, insteadOfNew })),
         { ...loan, outcome: 'nieuw' },
         { ...loan, term: 'Onbekend' },
         { ...loan, paidCents: null },
