@@ -65,6 +65,8 @@ const panel = ref(null)
 const providerList = ref(null)
 const selectedId = ref(null)
 const dragHeight = ref(null)
+const tapTolerance = 4
+const swipeThreshold = 10
 let gesture = null
 let ignoreNextPointerClick = false
 
@@ -113,7 +115,6 @@ function onHandlePointerDown(event) {
         height: panel.value.getBoundingClientRect().height,
         min: parseFloat(style.minHeight),
         max: parseFloat(style.maxHeight),
-        lastY: event.clientY, lastTime: event.timeStamp, velocity: 0, dragging: false,
     }
     // Grabbing a moving panel should catch it at its current position.
     dragHeight.value = gesture.height
@@ -124,31 +125,19 @@ function onHandlePointerDown(event) {
 function onHandlePointerMove(event) {
     if (gesture?.id !== event.pointerId) return
     const distance = gesture.y - event.clientY
-    if (!gesture.dragging && Math.abs(distance) < 6) {
-        if (Math.abs(event.clientX - gesture.x) >= 6) ignoreNextPointerClick = true
-        return
-    }
-
-    gesture.dragging = true
-    ignoreNextPointerClick = true
+    if (Math.hypot(distance, event.clientX - gesture.x) >= tapTolerance) ignoreNextPointerClick = true
+    if (!ignoreNextPointerClick) return
     dragHeight.value = Math.max(gesture.min, Math.min(gesture.max, gesture.height + distance))
-    const elapsed = event.timeStamp - gesture.lastTime
-    if (elapsed > 0) {
-        gesture.velocity = (gesture.lastY - event.clientY) / elapsed
-        gesture.lastTime = event.timeStamp
-        gesture.lastY = event.clientY
-    }
 }
 
 function onHandlePointerUp(event) {
     if (gesture?.id !== event.pointerId) return
     // Touch events can coalesce the last part of the swipe into pointerup.
-    if (gesture.lastY !== event.clientY) onHandlePointerMove(event)
-    if (gesture.dragging) {
-        // A quick flick follows its direction. A slow drag settles at the nearest stop.
-        const flick = Math.abs(event.clientY - gesture.y) >= 24
-            && event.timeStamp - gesture.lastTime < 90 && Math.abs(gesture.velocity) > .5
-        isOptionsExpanded.value = flick ? gesture.velocity > 0 : dragHeight.value >= (gesture.min + gesture.max) / 2
+    onHandlePointerMove(event)
+    const distance = gesture.y - event.clientY
+    // A short vertical swipe commits in its direction, even after a pause.
+    if (Math.abs(distance) >= swipeThreshold && Math.abs(distance) > Math.abs(event.clientX - gesture.x)) {
+        isOptionsExpanded.value = distance > 0
     }
     onHandlePointerCancel(event)
 }

@@ -15,6 +15,22 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+    :root {
+        --reveal-transition: opacity .16s ease-out, scale .2s var(--page-slide-easing), filter .18s ease-out;
+    }
+
+    [popover] {
+        transition: var(--reveal-transition);
+    }
+
+    @starting-style {
+        [popover]:popover-open {
+            opacity: 0;
+            scale: .92;
+            filter: blur(2px);
+        }
+    }
+
     .btn {
         --button-glint: color-mix(in srgb, var(--blue) 12%, transparent);
     }

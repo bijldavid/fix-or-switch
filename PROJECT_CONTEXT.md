@@ -22,7 +22,7 @@ Stand op 22 december 2026. Fix or Switch is een Nederlandstalig mobiel prototype
 | `/home` | Home, zoeken op naam of via categorieën, zoekgeschiedenis, eerdere bezoeken en tellers. Elke nieuwe sessie start de uitgewerkte casus **Boormachine**. |
 | `/sessies` | Vorige sessies met filters voor type en favorieten. Bovenaan de kaart open je de aanbieder, onderaan voeg je de uitkomst toe aan Impact of pas je die aan. Home toont de twee recentste bezoeken zonder die extra rij. |
 | `/impact` | Drie swipebare visualisaties en maximaal drie sessiesuggesties. De vijf recentste keuzes tonen de uitkomst, vermeden uitstoot of besparing van de actieve slide. ‘Meer tonen’ klapt de rest uit. Open een kaart om de keuze te wijzigen of te verwijderen. De totalen gebruiken ook de ingeklapte keuzes. |
-| `/impact/keuze` | Hetzelfde formulier voor toevoegen, aanpassen en verwijderen. Een sessie vult het bewerkbare veld ‘Merk of model’ alvast in. Bij handmatige invoer geeft alleen dit veld [productsuggesties](app/data/product-models.js). |
+| `/impact/keuze` | Hetzelfde formulier voor toevoegen, aanpassen en verwijderen. ‘Merk of model’ geeft [suggesties](app/data/product-models.js) bij handmatige invoer en bij een sessie. Bij een vooraf ingevulde sessiewaarde verschijnen ze pas na het leegmaken van het veld. |
 | `/profiel` | Bereikbaar via de avatar rechtsboven op Home. Terugknop, demomelding en footer. Favoriete aanbieders vind je via het filter op Sessies. |
 | `/situatie` | Situatie en gebruiksfrequentie zijn verplicht. Bij een defect komen merk/model en schade in beeld. Alleen het actieve tekstveld toont een horizontaal scrollbare rij [suggesties](app/data/situation-suggestions.js) direct onder het veld. |
 | `/suggesties` | Vijf opties bij een defect en drie bij vervangen of nog geen bezit. Bij teruggaan verschijnen de opties direct. |
@@ -55,7 +55,7 @@ De twee [kooproutes](app/pages/%5Bkoop%5D/) delen één set pagina’s. De param
 
 Op alle vier de kaarten volgen de grote blauwe stippen de filters van de lijst. Kleine stippen tonen locaties uit andere richtingen. Wie via de popup [van richting wisselt](docs/USER_FLOWS.md#van-richting-wisselen-op-de-kaart), ziet de gekozen locatie meteen geselecteerd in het nieuwe overzicht.
 
-Het [resultatenpaneel](app/components/provider/Overview.vue) volgt de sleepbeweging op de greep. Bij loslaten schuift het naar de dichtstbijzijnde stand of in de richting van een snelle veeg. De [kaart](app/components/provider/Map.vue) houdt tijdens het slepen een vaste canvasgrootte. Alleen het zichtbare deel verandert.
+Het [resultatenpaneel](app/components/provider/Overview.vue) volgt de sleepbeweging op de greep. Bij loslaten opent het na een verticale veeg van minstens 10 px omhoog en sluit het na eenzelfde veeg omlaag. Tikken wisselt de stand ook. De [kaart](app/components/provider/Map.vue) houdt tijdens het slepen een vaste canvasgrootte. Alleen het zichtbare deel verandert.
 
 ## Techniek en conventies
 

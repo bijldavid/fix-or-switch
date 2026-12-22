@@ -1,5 +1,5 @@
 :root {
-    --page-slide-duration: 300ms;
+    --page-slide-duration: 400ms;
     --page-slide-easing: cubic-bezier(0.32, 0.72, 0, 1);
     --page-fade: var(--page-slide-duration) ease-in-out;
 }

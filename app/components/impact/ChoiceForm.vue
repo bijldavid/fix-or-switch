@@ -103,11 +103,16 @@ const confirmation = ref(null)
 const term = ref(props.initial?.term ?? props.session?.term ?? '')
 const outcome = ref(props.initial?.outcome ?? props.session?.flow ?? '')
 const brand = ref(props.initial?.brand ?? props.session?.brand ?? '')
-const brandOptions = computed(() => props.session ? [] : modelSuggestions(term.value))
+const hasPrefilledBrand = ref(Boolean(props.session && brand.value.trim()))
+const brandOptions = computed(() => hasPrefilledBrand.value ? [] : modelSuggestions(term.value))
 const date = ref(props.initial?.date ?? (props.session ? new Date().toLocaleDateString('sv-SE') : ''))
 const amount = ref(props.initial?.paidCents == null ? '' : (props.initial.paidCents / 100).toFixed(2).replace('.', ','))
 const provider = ref(props.initial?.provider ?? props.session?.provider.name ?? '')
 const hasTransaction = computed(() => outcome.value !== 'niet-gekocht')
+
+watch(brand, value => {
+    if (!value.trim()) hasPrefilledBrand.value = false
+})
 
 watch(term, (_, previous) => {
     if (previous) brand.value = ''

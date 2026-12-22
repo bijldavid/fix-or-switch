@@ -56,8 +56,9 @@ function dismiss() {
 }
 
 function choose(suggestion) {
-    field.value.focus({ preventScroll: true })
     value.value = suggestion
+    active.value = false
+    field.value.blur()
 }
 </script>
 
@@ -163,7 +164,7 @@ button:focus-visible {
 
     .pills-enter-active li,
     .pills-leave-active li {
-        transition: opacity .16s ease-out, scale .2s var(--page-slide-easing), filter .18s ease-out;
+        transition: var(--reveal-transition);
     }
 
     .pills-enter-active li {

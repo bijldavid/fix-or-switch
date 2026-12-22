@@ -47,7 +47,7 @@ Alle routes openen hetzelfde formulier. Bij een sessie toont het ticket bovenaan
 | --- | --- | --- | --- |
 | Product | Zelf selecteren uit de catalogus. | Staat vast op het ticket. | Verplicht. Bepaalt de basiswaarden voor prijs en uitstoot. |
 | Welke keuze heb je gemaakt? | Geen voorselectie. | Bekeken richting is alvast geselecteerd. | Verplicht. Eén keuze tegelijk. Nogmaals aantikken maakt de selectie leeg. |
-| Merk of model | Leeg. Bij focus verschijnen suggesties die meefilteren tijdens het typen. | Eerder ingevulde tekst, indien aanwezig. Vrij te wijzigen of te wissen. | Kan de nieuwprijs verfijnen. Verandert de uitstoot niet. |
+| Merk of model | Leeg. Bij focus verschijnen suggesties die meefilteren tijdens het typen. | Bij een leeg veld werken de suggesties meteen. Staat er al een merk of model, dan verschijnen ze pas zodra de gebruiker de hele tekst wist. | Kan de nieuwprijs verfijnen. Verandert de uitstoot niet. |
 | Datum | Leeg. | Standaard vandaag, ook als het bezoek gisteren was. | Datum van de uitkomst. Mag worden gewijzigd of gewist. |
 | Wat heb je betaald? | Leeg. | Leeg, ook als de aanbieder een prijs toonde. | Werkelijke uitgave volgens de gebruiker. Alleen nodig voor de financiële vergelijking. |
 | Waar heb je dit gedaan? | Leeg. | Naam van de bekeken aanbieder. | Bewerkbare toelichting. Heeft geen invloed op de berekening. |
