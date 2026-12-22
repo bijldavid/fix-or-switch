@@ -20,7 +20,6 @@ definePageMeta({
     returnTo: '/sessies',
     headerTitle: route => route.query.bewerken ? 'Keuze aanpassen'
         : findItem(route.query.product)?.term ?? 'Keuze toevoegen',
-    showFooter: true,
 })
 
 const { query } = useRoute()

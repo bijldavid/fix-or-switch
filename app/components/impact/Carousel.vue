@@ -2,14 +2,12 @@
     <section class="carousel" aria-label="Jouw impact" aria-roledescription="carrousel"
         @keydown.left.prevent="move(-1)" @keydown.right.prevent="move(1)">
         <div ref="track" class="slides" tabindex="0" @scroll.passive="updateSlide">
-            <section class="slide" :aria-hidden="current !== 0">
-                <h2>{{ slides[0].title }}</h2>
-                <ImpactDonut class="chart" :counts="summary.counts" :total="summary.entries.length" />
-            </section>
-
-            <section class="slide" :aria-hidden="current !== 1">
-                <h2>{{ slides[1].title }}</h2>
-                <div class="estimate">
+            <section v-for="(slide, index) in slides" :key="slide.metric" class="slide"
+                :inert="current !== index" :aria-hidden="current !== index">
+                <h2>{{ slide.title }}</h2>
+                <ImpactDonut v-if="slide.metric === 'choices'" class="chart"
+                    :counts="summary.counts" :total="summary.entries.length" />
+                <div v-else-if="slide.metric === 'environment'" class="estimate">
                     <img src="/images/Milieu-impact.png" alt="" draggable="false">
                     <p class="result">
                         <strong>{{ environment.count ? formatCO2(environment.kg) : 'Nog geen schatting' }}</strong>
@@ -22,11 +20,7 @@
                         </p>
                     </div>
                 </div>
-            </section>
-
-            <section class="slide" :aria-hidden="current !== 2">
-                <h2>{{ slides[2].title }}</h2>
-                <div class="estimate">
+                <div v-else class="estimate">
                     <img src="/images/financiele-besparing.png" alt="" draggable="false">
                     <p class="result">
                         <strong>{{ money.count ? formatEuros(Math.abs(money.savedCents)) : 'Nog geen schatting' }}</strong>
@@ -50,38 +44,38 @@
                         </div>
                     </dl>
                 </div>
+
+                <InfoPopover class="chart-info" :class="{ 'legend-toggle': slide.metric === 'choices' }"
+                    button-class="white-card" :label="slide.info">
+                    <template v-if="slide.metric === 'choices'" #icon>
+                        <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+                            <rect v-for="y in [2, 8, 14]" :key="y" x="2" :y="y" width="4" height="4" rx="1"
+                                fill="currentColor" stroke="none" />
+                            <path d="M9 4h9M9 10h9M9 16h9" stroke="currentColor" stroke-linecap="round" />
+                        </svg>
+                    </template>
+                    <ul v-if="slide.metric === 'choices'" class="legend" aria-label="Aantal keuzes per categorie">
+                        <li v-for="option in impactOptions" :key="option.id">
+                            <span class="swatch" :style="{ background: option.color }"></span>
+                            {{ option.shortLabel }}
+                            <span class="count">{{ summary.counts[option.id] }}</span>
+                        </li>
+                    </ul>
+                    <template v-else>
+                        <h3>{{ slide.info }}</h3>
+                        <p v-if="slide.metric === 'environment'">
+                            We nemen per type keuze een vast percentage van de uitstoot bij nieuwkoop.
+                            De cijfers zijn fictief. In de demo staat 1 kg CO₂e voor {{ carKmPerKg }} km autorijden.
+                        </p>
+                        <p v-else>
+                            We trekken je uitgaven af van de fictieve nieuwprijs.
+                            Een minteken betekent dat je meer betaalde. Zonder bedrag telt de keuze niet mee.
+                        </p>
+                        <p>We tellen alleen keuzes mee waarbij je anders waarschijnlijk iets nieuws had gekocht.</p>
+                    </template>
+                </InfoPopover>
             </section>
         </div>
-
-        <InfoPopover :key="current" class="chart-info" :class="{ 'legend-toggle': current === 0 }"
-            button-class="white-card" :label="slides[current].info">
-            <template v-if="current === 0" #icon>
-                <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
-                    <rect v-for="y in [2, 8, 14]" :key="y" x="2" :y="y" width="4" height="4" rx="1"
-                        fill="currentColor" stroke="none" />
-                    <path d="M9 4h9M9 10h9M9 16h9" stroke="currentColor" stroke-linecap="round" />
-                </svg>
-            </template>
-            <ul v-if="current === 0" class="legend" aria-label="Aantal keuzes per categorie">
-                <li v-for="option in impactOptions" :key="option.id">
-                    <span class="swatch" :style="{ background: option.color }"></span>
-                    {{ option.shortLabel }}
-                    <span class="count">{{ summary.counts[option.id] }}</span>
-                </li>
-            </ul>
-            <template v-else>
-                <h3>{{ slides[current].info }}</h3>
-                <p v-if="current === 1">
-                    We nemen per type keuze een vast percentage van de uitstoot bij nieuwkoop.
-                    De cijfers zijn fictief. In de demo staat 1 kg CO₂e voor {{ carKmPerKg }} km autorijden.
-                </p>
-                <p v-else>
-                    We trekken je uitgaven af van de fictieve nieuwprijs.
-                    Een minteken betekent dat je meer betaalde. Zonder bedrag telt de keuze niet mee.
-                </p>
-                <p>We tellen alleen keuzes mee waarbij je anders waarschijnlijk iets nieuws had gekocht.</p>
-            </template>
-        </InfoPopover>
 
         <button type="button" class="previous white-card shadow" aria-label="Vorige visualisatie" @click="move(-1)">
             <Icon name="tabler:arrow-left" aria-hidden="true" />
@@ -111,7 +105,10 @@ const slides = [
 ]
 const track = ref(null)
 const current = ref(0)
-watch(current, index => emit('change', slides[index].metric))
+watch(current, index => {
+    track.value.querySelectorAll('[popover]').forEach(menu => menu.hidePopover?.())
+    emit('change', slides[index].metric)
+})
 const environment = computed(() => props.summary.environment)
 const money = computed(() => props.summary.money)
 const comparison = computed(() => {
@@ -152,6 +149,8 @@ function move(delta) {
 
 .slides {
     grid-area: 1 / 1 / 3;
+    /* Geef de schaduw van de infoknop ruimte binnen het scrollgebied. */
+    margin-inline: calc(-1 * var(--inline-padding));
     min-width: 0;
     display: flex;
     overflow-x: auto;
@@ -166,6 +165,8 @@ function move(delta) {
 }
 
 .slide {
+    position: relative;
+    padding-inline: var(--inline-padding);
     flex: 0 0 100%;
     min-width: 0;
     scroll-snap-align: start;
@@ -252,7 +253,7 @@ function move(delta) {
 .chart-info {
     position: absolute;
     top: var(--heading-height);
-    right: 0;
+    right: var(--inline-padding);
 }
 
 .legend-toggle svg {
@@ -261,13 +262,6 @@ function move(delta) {
 
 .chart-info :deep([popover]) {
     max-width: var(--diameter);
-}
-
-@supports (position-area: bottom span-left) {
-    .chart-info :deep([popover]) {
-        /* Centreer de uitleg tussen de pijlen, ook bij een bredere carrousel. */
-        translate: calc(50% - 50cqw) 2px;
-    }
 }
 
 .chart-info p {

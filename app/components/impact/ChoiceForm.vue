@@ -26,21 +26,19 @@
                     <label for="instead-of-new">Had je anders iets nieuws gekocht?</label>
                     <div class="select-field">
                         <select id="instead-of-new" v-model="insteadOfNew" name="insteadOfNew">
-                            <option value="">Geen antwoord</option>
+                            <option value="">{{ noAnswer }}</option>
                             <option value="yes">Ja, waarschijnlijk wel</option>
                             <option value="no">Nee, waarschijnlijk niet</option>
                             <option value="unknown">Weet ik niet</option>
                         </select>
+                        <span v-if="!insteadOfNew" class="select-placeholder" aria-hidden="true">{{ noAnswer }}</span>
                         <Icon name="tabler:chevron-down" class="select-chevron" aria-hidden="true" />
                     </div>
                 </div>
 
                 <div>
                     <label for="choice-date">Datum</label>
-                    <div class="select-field">
-                        <input id="choice-date" v-model="date" type="date" name="date"
-                            @click="$event.currentTarget.showPicker?.()">
-                    </div>
+                    <DateField id="choice-date" v-model="date" name="date" />
                 </div>
 
                 <template v-if="hasTransaction">
@@ -111,8 +109,9 @@ const searching = ref(false)
 const confirmation = ref(null)
 const term = ref(props.initial?.term ?? props.session?.term ?? '')
 const outcome = ref(props.initial?.outcome ?? props.session?.flow ?? '')
+const noAnswer = 'Geen antwoord'
 const insteadOfNew = ref(props.initial?.insteadOfNew ?? '')
-const date = ref(props.initial?.date ?? new Date().toLocaleDateString('sv-SE'))
+const date = ref(props.initial?.date ?? (props.session ? new Date().toLocaleDateString('sv-SE') : ''))
 const amount = ref(props.initial?.paidCents == null ? '' : (props.initial.paidCents / 100).toFixed(2).replace('.', ','))
 const provider = ref(props.initial?.provider ?? props.session?.provider.name ?? '')
 const isAlternative = computed(() => outcome.value && outcome.value !== 'nieuw')
@@ -233,10 +232,8 @@ legend,
     font-size: var(--h3-size);
 }
 
-.select-field input[type="date"] {
-    min-height: 2.75rem;
-    color: var(--neutral-900);
-    cursor: pointer;
+.date-field {
+    margin-top: .5rem;
 }
 
 .select-field input:focus-visible {
@@ -245,6 +242,11 @@ legend,
 
 .select-field input::placeholder {
     color: var(--neutral-600);
+    font-size: var(--h3-size);
+}
+
+.select-placeholder {
+    display: none;
 }
 
 .amount span {
@@ -267,8 +269,20 @@ legend,
 }
 
 @supports (-webkit-touch-callout: none) {
-    .extra .select-field :is(input[type="text"], input[type="date"], select) {
-        font-size: 16px;
+    .extra .select-field :is(input[type="text"], select) {
+        font-size: max(1rem, 16px);
+    }
+
+    /* Een native select heeft geen ::placeholder. Houd de bediening op 16px. */
+    .select-placeholder {
+        position: absolute;
+        inset: 1px 2.5rem 1px .875rem;
+        display: flex;
+        align-items: center;
+        font: 400 var(--h3-size) cal-sans-ui, sans-serif;
+        color: var(--neutral-600);
+        background: var(--neutral-300);
+        pointer-events: none;
     }
 }
 

@@ -70,15 +70,7 @@
         <div v-else-if="method === 'search'" class="lend-search">
             <div class="field">
                 <label for="lend-date">Wanneer heb je de {{ product }} nodig? <span>Optioneel</span></label>
-                <div class="date-field">
-                    <input id="lend-date" v-model="startDate" type="date" name="startDate"
-                        @click="$event.currentTarget.showPicker?.()">
-                    <span class="date-display" aria-hidden="true">
-                        <span v-if="startDate">{{ formattedDate }}</span>
-                        <span v-else class="placeholder">Kies een datum</span>
-                        <Icon name="tabler:calendar" class="icon" />
-                    </span>
-                </div>
+                <DateField id="lend-date" v-model="startDate" name="startDate" />
             </div>
 
             <fieldset>
@@ -121,12 +113,6 @@ const { product } = useSelectedItem()
 const navigateBack = usePreviousStep()
 const method = useSessionStorage(sessionDataKeys.lendingMethod)
 const startDate = useSessionStorage(sessionDataKeys.lendingDate)
-const dateFormat = new Intl.DateTimeFormat('nl-NL', {
-    weekday: 'short', day: 'numeric', month: 'short', year: 'numeric',
-})
-const formattedDate = computed(() => startDate.value
-    ? dateFormat.format(new Date(`${startDate.value}T00:00:00`))
-    : '')
 const duration = useSessionStorage(sessionDataKeys.lendingDuration)
 const durations = [
     { value: 'day', label: 'Een dag' },
@@ -455,61 +441,10 @@ main .lend-search legend span {
     color: var(--neutral-600);
 }
 
-main .date-field {
-    position: relative;
-    background: var(--neutral-300);
-    border: 1px solid var(--neutral-400);
-    border-radius: .875rem;
-    font: 400 var(--h3-size) cal-sans-ui, sans-serif;
-    color: var(--neutral-900);
-}
-
-main .date-field input {
-    display: block;
-    width: 100%;
-    padding: .75rem .875rem;
-    border: 0;
-    border-radius: inherit;
-    background: transparent;
-    font: inherit;
-    color: inherit;
-    cursor: pointer;
-}
-
 @supports (-webkit-touch-callout: none) {
-
-    main .message .field input,
-    main .date-field input {
+    main .message .field input {
         font-size: max(1rem, 16px);
     }
-}
-
-main .date-display {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-inline: .875rem;
-    border-radius: inherit;
-    background: inherit;
-    pointer-events: none;
-    text-transform: capitalize;
-}
-
-/* Keep the native date editor available for keyboard input. */
-main .date-field input:focus-visible+.date-display {
-    display: none;
-}
-
-main .date-display .placeholder {
-    color: var(--neutral-600);
-    text-transform: none;
-}
-
-main .date-display .icon {
-    width: 1rem;
-    height: 1rem;
 }
 
 main .lend-search legend {
