@@ -137,11 +137,6 @@ const all = { value: null, label: 'Alles' }
     background: var(--blue-accent);
 }
 
-.filters .filter-option input:focus-visible+span {
-    outline: 2px solid var(--blue);
-    outline-offset: 2px;
-}
-
 .filters .filter-option input {
     position: absolute;
     inset: 0;

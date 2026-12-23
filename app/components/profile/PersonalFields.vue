@@ -132,11 +132,6 @@ legend {
     border-color: var(--blue);
 }
 
-.photos label:has(input:focus-visible) {
-    outline: 2px solid var(--blue);
-    outline-offset: 2px;
-}
-
 .photo:has(:checked)::after {
     content: "";
     position: absolute;

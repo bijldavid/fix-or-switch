@@ -65,7 +65,7 @@ form:has(.location) {
 }
 
 form {
-    gap: 1.25rem;
+    gap: 1.5rem;
 }
 
 hr {

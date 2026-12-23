@@ -39,11 +39,6 @@ textarea::placeholder {
     color: var(--neutral-600);
 }
 
-input[type="text"]:focus-visible,
-textarea:focus-visible {
-    outline: 2px solid var(--blue);
-}
-
 @supports (-webkit-touch-callout: none) {
     input[type="text"],
     textarea {

@@ -65,8 +65,8 @@ const formattedDate = computed(() => date.value
     text-transform: capitalize;
 }
 
-/* Keep the native date editor available for keyboard input. */
-.date-field input:focus-visible+.date-display {
+/* Laat een gedeeltelijk getypte datum zien zolang deze nog niet te formatteren is. */
+.date-field input:invalid+.date-display {
     display: none;
 }
 

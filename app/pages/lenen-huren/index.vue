@@ -452,11 +452,6 @@ main .durations label:has(input:checked) {
     color: var(--neutral-100);
 }
 
-main .durations label:has(input:focus-visible) {
-    outline: 2px solid var(--blue);
-    outline-offset: 2px;
-}
-
 @media (max-width: 23rem) {
     main .durations {
         display: grid;

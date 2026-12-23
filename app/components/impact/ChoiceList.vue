@@ -109,7 +109,8 @@ button {
     gap: .25rem;
     margin: .5rem auto 0;
     padding: .875rem;
-    font: 500 var(--h3-size) cal-sans-ui, sans-serif;
+    font: 500 var(--p-size) cal-sans-ui, sans-serif;
+    color: var(--neutral-600);
 }
 
 .edit {

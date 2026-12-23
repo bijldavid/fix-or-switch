@@ -102,6 +102,12 @@ details summary::-webkit-details-marker {
 /* INPUTS                               */
 /* - - - - - - - - - - - - - - - - - -  */
 
+input,
+textarea,
+select {
+    outline: none;
+}
+
 input[type="text"],
 input[type="search"],
 input[type="email"],
@@ -125,9 +131,6 @@ textarea {
     /* Inherit typography from your page */
     font: inherit;
     color: inherit;
-
-    /* Remove the focus outline (see accessibility note below) */
-    outline: none;
 }
 
 /* Remove the clear (X) button and search decorations in Chrome/Safari/Edge */
