@@ -192,10 +192,4 @@ onUnmounted(async () => {
     font: 500 var(--h2-size)/1.15 cal-sans-ui, sans-serif;
     color: var(--neutral-900);
 }
-
-@supports (-webkit-touch-callout: none) {
-    .manual-location input[type="text"] {
-        font-size: 16px;
-    }
-}
 </style>

@@ -329,21 +329,6 @@ main .lend-search legend {
     color: var(--neutral-900);
 }
 
-main .message .field input {
-    width: 100%;
-    padding: .875rem;
-    border-radius: .875rem;
-    background: var(--neutral-200);
-    color: var(--neutral-900);
-    font: 400 var(--h3-size) cal-sans-ui, sans-serif;
-    border: 1px solid var(--neutral-300);
-}
-
-main .message .field input::placeholder {
-    color: var(--neutral-600);
-    font-size: var(--h3-size);
-}
-
 main .message .preview {
     display: flex;
     flex-direction: column;
@@ -439,12 +424,6 @@ main .lend-search legend span {
     font-size: var(--small-text);
     font-weight: 400;
     color: var(--neutral-600);
-}
-
-@supports (-webkit-touch-callout: none) {
-    main .message .field input {
-        font-size: max(1rem, 16px);
-    }
 }
 
 main .lend-search legend {

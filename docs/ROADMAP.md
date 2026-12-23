@@ -1,6 +1,6 @@
 # Herstructurering in kleine stappen
 
-[Projectcontext](../PROJECT_CONTEXT.md) · [Flows en ontwerpverschillen](USER_FLOWS.md) · [Componenten](COMPONENTS.md) · [Gegevens](DATA_STRUCTURE.md)
+[Fix or Switch](../README.md) · [Flows en ontwerpverschillen](USER_FLOWS.md) · [Componenten](COMPONENTS.md) · [Gegevens](DATA_STRUCTURE.md)
 
 ## 1. Afgerond · reparatieflow herstructureren
 

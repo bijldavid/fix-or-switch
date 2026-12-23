@@ -96,17 +96,6 @@ legend {
     color: var(--neutral-900);
 }
 
-.username input::placeholder {
-    font-size: var(--h3-size);
-    color: var(--neutral-600);
-}
-
-@supports (-webkit-touch-callout: none) {
-    .username input[type="text"] {
-        font-size: 16px;
-    }
-}
-
 .photos {
     position: relative;
     display: grid;

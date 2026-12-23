@@ -1,6 +1,6 @@
 # Welke onderdelen delen we?
 
-[Projectcontext](../PROJECT_CONTEXT.md) · [Flows](USER_FLOWS.md) · [Gegevens](DATA_STRUCTURE.md) · [Stappenplan](ROADMAP.md)
+[Fix or Switch](../README.md) · [Flows](USER_FLOWS.md) · [Gegevens](DATA_STRUCTURE.md) · [Stappenplan](ROADMAP.md)
 
 De reparatiepagina’s gebruiken de bestaande Nuxt-layouts en delen hun onderdelen via `app/components/provider/`. Een pagina kiest de gegevens, bepaalt de navigatie en stelt de routemetadata in. De gedeelde componenten verzorgen de weergave en interacties. Zo kan de leenroute een extra keuzescherm hebben en blijft de kaart hetzelfde werken.
 

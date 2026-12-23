@@ -1,6 +1,6 @@
 # Hoe werkt Impact in Fix or Switch?
 
-[Projectcontext](../PROJECT_CONTEXT.md) · [Gebruikersroutes](USER_FLOWS.md) · [Gegevensmodel](DATA_STRUCTURE.md)
+[Fix or Switch](../README.md) · [Gebruikersroutes](USER_FLOWS.md) · [Gegevensmodel](DATA_STRUCTURE.md)
 
 *Werking van het prototype op 22 december 2026.*
 

@@ -24,7 +24,7 @@
 
                 <div>
                     <label for="choice-brand">Merk of model</label>
-                    <SuggestedTextarea id="choice-brand" v-model="brand" :options="brandOptions" compact
+                    <SuggestedTextarea id="choice-brand" v-model="brand" :options="brandOptions"
                         placeholder="Vul het merk of model in" />
                 </div>
 
@@ -236,15 +236,6 @@ legend,
     margin-top: .5rem;
 }
 
-.select-field input:focus-visible {
-    outline: 2px solid var(--blue);
-}
-
-.select-field input::placeholder {
-    color: var(--neutral-600);
-    font-size: var(--h3-size);
-}
-
 .amount span {
     position: absolute;
     left: .875rem;
@@ -262,12 +253,6 @@ legend,
 #amount-hint:not(.visually-hidden) {
     margin-top: .5rem;
     color: var(--neutral-700);
-}
-
-@supports (-webkit-touch-callout: none) {
-    .extra .select-field input[type="text"] {
-        font-size: max(1rem, 16px);
-    }
 }
 
 .btn-primary {

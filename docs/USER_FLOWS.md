@@ -1,6 +1,6 @@
 # Van zoekopdracht naar oplossing
 
-[Projectcontext](../PROJECT_CONTEXT.md) · [Componenten](COMPONENTS.md) · [Gegevens](DATA_STRUCTURE.md) · [Stappenplan](ROADMAP.md)
+[Fix or Switch](../README.md) · [Componenten](COMPONENTS.md) · [Gegevens](DATA_STRUCTURE.md) · [Stappenplan](ROADMAP.md)
 
 De drie cijfers in `design/` staan voor **flow, scherm en variant**. Zo zijn 130, 131 en 132 drie toestanden van één keuze. De nummering bepaalt geen klikvolgorde. Bij ontbrekende informatie kan 231 bijvoorbeeld vóór 230 komen.
 

@@ -5,7 +5,8 @@
 
 .select-field select,
 .select-field input[type="date"],
-.select-field input[type="text"] {
+input[type="text"],
+textarea {
     font-family: cal-sans-ui, sans-serif;
     font-size: var(--h3-size);
     font-weight: 400;
@@ -21,8 +22,33 @@
 }
 
 .select-field select:has(option:checked:not([value=""])),
-.select-field input[type="text"]:not(:placeholder-shown) {
+input[type="text"],
+textarea {
     color: var(--neutral-900);
+}
+
+textarea {
+    margin-top: .5rem;
+    line-height: 1.5;
+    resize: vertical;
+}
+
+input[type="text"]::placeholder,
+textarea::placeholder {
+    font-size: var(--h3-size);
+    color: var(--neutral-600);
+}
+
+input[type="text"]:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid var(--blue);
+}
+
+@supports (-webkit-touch-callout: none) {
+    input[type="text"],
+    textarea {
+        font-size: max(1rem, 16px);
+    }
 }
 
 .select-field .select-chevron {

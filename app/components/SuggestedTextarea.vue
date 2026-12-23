@@ -1,6 +1,6 @@
 <template>
-    <textarea :id="id" ref="field" v-model="value" :name="id" :rows="compact ? 2 : 3"
-        :class="{ compact }" :placeholder="placeholder" :aria-controls="showSuggestions ? listId : undefined"
+    <textarea :id="id" ref="field" v-model="value" :name="id" rows="2"
+        :placeholder="placeholder" :aria-controls="showSuggestions ? listId : undefined"
         @focus="active = true" @click="active = true" @blur="leave" @keydown.esc="active = false"
         @input="active = $event.target.matches(':focus')"></textarea>
     <div v-if="options.length" class="suggestion-row" :class="{ expanded: showSuggestions }" :inert="!showSuggestions">
@@ -25,7 +25,6 @@ const props = defineProps({
     id: { type: String, required: true },
     placeholder: { type: String, required: true },
     options: { type: Array, required: true },
-    compact: Boolean,
 })
 const value = defineModel({ type: String, required: true })
 const listId = useId()
@@ -63,40 +62,6 @@ function choose(suggestion) {
 </script>
 
 <style scoped>
-textarea {
-    display: block;
-    width: 100%;
-    min-height: 6rem;
-    margin-top: .5rem;
-    padding: .875rem;
-    border-radius: .875rem;
-    background: var(--neutral-400);
-    color: var(--neutral-900);
-    font: 400 var(--h3-size)/1.5 cal-sans-ui, sans-serif;
-    resize: vertical;
-}
-
-@supports (-webkit-touch-callout: none) {
-    textarea {
-        font-size: 16px;
-    }
-}
-
-textarea::placeholder {
-    font-size: var(--h3-size);
-    color: var(--neutral-700);
-}
-
-textarea.compact {
-    min-height: 0;
-    background: var(--neutral-300);
-    border: 1px solid var(--neutral-400);
-}
-
-textarea.compact::placeholder {
-    color: var(--neutral-600);
-}
-
 /* Laat de hoogte ook bij snel wissen of typen vanaf de huidige positie bewegen. */
 .suggestion-row {
     display: grid;

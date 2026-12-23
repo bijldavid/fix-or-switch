@@ -15,14 +15,14 @@
                 <fieldset>
                     <legend class="visually-hidden">Merk</legend>
                     <label for="merk">Merk of model</label>
-                    <textarea id="merk" name="merk" rows="3" required placeholder="Vul het merk of model in"
+                    <textarea id="merk" name="merk" rows="2" required placeholder="Vul het merk of model in"
                         v-model="merk"></textarea>
                 </fieldset>
 
                 <fieldset>
                     <legend class="visually-hidden">Stuk</legend>
                     <label for="stuk">Wat is er stuk?</label>
-                    <textarea id="stuk" name="stuk" rows="3" required placeholder="Beschrijf wat er misgaat"
+                    <textarea id="stuk" name="stuk" rows="2" required placeholder="Beschrijf wat er misgaat"
                         v-model="stuk"></textarea>
                 </fieldset>
 
@@ -182,34 +182,6 @@ main form fieldset label {
     justify-content: space-between;
     align-items: center;
     font: 500 var(--h2-size)/1.15 cal-sans-ui, sans-serif;
-}
-
-main form fieldset textarea {
-    font-family: cal-sans-ui, sans-serif;
-    font-size: var(--h3-size);
-    font-weight: 400;
-    line-height: 1.5em;
-
-    display: block;
-    width: 100%;
-    min-height: 6rem;
-    margin-top: .5rem;
-    padding: .875rem;
-    border-radius: .875rem;
-    background: var(--neutral-400);
-    color: var(--neutral-900);
-    resize: vertical;
-}
-
-main form fieldset textarea::placeholder {
-    font-size: var(--h3-size);
-    color: var(--neutral-700);
-}
-
-@supports (-webkit-touch-callout: none) {
-    main form fieldset textarea {
-        font-size: max(1rem, 16px);
-    }
 }
 
 /* - - - - - - - - BUTTON - - - - - - - - - */

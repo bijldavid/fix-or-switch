@@ -1,6 +1,6 @@
 # Gegevens voor de vijf richtingen
 
-[Projectcontext](../PROJECT_CONTEXT.md) · [Flows](USER_FLOWS.md) · [Componenten](COMPONENTS.md) · [Stappenplan](ROADMAP.md)
+[Fix or Switch](../README.md) · [Flows](USER_FLOWS.md) · [Componenten](COMPONENTS.md) · [Stappenplan](ROADMAP.md)
 
 ## Huidige bronnen
 

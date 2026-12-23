@@ -7,6 +7,7 @@
                 v-model:photo="draft.photo" v-model:custom-photo="draft.customPhoto" v-model:pending="uploading" />
             <template v-else-if="section.id === 'voorkeuren'">
                 <ProfilePreferences v-model="draft.preferences" />
+                <hr>
                 <ProfileRepair v-model="draft.repair" label="Zelf repareren" />
             </template>
             <ProfileLocation v-else v-model:location="draft.location" v-model:manual-location="draft.manualLocation" />
@@ -65,6 +66,11 @@ form:has(.location) {
 
 form {
     gap: 1.25rem;
+}
+
+hr {
+    border: 0;
+    border-top: 1px solid var(--neutral-400);
 }
 
 form :deep(.username) {
