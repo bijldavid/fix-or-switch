@@ -14,7 +14,7 @@ De reparatiepagina’s gebruiken de bestaande Nuxt-layouts en delen hun onderdel
 | Nieuw kopen | `/nieuw` | Direct bij de start | `/nieuw/:slug` |
 | Zelf repareren | `/zelf-repareren` | Zo nodig gegevens aanvullen, daarna filterbare hulpbronnen | Externe handleiding of video |
 
-Gebruik bij beschikbare reviews het bestaande patroon `…/:slug/reviews`. De terugknop en ‘Bekijk andere opties’ gebruiken dezelfde vorige stap uit `parentPage` als de breadcrumb. Bij lenen is dit vanaf een aanbieder het aanbod en daarna de keuze tussen een bericht en zelf zoeken. Ook bij een hervatte sessie blijft die volgorde intact. Na Situatie keer je terug naar het tabblad vanwaar je de sessie opende.
+Gebruik bij beschikbare reviews het bestaande patroon `…/:slug/reviews`. De terugknop volgt `parentPage`. Na openen vanuit Favorieten gaat de terugpijl terug naar die lijst. ‘Bekijk andere opties’ opent altijd het aanbod. Bij lenen toont de kop van het aanbod via `breadcrumbParent` de tekst ‘Suggesties › Lenen / huren’. De terugpijl opent nog steeds de keuze tussen een bericht en zelf zoeken.
 
 ## Gedeelde componenten
 
@@ -26,19 +26,21 @@ Nuxt gebruikt de mapnaam in de componentnaam. Zo wordt `provider/Overview.vue` i
 | [Map.vue](../app/components/provider/Map.vue) | Toont locaties met coördinaten. De popup van een grote blauwe stip linkt naar dezelfde detailpagina als het lijstitem. De popup van een kleine stip biedt een overstap naar de andere richting. |
 | [Card.vue](../app/components/provider/Card.vue) | Toont identiteit, kenmerken, badge of score en optionele afstand. De geselecteerde link gebruikt `aria-current` en de blauwe omlijning. |
 | [Filters.vue](../app/components/provider/Filters.vue) | Rendert het filtermenu en geeft de gekozen waarden via `v-model` door aan het overzicht. |
-| [Detail.vue](../app/components/provider/Detail.vue) | Combineert kop, favoriet, acties, redenen, praktische gegevens en terugknop. Toont reviews als de pagina `reviewsTo` meegeeft. |
-| [Actions.vue](../app/components/provider/Actions.vue) | Verdeelt de breedte over de beschikbare contactacties. De actie opent een link of toont de meegegeven demo-uitleg. |
+| [Detail.vue](../app/components/provider/Detail.vue) | Combineert kop, favoriet, acties, redenen, praktische gegevens en terugknop. Toont een locatiekaart bij `mapCoordinates` en reviews bij `reviewsTo`. |
+| [Actions.vue](../app/components/provider/Actions.vue) | Opent links direct. Zonder `href` verschijnt een annuleerbaar laadscherm. Na vijf seconden zie je de details weer op dezelfde scrollpositie. |
 | [Reviews.vue](../app/components/provider/Reviews.vue) | Toont de samenvatting en sorteert een kopie van de meegegeven reviews. |
 
-De [overzichtspagina](../app/pages/laten-repareren/index.vue) koppelt kenmerken en links aan de bedrijven. De [detailpagina](../app/pages/laten-repareren/%5Bslug%5D/index.vue) beheert de navigatie, bezoeken en favorieten. Deze pagina en de [reviewpagina](../app/pages/laten-repareren/%5Bslug%5D/reviews.vue) valideren de slug.
+De [overzichtspagina](../app/pages/laten-repareren/index.vue) en [Favorieten](../app/pages/profiel/favorieten.vue) gebruiken allebei `getProviderCard` voor de kenmerken en links. De [detailpagina](../app/pages/laten-repareren/%5Bslug%5D/index.vue) beheert de navigatie, bezoeken en favorieten. Deze pagina en de [reviewpagina](../app/pages/laten-repareren/%5Bslug%5D/reviews.vue) valideren de slug.
+
+[MapCanvas](../app/components/MapCanvas.vue) toont de kaart na het eerste `idle`-signaal van MapLibre. De overzichten, detailpagina’s en locatiekeuze delen deze component. [AppImage](../app/components/AppImage.vue) laat afbeeldingen na het decoderen geleidelijk verschijnen. Beide houden rekening met verminderde beweging.
 
 ### Waar verschilt de weergave?
 
 | Ontwerpen | Kop | Acties | Onderste deel |
 | --- | --- | --- | --- |
-| 040 | Fysieke locatie met foto of bestaande placeholder | Bel, route, afspraak, website | Redenen, praktische info, reviews |
-| 150, 151, 340, 440 | Fysieke locatie | Hoofdactie, eventueel toelichting, daarna contactknoppen | Dezelfde secties met andere gegevens |
-| 152, 341, 441 | Compact met logo, type en eventueel een score | Extern zoeken | Redenen, praktische info, eventueel een link naar de appstore |
+| 040 | Fysieke locatie met foto of bestaande placeholder | Eventuele App Store-link, bel, route, afspraak, website | Redenen, praktische info, locatie, reviews |
+| 150, 151, 340, 440 | Fysieke locatie | Hoofdactie, daarna overige acties en contactknoppen | Dezelfde secties met andere gegevens |
+| 152, 341, 441 | Compact met logo, type en eventueel een score | App Store of extern zoeken | Redenen en praktische info |
 
 Een fysiek uitleenpunt heeft een banner en een app heeft een compacte kop. Geef alle acties in één lijst aan `ProviderDetail`. Zet de hoofdactie vooraan met `primary: true` om die de volle breedte te geven. `ProviderActions` verdeelt de overige knoppen gelijk over één rij.
 

@@ -1,4 +1,4 @@
-import { distanceFilter, getLocationActions, typeFilter } from './provider-options.js'
+import { distanceFilter, getAppStoreAction, getLocationActions, typeFilter } from './provider-options.js'
 import { formatDistance } from '../utils/provider-display.js'
 
 export const lendingFilters = [
@@ -65,19 +65,18 @@ export function getLendingReasons(provider, product, frequency) {
 }
 
 export function getLendingActions(provider, product) {
-    const primary = { ...getLendingPrimaryAction(provider, product), primary: true }
+    const primary = getLendingPrimaryAction(provider, product)
     if (provider.type === 'app') return [primary]
     return [primary, ...getLocationActions(provider)]
 }
 
 function getLendingPrimaryAction(provider, product) {
+    if (provider.appStoreUrl) return getAppStoreAction(provider)
     if (provider.action === 'search') {
-        return { id: 'search', label: `Zoek jouw ${product} op ${provider.name}`, icon: 'tabler:external-link',
-            message: `In de volledige versie zoek je hier naar een ${product} op ${provider.name}.` }
+        return { id: 'search', primary: true, label: `Zoek jouw ${product} op ${provider.name}`, icon: 'tabler:external-link' }
     }
     if (provider.action === 'ask') {
-        return { id: 'ask', label: 'Vraag naar beschikbaarheid', icon: 'tabler:phone',
-            message: `Dit leenpunt deelt geen actuele voorraad. Bel tijdens de openingstijden (${provider.openingHours}). Bellen is in deze demo niet mogelijk.` }
+        return { id: 'ask', primary: true, label: 'Vraag naar beschikbaarheid', icon: 'tabler:phone' }
     }
-    return { id: 'catalog', label: 'Bekijk assortiment', icon: 'tabler:external-link', message: provider.catalog.join(' · ') }
+    return { id: 'catalog', primary: true, label: 'Bekijk assortiment', icon: 'tabler:external-link' }
 }

@@ -1,6 +1,9 @@
 import { repairCompanies } from './repair-companies.js'
 import { lendingProviders } from './lending-providers.js'
 import { secondhandProviders, newProviders } from './purchase-providers.js'
+import { getProfessionalRepairFeatures } from './professional-repair-options.js'
+import { getLendingFeatures } from './lending-options.js'
+import { getPurchaseFeatures } from './purchase-options.js'
 
 export const professionalRepairFlow = {
     id: 'laten-repareren',
@@ -9,6 +12,7 @@ export const professionalRepairFlow = {
     startPath: '/laten-repareren',
     overviewPath: '/laten-repareren',
     providers: repairCompanies,
+    getFeatures: getProfessionalRepairFeatures,
 }
 
 export const lendingFlow = {
@@ -18,6 +22,7 @@ export const lendingFlow = {
     startPath: '/lenen-huren',
     overviewPath: '/lenen-huren/aanbod',
     providers: lendingProviders,
+    getFeatures: getLendingFeatures,
 }
 
 export const homeRepairFlow = {
@@ -38,6 +43,7 @@ export const secondhandFlow = {
     overviewTitle: 'Tweedehands opties',
     mapLabel: 'Kaart met tweedehandswinkels in Amsterdam',
     providers: secondhandProviders,
+    getFeatures: getPurchaseFeatures,
 }
 
 export const newFlow = {
@@ -49,6 +55,7 @@ export const newFlow = {
     overviewTitle: 'Winkels & webshops',
     mapLabel: 'Kaart met winkels in Amsterdam',
     providers: newProviders,
+    getFeatures: getPurchaseFeatures,
 }
 
 const flows = [professionalRepairFlow, lendingFlow, homeRepairFlow, secondhandFlow, newFlow]
@@ -63,6 +70,15 @@ export function getProvider(flowId, slug) {
 
 export function providerPath(flow, id) {
     return `${flow.overviewPath}/${encodeURIComponent(id)}`
+}
+
+export function getProviderCard(flow, provider) {
+    return {
+        ...provider,
+        to: providerPath(flow, provider.id),
+        badge: provider.type === 'app' ? 'APP' : undefined,
+        features: flow.getFeatures(provider),
+    }
 }
 
 export function getMapLocations(activeFlowId) {

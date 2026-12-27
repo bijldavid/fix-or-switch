@@ -1,4 +1,5 @@
 import { formatPrice, formatDuration } from './repair-companies.js'
+import { getAppStoreAction, getLocationActions } from './provider-options.js'
 import { formatDistance } from '../utils/provider-display.js'
 
 export const professionalRepairFilters = [
@@ -54,15 +55,7 @@ export function getProfessionalRepairReasons(company, product, frequency) {
 }
 
 export function getProfessionalRepairActions(company) {
-    const { phone, address, openingHours, appointment, bookingUrl, website, routeUrl } = company
-    return [
-        { id: 'call', label: 'Bel', icon: 'tabler:phone', href: phone && `tel:${phone}`,
-            message: `Geen telefoonnummer beschikbaar in de demo. Open op ${openingHours}.` },
-        { id: 'directions', label: 'Route', icon: 'tabler:map-pin', href: routeUrl,
-            message: `Voorbeeldadres — ${address}` },
-        { id: 'booking', label: 'Afspraak', icon: 'tabler:calendar', href: bookingUrl,
-            message: `Op afspraak · ${appointment}. Online reserveren is niet beschikbaar in de demo.` },
-        { id: 'website', label: 'Website', icon: 'tabler:external-link', href: website,
-            message: 'Voor dit voorbeeldbedrijf is geen website beschikbaar.' },
-    ]
+    const actions = getLocationActions(company, { booking: true })
+    if (company.appStoreUrl) actions.unshift(getAppStoreAction(company))
+    return actions
 }

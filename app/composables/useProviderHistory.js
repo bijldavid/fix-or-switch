@@ -1,5 +1,5 @@
 import { getProviderFlow, lendingFlow, providerPath, professionalRepairFlow } from '~/data/provider-flows.js'
-import { demoVisits } from '~/data/session-history.js'
+import { demoVisits, readFavorites, toggleSavedProvider } from '~/data/session-history.js'
 import { findItem, prototypeItem } from '~/data/search-items.js'
 import { clearSessionData, sessionDataKeys, useSessionStorage } from './useSessionStorage'
 
@@ -33,9 +33,8 @@ export function useProviderHistory() {
     const terms = useSessionStorage('fix-or-switch:searches', ['Waterkoker', 'Telefoon', 'Oortjes', 'Wasmachine'])
     const visits = useSessionStorage('fix-or-switch:visits', demoVisits())
     const storedFavorites = useSessionStorage('fix-or-switch:favorites', [])
-    const favorites = computed(() => storedFavorites.value.map(key =>
-        key.includes(':') ? key : providerKey(professionalRepairFlow.id, key)
-    ))
+    const savedProviders = computed(() => readFavorites(storedFavorites.value))
+    const favorites = computed(() => savedProviders.value.map(({ flow, id }) => providerKey(flow, id)))
     const history = computed(() => terms.value.map(findItem).filter(Boolean))
     const sessions = computed(() => visits.value.map(resolveSession).filter(Boolean))
 
@@ -76,11 +75,8 @@ export function useProviderHistory() {
     }
 
     function toggleFavorite(flow, id) {
-        const key = providerKey(flow, id)
-        storedFavorites.value = favorites.value.includes(key)
-            ? favorites.value.filter(value => value !== key)
-            : [...favorites.value, key]
+        storedFavorites.value = toggleSavedProvider(savedProviders.value, flow, id)
     }
 
-    return { history, sessions, startSession, recordVisit, favorites, hasFavorite, toggleFavorite }
+    return { history, sessions, startSession, recordVisit, favorites, savedProviders, hasFavorite, toggleFavorite }
 }

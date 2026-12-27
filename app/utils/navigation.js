@@ -19,7 +19,6 @@ export function editChoiceRoute(choice) {
 }
 
 // Resolve against the active route to inherit the purchase type and provider slug.
-export function getParentRoute(router, route) {
-    const name = route.meta.parentPage
+export function getParentRoute(router, route, name = route.meta.parentPage) {
     return name ? router.resolve({ name }, route) : null
 }

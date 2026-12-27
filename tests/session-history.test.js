@@ -2,7 +2,10 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { getProvider, getProviderFlow, providerPath } from '../app/data/provider-flows.js'
 import { findItem, getIcon } from '../app/data/search-items.js'
-import { choicesBySession, demoVisits, groupSessionsByDate, pendingSessions, sessionId } from '../app/data/session-history.js'
+import {
+    choicesBySession, demoVisits, getFavoriteCards, groupSessionsByDate, pendingSessions, readFavorites, sessionId,
+    toggleSavedProvider,
+} from '../app/data/session-history.js'
 
 test('De vijf demosessies openen verschillende aanbieders in alle vier de richtingen', () => {
     const visits = demoVisits()
@@ -20,6 +23,37 @@ test('De demosessies tonen vijf herkenbare apparaten met verschillende iconen', 
     const icons = demoVisits().map(({ term }) => getIcon(findItem(term)))
     assert.ok(icons.every(Boolean))
     assert.equal(new Set(icons).size, 5)
+})
+
+test('De favorieten tonen de nieuwste bewaarde aanbieder eerst, met dezelfde kaart en link als in het aanbod', () => {
+    const now = new Date(2026, 11, 27, 10)
+    const yesterday = new Date(2026, 11, 26, 22)
+    let records = toggleSavedProvider([], 'lenen-huren', 'peerby', yesterday)
+    records = toggleSavedProvider(records, 'nieuw', 'gamma-amsterdam-oost', now)
+    records = toggleSavedProvider(records, 'tweedehands', 'vinted', now)
+    const cards = getFavoriteCards(readFavorites(JSON.parse(JSON.stringify(records))))
+    assert.deepEqual(cards.map(entry => entry.provider.to), [
+        '/tweedehands/vinted', '/nieuw/gamma-amsterdam-oost', '/lenen-huren/aanbod/peerby',
+    ])
+    assert.ok(cards.every(entry => entry.provider.features.length === 2))
+    assert.equal(cards[0].provider.badge, 'APP')
+    assert.equal(cards[1].provider.badge, undefined)
+    assert.deepEqual([...groupSessionsByDate(cards, now).keys()], ['Vandaag', 'Gisteren'])
+    assert.deepEqual(getFavoriteCards(records, 'nieuw'), [cards[1]])
+
+    records = toggleSavedProvider(records, 'lenen-huren', 'peerby', now)
+    assert.equal(getFavoriteCards(records, 'lenen-huren').length, 0)
+    records = toggleSavedProvider(records, 'lenen-huren', 'peerby', now)
+    assert.equal(getFavoriteCards(records)[0].id, 'peerby')
+    assert.equal(records.length, 3)
+})
+
+test('Bestaande favorieten zonder datum blijven onder Eerder staan en onbekende aanbieders vallen weg', () => {
+    const records = readFavorites(['toolfix-amsterdam', 'lenen-huren:peerby', 'nieuw:verdwenen', null])
+    const cards = getFavoriteCards(records)
+    assert.deepEqual(cards.map(card => card.provider.to), ['/lenen-huren/aanbod/peerby', '/laten-repareren/toolfix-amsterdam'])
+    assert.deepEqual([...groupSessionsByDate(cards).keys()], ['Eerder'])
+    assert.deepEqual(getFavoriteCards([]), [])
 })
 
 test('Alleen een gekoppelde keuze vervangt een suggestie, ook na opnieuw laden van de demo', () => {

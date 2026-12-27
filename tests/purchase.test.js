@@ -36,25 +36,36 @@ test('Prijsfilter gebruikt de ondergrens van een prijsbereik en telt onbekende p
 })
 
 test('Kaart, detail en contactacties onderscheiden winkels van online aanbieders', () => {
+    const appIds = {
+        'gamma-amsterdam-oost': '949829216', marktplaats: '373963365', vinted: '632064380',
+        coolblue: '1174047097', bol: '904894760',
+    }
     for (const provider of [...secondhandFlow.providers, ...newFlow.providers]) {
         const [price, status] = getPurchaseFeatures(provider)
         const info = Object.fromEntries(getPurchaseInfo(provider).map(row => [row.label, row.value]))
-        const [primary, ...contacts] = getPurchaseActions(provider, 'boormachine')
+        const actions = getPurchaseActions(provider, 'boormachine')
         const reasons = getPurchaseReasons(provider, 'boormachine', 'Regelmatig')
         const reviews = getPurchaseReviews(provider)
         assert.equal(info.Prijsindicatie, price.label)
         assert.ok(info.Garantie && info.Assortiment)
         assert.ok(reasons.every(Boolean))
         assert.ok(reasons.some(text => text.includes('boormachine regelmatig')))
-        assert.equal(primary.primary, true)
-        assert.ok([primary, ...contacts].every(action => action.href || action.message))
+        assert.equal(actions[0].primary, true)
+        assert.ok(actions.slice(1).every(action => !action.primary))
+        if (appIds[provider.id]) {
+            const primary = actions.shift()
+            assert.equal(primary.id, 'app-store')
+            assert.match(primary.href, /^https:\/\/apps\.apple\.com\/nl\/app\/[^/]+\/id\d+$/)
+            assert.ok(primary.href.endsWith('/id' + appIds[provider.id]))
+        }
+        const [catalog, ...contacts] = actions
+        assert.equal(catalog.href, provider.catalogUrl)
         if (filters.type(provider, 'app')) {
             assert.equal(provider.mapCoordinates, undefined)
             assert.ok(!filters.afstand(provider, 5))
             assert.equal(status.label, 'Online')
-            assert.equal(primary.id, 'search')
-            assert.match(primary.href, /^https:\/\//)
-            assert.match(provider.appStoreUrl, /^https:\/\/apps\.apple\.com\//)
+            assert.equal(catalog.id, 'search')
+            assert.match(catalog.href, /^https:\/\//)
             assert.deepEqual(contacts, [])
             assert.deepEqual(reviews, [])
             assert.ok(!provider.reviewCount)
@@ -63,8 +74,9 @@ test('Kaart, detail en contactacties onderscheiden winkels van online aanbieders
             assert.ok(filters.afstand(provider, provider.distanceKm))
             assert.ok(reasons.some(text => text.includes(formatDistance(provider.distanceKm))))
             assert.equal(info.Type, 'Fysieke winkel')
-            assert.equal(primary.id, 'catalog')
+            assert.equal(catalog.id, 'catalog')
             assert.deepEqual(contacts.map(action => action.id), ['call', 'directions', 'website'])
+            assert.equal(contacts.at(-1).href, provider.website)
             assert.ok(reviews.length > 0 && reviews.length <= provider.reviewCount)
         }
     }

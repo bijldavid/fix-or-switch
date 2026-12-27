@@ -13,7 +13,7 @@
 | [home-repair-options.js](../app/data/home-repair-options.js) | Zes vaste bronnen voor de boormachinedemo en filters voor type en moeilijkheid. Vul per kaart `image` in met een pad zoals `/images/accu.jpg`. Bij een leeg pad verschijnt het icoon. |
 | [lending-providers.js](../app/data/lending-providers.js) en [lending-options.js](../app/data/lending-options.js) | Uitleenpunten en deelplatforms met leenkosten, borg en leenperiode. |
 | [purchase-providers.js](../app/data/purchase-providers.js) en [purchase-options.js](../app/data/purchase-options.js) | Aanbod voor tweedehands en nieuw, met een koopprijs of prijsbereik, garantie, assortiment en voorbeeldreviews voor winkels. |
-| [provider-options.js](../app/data/provider-options.js) | Filters op type en afstand en contactacties voor fysieke locaties bij lenen en kopen. |
+| [provider-options.js](../app/data/provider-options.js) | Filters op type en afstand, contactacties en de hoofdactie voor aanbieders met een `appStoreUrl`. |
 | [provider-display.js](../app/utils/provider-display.js) | Gedeelde opmaak van afstand, score en sterren en de standaardbanner. |
 | [useSessionStorage.js](../app/composables/useSessionStorage.js) | De huidige situatie, frequentie, merk, schade, overige tekst en productkeuze per tabblad. |
 | [useProviderHistory.js](../app/composables/useProviderHistory.js) | Zoekgeschiedenis, bezoeken en favorieten. Deze blijven bewaard bij een nieuwe sessie in hetzelfde tabblad. |
@@ -51,7 +51,7 @@ Een bezoek bevat de richting, aanbieder, het product en de sessiekeuzes, inclusi
 
 - De functie `providerPath(flow, id)` maakt de detailbestemming voor de lijst, de popup van een grote stip en eerdere sessies. Een kleine stip verwijst naar het overzicht van de andere richting met de betreffende aanbieder geselecteerd.
 - Bezoeken zonder `flow` worden als reparaties gelezen. De zoekgeschiedenis bewaart de echte zoekterm, terwijl de actieve casus Boormachine blijft.
-- Favorieten gebruiken een sleutel per richting en aanbieder, bijvoorbeeld `laten-repareren:fix-go`. Oude losse ID's blijven bruikbaar. Dezelfde slug mag in twee richtingen voorkomen.
+- Favorieten bewaren `flow`, `id` en het tijdstip `savedAt`. Een nieuw bezoek verandert de volgorde niet. Oude sleutels zoals `laten-repareren:fix-go` en losse ID's blijven bruikbaar en staan onder ‘Eerder’.
 - De detail- en reviewroutes controleren of de aanbieder bij de gekozen richting hoort. Een onbekende slug of een reviewroute voor een aanbieder zonder reviews geeft een 404.
 
 ## Wat moet meeveranderen tijdens een sessie?

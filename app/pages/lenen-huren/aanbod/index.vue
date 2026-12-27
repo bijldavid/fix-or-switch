@@ -9,20 +9,16 @@
 </template>
 
 <script setup>
-import { lendingFlow, providerPath } from '~/data/provider-flows.js'
-import { getLendingFeatures, lendingFilters } from '~/data/lending-options.js'
+import { getProviderCard, lendingFlow } from '~/data/provider-flows.js'
+import { lendingFilters } from '~/data/lending-options.js'
 
 definePageMeta({
     layout: 'breadcrumbs',
-    headerTitle: 'Aanbod',
+    headerTitle: lendingFlow.title,
+    breadcrumbParent: 'suggesties',
     parentPage: 'lenen-huren',
     selectedItemTicket: 'details',
 })
 
-const providers = lendingFlow.providers.map(provider => ({
-    ...provider,
-    to: providerPath(lendingFlow, provider.id),
-    badge: provider.type === 'app' ? 'APP' : undefined,
-    features: getLendingFeatures(provider),
-}))
+const providers = lendingFlow.providers.map(provider => getProviderCard(lendingFlow, provider))
 </script>

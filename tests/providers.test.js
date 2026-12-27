@@ -97,11 +97,23 @@ test('Kaartje, motivatie en praktische info volgen dezelfde bedrijfsgegevens', (
     assert.ok(reasons.some(text => text.includes(info.Afstand)))
 })
 
-test('Acties hebben een bestemming of demo-uitleg en de reviewselectie blijft stabiel', () => {
+test('Alle reparateurs hebben contactacties en MediaMarkt opent ook de App Store', () => {
     for (const company of professionalRepairFlow.providers) {
         const actions = getProfessionalRepairActions(company)
-        assert.equal(actions.length, 4)
-        assert.ok(actions.every(action => action.href || action.message))
+        if (company.id === 'mediamarkt') {
+            const primary = actions.shift()
+            assert.equal(primary.primary, true)
+            assert.equal(primary.id, 'app-store')
+            assert.equal(primary.href, 'https://apps.apple.com/nl/app/mediamarkt-nederland/id573907448')
+        }
+        assert.deepEqual(actions.map(action => action.id), ['call', 'directions', 'booking', 'website'])
+        assert.ok(actions.every(action => !action.primary))
+        assert.equal(actions.at(-1).href, company.website)
+    }
+})
+
+test('De reviewselectie blijft stabiel', () => {
+    for (const company of professionalRepairFlow.providers) {
         const reviews = getReviews(company)
         assert.equal(reviews.length, 6)
         assert.deepEqual(reviews, getReviews({ ...company }))

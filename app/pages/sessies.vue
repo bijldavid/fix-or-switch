@@ -20,8 +20,7 @@
 </template>
 
 <script setup>
-import { professionalRepairFlow, lendingFlow, secondhandFlow, newFlow } from '~/data/provider-flows.js'
-import { choicesBySession, groupSessionsByDate, sessionId } from '~/data/session-history.js'
+import { choicesBySession, groupSessionsByDate, historyFlowOptions, sessionId } from '~/data/session-history.js'
 import { impactById } from '~/data/impact.js'
 import { editChoiceRoute, sessionChoiceRoute } from '~/utils/navigation.js'
 
@@ -36,9 +35,7 @@ const { choices } = useImpactChoices()
 const groups = [
     {
         id: 'flow', label: 'Type sessie', icon: 'tabler:receipt',
-        options: [professionalRepairFlow, lendingFlow, secondhandFlow, newFlow].map(flow => ({
-            value: flow.id, label: flow.title,
-        })),
+        options: historyFlowOptions,
     },
     {
         id: 'favorite', label: 'Favorieten', icon: 'tabler:heart',

@@ -1,9 +1,9 @@
 <template>
     <main>
         <ProfileHeading class="identity" :title="profile.username.trim() || 'Gast'"
-            description="Beheer je gegevens, voorkeuren en locatie.">
+            description="Beheer je gegevens, voorkeuren, locatie en favorieten.">
             <div class="avatar white-card shadow">
-                <img v-if="profile.photo" :src="profile.photo" alt="">
+                <AppImage v-if="profile.photo" :src="profile.photo" alt="" />
                 <Icon v-else name="tabler:user" aria-hidden="true" />
             </div>
         </ProfileHeading>
@@ -12,6 +12,11 @@
             <li v-for="section in profileSections" :key="section.id">
                 <SessionCard :item="section" :to="'/profiel/' + section.id">
                     {{ section.summary(profile) }}
+                </SessionCard>
+            </li>
+            <li>
+                <SessionCard :item="{ term: 'Favorieten', icon: 'heart' }" to="/profiel/favorieten">
+                    {{ favorites.length === 1 ? '1 bewaarde aanbieder' : favorites.length + ' bewaarde aanbieders' }}
                 </SessionCard>
             </li>
         </ul>
@@ -27,6 +32,7 @@ definePageMeta({
 })
 
 const profile = useOnboarding()
+const { favorites } = useProviderHistory()
 </script>
 
 <style scoped>

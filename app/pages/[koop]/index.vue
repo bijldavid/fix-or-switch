@@ -4,8 +4,8 @@
 </template>
 
 <script setup>
-import { getProviderFlow, providerPath } from '~/data/provider-flows.js'
-import { getPurchaseFeatures, purchaseFilters } from '~/data/purchase-options.js'
+import { getProviderCard, getProviderFlow } from '~/data/provider-flows.js'
+import { purchaseFilters } from '~/data/purchase-options.js'
 
 definePageMeta({
     path: '/:koop(tweedehands|nieuw)',
@@ -18,10 +18,5 @@ definePageMeta({
 
 const route = useRoute()
 const flow = getProviderFlow(route.params.koop)
-const providers = flow.providers.map(provider => ({
-    ...provider,
-    to: providerPath(flow, provider.id),
-    badge: provider.type === 'app' ? 'APP' : undefined,
-    features: getPurchaseFeatures(provider),
-}))
+const providers = flow.providers.map(provider => getProviderCard(flow, provider))
 </script>

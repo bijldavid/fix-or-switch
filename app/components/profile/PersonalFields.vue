@@ -13,7 +13,7 @@
             <label v-for="option in photos" :key="option.src" class="photo shadow">
                 <ClearableRadio v-model="photo" name="photo" class="visually-hidden"
                     :value="option.src" :aria-label="option.label" @change="photoError = false" />
-                <img :src="option.src" alt="">
+                <AppImage :src="option.src" alt="" />
             </label>
 
             <label class="upload shadow" :class="{ 'has-photo': customPhoto }">

@@ -46,6 +46,7 @@ watch(() => currentRoute.value.path, () => {
 }
 
 .page-screen {
+    position: relative;
     grid-area: 2 / 1;
     display: grid;
     grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);

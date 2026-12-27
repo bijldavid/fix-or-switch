@@ -16,11 +16,12 @@ definePageMeta({
     validate: route => !!getRepairCompany(route.params.slug),
     headerTitle: route => getRepairCompany(route.params.slug)?.name,
     parentPage: 'laten-repareren',
+    returnTo: '/profiel/favorieten',
 })
 
 const route = useRoute()
 const company = computed(() => getRepairCompany(route.params.slug))
-const navigateBack = usePreviousStep()
+const navigateBack = usePreviousStep({ parentOnly: true })
 const { item, product } = useSelectedItem()
 const frequency = useSessionStorage(sessionDataKeys.frequency)
 const { hasFavorite, toggleFavorite, recordVisit } = useProviderHistory()

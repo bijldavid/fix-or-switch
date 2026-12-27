@@ -36,6 +36,8 @@ flowchart TD
 
 Het overzicht in het diagram is één gedeelde weergave. Elke richting behoudt zijn eigen URL, aanbod en filters. Bij repareren staan er nu uitsluitend fysieke locaties in de lijst.
 
+Met het hartje op de detailpagina bewaar je een aanbieder onder **Profiel › Favorieten**. Daar staan winkels, reparateurs, uitleenpunten en apps bij elkaar, met de laatst bewaarde bovenaan. Een aanbieder opnieuw bekijken verandert die volgorde niet. Tik nogmaals op het hartje om de aanbieder uit de lijst te halen.
+
 ## Ontwerpschermen
 
 | Nummer(s) | Wat de gebruiker ziet of doet | Betekenis voor de opbouw |
@@ -50,8 +52,8 @@ Het overzicht in het diagram is één gedeelde weergave. Elke richting behoudt z
 | 131 | Wanneer en waarvoor, met een voorbeeldbericht | Kopiëren of delen kan de flow afronden. Er volgt geen verplichte kaartstap. |
 | 132 | Datum en leenduur kiezen | Deze tak leidt naar 140. Bewaar de keuzes bij terugkeer uit het overzicht. |
 | 140 | Uitleenpunten en deelplatforms | Lijst met locaties en apps. Filters voor type, afstand, prijs en leenperiode. |
-| 150, 151 | Hetzelfde fysieke uitleenpunt met twee mogelijke hoofdacties | Beschikbaarheid navragen met toelichting of assortiment openen. Eén detailroute. |
-| 152 | Peerby | Compacte kop, extern zoeken en een winkel- of applink. Geen lokale kaartpin. |
+| 150, 151 | Hetzelfde fysieke uitleenpunt met twee mogelijke hoofdacties | Beschikbaarheid navragen of assortiment openen. Eén detailroute met een locatiekaart. |
+| 152 | Peerby | Compacte kop met een directe link naar de Nederlandse App Store. Geen lokale kaartpin. |
 | 230, 231 | Hulpbronnen of eerst meer informatie vragen | Bij een ontbrekend veld toont 231 het formulier met de bekende waarden. Het ticket werkt direct bij. Na verzenden of bij twee vooraf ingevulde velden toont 230 de bronnen met filters voor type en moeilijkheid. De waarschuwing biedt een overstap naar Laten repareren. |
 | 330, 340, 341 | Tweedehands overzicht, fysieke winkel en Marktplaats | Filter op type, afstand en prijs. Toon informatie over onder meer garantie en assortiment. |
 | 430, 440, 441 | Nieuw overzicht, fysieke winkel en online winkel | Dezelfde opbouw als tweedehands, met eigen aanbod, prijzen, argumenten en garanties. |

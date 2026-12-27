@@ -1,13 +1,13 @@
 <template>
     <main>
         <header>
-            <img src="/images/fixorswitch-logo-white.webp" alt="Fix or Switch">
+            <AppImage src="/images/fixorswitch-logo-white.webp" alt="Fix or Switch" />
         </header>
 
         <div class="image-container">
-            <img class="waterkoker" src="/images/koker-frame.webp" alt="">
-            <img class="lamp" src="/images/Lamp-frame.webp" alt="">
-            <img class="koffie" src="/images/koffie-frame.webp" alt="">
+            <AppImage class="waterkoker" src="/images/koker-frame.webp" alt="" />
+            <AppImage class="lamp" src="/images/Lamp-frame.webp" alt="" />
+            <AppImage class="koffie" src="/images/koffie-frame.webp" alt="" />
         </div>
 
         <footer>

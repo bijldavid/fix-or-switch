@@ -1,13 +1,13 @@
 <template>
     <main>
         <div v-if="provider.type !== 'app'" class="banner">
-            <img :src="provider.banner ?? defaultBanner" alt="">
+            <AppImage :src="provider.banner ?? defaultBanner" alt="" />
         </div>
 
         <section class="company-title" :class="{ 'app-title': provider.type === 'app' }">
             <template v-if="provider.type === 'app'">
-                <img v-if="provider.logo" class="app-logo" :class="{ 'logo-border': provider.logoBorder }"
-                    :src="provider.logo" alt="">
+                <AppImage v-if="provider.logo" class="app-logo" :class="{ 'logo-border': provider.logoBorder }"
+                    :src="provider.logo" alt="" />
                 <span v-else class="app-logo" aria-hidden="true"
                     :style="{ backgroundColor: provider.logoBackground, color: provider.logoForeground }">
                     {{ provider.initials }}
@@ -54,6 +54,16 @@
             </ul>
         </section>
 
+        <template v-if="provider.mapCoordinates">
+            <span class="hr"></span>
+            <section class="location">
+                <h3>Locatie</h3>
+                <MapCanvas :key="provider.id" class="location-map white-card shadow" labels="streets"
+                    :label="`Locatie van ${provider.name}, ${provider.address}`" :marker="provider.mapCoordinates"
+                    :options="{ center: provider.mapCoordinates, zoom: 15.25 }" />
+            </section>
+        </template>
+
         <template v-if="reviewsTo">
             <span class="hr"></span>
 
@@ -75,11 +85,6 @@
         </template>
 
         <span class="hr"></span>
-
-        <a v-if="provider.appStoreUrl" :href="provider.appStoreUrl" class="btn white-card shadow app-store">
-            Bekijk in de App Store
-            <Icon name="tabler:external-link" class="icon" aria-hidden="true" />
-        </a>
 
         <button class="btn btn-secondary" type="button" @click="$emit('show-options')">
             Bekijk andere opties
@@ -124,6 +129,7 @@ main {
 
 main .banner {
     height: 10rem;
+    background: var(--neutral-300);
     width: calc(100% + (var(--inline-padding) * 2));
     margin-left: calc(var(--inline-padding) * -1);
 }
@@ -139,19 +145,6 @@ main .banner img {
     height: 1px;
     width: 100%;
     background-color: var(--neutral-400);
-}
-
-.app-store {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: var(--neutral-100);
-    color: var(--neutral-900);
-}
-
-.app-store .icon {
-    width: 1.25rem;
-    height: 1.25rem;
 }
 
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - */
@@ -350,17 +343,24 @@ main .company-match ul li::before {
 /* INFO                                                */
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
-main .company-info {
+main .company-info,
+main .location {
     display: flex;
     flex-direction: column;
     gap: .75rem;
 }
 
-main .company-info h3 {
+main .company-info h3,
+main .location h3 {
     font-family: cal-sans-ui, sans-serif;
     font-size: var(--h2-size);
     font-weight: 500;
     color: var(--neutral-900);
+}
+
+.location-map {
+    height: 11rem;
+    border-radius: 1.25rem;
 }
 
 main .company-info > p {

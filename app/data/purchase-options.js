@@ -1,4 +1,4 @@
-import { distanceFilter, getLocationActions, typeFilter } from './provider-options.js'
+import { distanceFilter, getAppStoreAction, getLocationActions, typeFilter } from './provider-options.js'
 import { formatDistance } from '../utils/provider-display.js'
 
 export const purchaseFilters = [
@@ -53,12 +53,14 @@ export function getPurchaseReasons(provider, product, frequency) {
 }
 
 export function getPurchaseActions(provider, product) {
-    const primary = { primary: true, icon: 'tabler:external-link', href: provider.catalogUrl }
+    const actions = provider.appStoreUrl ? [getAppStoreAction(provider)] : []
+    const catalog = { primary: !provider.appStoreUrl, icon: 'tabler:external-link', href: provider.catalogUrl }
     if (provider.type === 'app') {
-        return [{ ...primary, id: 'search', label: `Zoek jouw ${product} op ${provider.name}` }]
+        return [...actions, { ...catalog, id: 'search', label: `Zoek jouw ${product} op ${provider.name}` }]
     }
     return [
-        { ...primary, id: 'catalog', label: 'Bekijk assortiment', message: provider.assortment },
+        ...actions,
+        { ...catalog, id: 'catalog', label: catalog.primary ? 'Bekijk assortiment' : 'Aanbod' },
         ...getLocationActions(provider),
     ]
 }

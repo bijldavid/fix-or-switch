@@ -4,8 +4,8 @@
 </template>
 
 <script setup>
-import { providerPath, professionalRepairFlow } from '~/data/provider-flows.js'
-import { getProfessionalRepairFeatures, professionalRepairFilters } from '~/data/professional-repair-options.js'
+import { getProviderCard, professionalRepairFlow } from '~/data/provider-flows.js'
+import { professionalRepairFilters } from '~/data/professional-repair-options.js'
 
 definePageMeta({
     layout: 'breadcrumbs',
@@ -14,9 +14,5 @@ definePageMeta({
     selectedItemTicket: 'details',
 })
 
-const providers = professionalRepairFlow.providers.map(company => ({
-    ...company,
-    to: providerPath(professionalRepairFlow, company.id),
-    features: getProfessionalRepairFeatures(company),
-}))
+const providers = professionalRepairFlow.providers.map(provider => getProviderCard(professionalRepairFlow, provider))
 </script>

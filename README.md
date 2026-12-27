@@ -48,7 +48,8 @@ De links in de eerste kolom openen de bijbehorende broncode.
 | [`/sessies`](app/pages/sessies.vue) | Vorige sessies met filters voor type en favorieten. Bovenaan de kaart open je de aanbieder, onderaan voeg je de uitkomst toe aan Impact of pas je die aan. Home toont de twee recentste bezoeken zonder die extra rij. |
 | [`/impact`](app/pages/impact/index.vue) | Drie swipebare visualisaties en maximaal drie sessiesuggesties. De vijf recentste keuzes tonen de uitkomst, vermeden uitstoot of besparing van de actieve slide. ‘Meer tonen’ klapt de rest uit. Open een kaart om de keuze te wijzigen of te verwijderen. De totalen gebruiken ook de ingeklapte keuzes. |
 | [`/impact/keuze`](app/pages/impact/keuze.vue) | Hetzelfde formulier voor toevoegen, aanpassen en verwijderen. ‘Merk of model’ geeft [suggesties](app/data/product-models.js) bij handmatige invoer en bij een sessie. Bij een vooraf ingevulde sessiewaarde verschijnen ze pas na het leegmaken van het veld. |
-| [`/profiel`](app/pages/profiel/index.vue) | Het gebruikersicoon rechtsboven op Home opent het profieloverzicht zonder onderste navigatie. Hier staan de naam en foto, persoonlijke gegevens, voorkeuren en locatie. |
+| [`/profiel`](app/pages/profiel/index.vue) | Het gebruikersicoon rechtsboven op Home opent het profieloverzicht zonder onderste navigatie. Hier staan de naam en foto, persoonlijke gegevens, voorkeuren, locatie en favorieten. |
+| [`/profiel/favorieten`](app/pages/profiel/favorieten.vue) | Bewaarde aanbieders per dag, met de laatst toegevoegde bovenaan. Filter op type aanbod of open een aanbieder. Tik op het hartje op de detailpagina om een favoriet te verwijderen. |
 | [`/profiel/:onderdeel`](app/pages/profiel/%5Bonderdeel%5D.vue) | De drie bewerkpagina’s gebruiken dezelfde [velden](app/components/profile/) als de onboarding. ‘Jouw voorkeuren’ bevat ook ‘Zelf repareren’. Opslaan kan alleen bij een geldige wijziging. De terugpijl laat de oorspronkelijke waarden staan. |
 | [`/situatie`](app/pages/situatie.vue) | Situatie en gebruiksfrequentie zijn verplicht. Bij een defect komen merk/model en schade in beeld. Alleen het actieve tekstveld toont een horizontaal scrollbare rij [suggesties](app/data/situation-suggestions.js) direct onder het veld. |
 | [`/suggesties`](app/pages/suggesties.vue) | Vijf opties bij een defect en drie bij vervangen of nog geen bezit. Bij teruggaan verschijnen de opties direct. |
@@ -62,7 +63,7 @@ De links in de eerste kolom openen de bijbehorende broncode.
 | [`/tweedehands`](app/pages/%5Bkoop%5D/index.vue) en [`/nieuw`](app/pages/%5Bkoop%5D/index.vue) | Direct naar de kaart en lijst met drie winkels en twee apps per richting. Filter op type, afstand en koopprijs. |
 | [`/:koop/:slug`](app/pages/%5Bkoop%5D/%5Bslug%5D/index.vue) | Tweedehands en nieuw delen de detailpagina voor winkels en apps. Alleen fysieke winkels hebben een kaartpin en een [reviewpagina](app/pages/%5Bkoop%5D/%5Bslug%5D/reviews.vue). |
 
-Bezoeken aan een aanbieder zijn geen bevestigde reparaties of aankopen. Bedrijfsgegevens, prijzen, voorraad, garanties en reviews zijn fictieve voorbeelden. De koopapps linken naar het externe aanbod en de App Store.
+Bezoeken aan een aanbieder zijn geen bevestigde reparaties of aankopen. Bedrijfsgegevens, locaties, prijzen, voorraad, garanties en reviews zijn fictieve voorbeelden. De hoofdknop opent de Nederlandse App Store als er een app beschikbaar is. Acties zonder externe bestemming tonen vijf seconden een laadscherm dat je kunt annuleren.
 
 ## Waar zit het gedrag?
 
@@ -81,7 +82,7 @@ De pagina’s voor repareren, lenen en kopen gebruiken zeven [gedeelde component
 
 De twee [kooproutes](app/pages/%5Bkoop%5D/) delen één set pagina’s. De parameter `koop` bepaalt welk aanbod uit [purchase-providers.js](app/data/purchase-providers.js) wordt gebruikt. [purchase-options.js](app/data/purchase-options.js) beschrijft de filters, kenmerken, redenen en acties. Het prijsfilter gebruikt de ondergrens van het getoonde bereik.
 
-Op alle vier de kaarten volgen de grote blauwe stippen de filters van de lijst. Kleine stippen tonen locaties uit andere richtingen. Wie via de popup [van richting wisselt](docs/USER_FLOWS.md#van-richting-wisselen-op-de-kaart), ziet de gekozen locatie meteen geselecteerd in het nieuwe overzicht.
+De vier overzichtskaarten starten onder een hoek van 25°. De knop met het vizier herstelt het overzicht. De grote blauwe stippen volgen de filters van de lijst. Kleine stippen tonen locaties uit andere richtingen. Wie via de popup [van richting wisselt](docs/USER_FLOWS.md#van-richting-wisselen-op-de-kaart), ziet de gekozen locatie meteen geselecteerd in het nieuwe overzicht. Op de detailpagina van een fysieke aanbieder staat dezelfde stip op een kleine kaart met straatnamen.
 
 Het [resultatenpaneel](app/components/provider/Overview.vue) volgt de sleepbeweging op de greep. Bij loslaten opent het na een verticale veeg van minstens 10 px omhoog en sluit het na eenzelfde veeg omlaag. Tikken wisselt de stand ook. De [kaart](app/components/provider/Map.vue) houdt tijdens het slepen een vaste canvasgrootte. Alleen het zichtbare deel verandert.
 

@@ -114,6 +114,7 @@ export const newProviders = [
         rating: 4.6, ratingCount: 1000, reviewCount: 134, growth: 25,
         service: { label: 'Direct beschikbaar', icon: 'tabler:bolt-filled' },
         website: 'https://www.gamma.nl/',
+        appStoreUrl: 'https://apps.apple.com/nl/app/gamma-bouwmarkt/id949829216',
         catalogUrl: 'https://www.gamma.nl/assortiment/l/gereedschap/elektrisch-gereedschap/boormachines',
         description: 'Bij GAMMA vind je boormachines voor kleine en grote klussen. Vertel in de winkel wat je wilt ophangen en in welk materiaal je gaat boren. Een medewerker helpt je een machine en de juiste boortjes te kiezen.',
         benefit: 'Je kunt verschillende modellen vasthouden en advies vragen in de winkel.',

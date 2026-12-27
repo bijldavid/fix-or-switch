@@ -108,6 +108,7 @@ export const repairCompanies = [
         benefit: 'De servicebalie kijkt eerst of je nog garantie hebt.',
         reviewItem: 'telefoon',
         website: 'https://www.mediamarkt.nl/',
+        appStoreUrl: 'https://apps.apple.com/nl/app/mediamarkt-nederland/id573907448',
     },
 ]
 

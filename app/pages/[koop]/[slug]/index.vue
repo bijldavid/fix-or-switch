@@ -16,10 +16,11 @@ definePageMeta({
     validate: route => !!getProvider(route.params.koop, route.params.slug),
     headerTitle: route => getProvider(route.params.koop, route.params.slug)?.name,
     parentPage: 'koop',
+    returnTo: '/profiel/favorieten',
 })
 
 const route = useRoute()
-const navigateBack = usePreviousStep()
+const navigateBack = usePreviousStep({ parentOnly: true })
 const flow = getProviderFlow(route.params.koop)
 const provider = computed(() => getProvider(flow.id, route.params.slug))
 const { item, product } = useSelectedItem()

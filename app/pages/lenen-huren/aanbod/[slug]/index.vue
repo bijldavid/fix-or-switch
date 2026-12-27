@@ -16,10 +16,11 @@ definePageMeta({
     validate: route => !!getLendingProvider(route.params.slug),
     headerTitle: route => getLendingProvider(route.params.slug)?.name,
     parentPage: 'lenen-huren-aanbod',
+    returnTo: '/profiel/favorieten',
 })
 
 const route = useRoute()
-const navigateBack = usePreviousStep()
+const navigateBack = usePreviousStep({ parentOnly: true })
 const provider = computed(() => getLendingProvider(route.params.slug))
 const { item, product } = useSelectedItem()
 const frequency = useSessionStorage(sessionDataKeys.frequency)

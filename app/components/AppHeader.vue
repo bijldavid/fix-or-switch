@@ -24,7 +24,7 @@ function getTitle(page) {
 }
 
 const headerTitle = computed(() => {
-    const parent = getParentRoute(router, route)
+    const parent = getParentRoute(router, route, route.meta.breadcrumbParent)
     return parent ? `${getTitle(parent)} › ${getTitle(route)}` : getTitle(route)
 })
 </script>

@@ -16,10 +16,18 @@ export const distanceFilter = {
     ],
 }
 
-export function getLocationActions(provider) {
+export function getAppStoreAction(provider) {
+    return {
+        id: 'app-store', primary: true, label: 'Bekijk in de App Store',
+        icon: 'tabler:brand-appstore', href: provider.appStoreUrl,
+    }
+}
+
+export function getLocationActions(provider, { booking = false } = {}) {
     return [
-        { id: 'call', label: 'Bel', icon: 'tabler:phone', message: `Bellen is in deze demo niet mogelijk. Openingstijden: ${provider.openingHours}.` },
-        { id: 'directions', label: 'Route', icon: 'tabler:map-pin', message: `Voorbeeldadres — ${provider.address}` },
-        { id: 'website', label: 'Website', icon: 'tabler:external-link', href: provider.website, message: 'Dit voorbeeldbedrijf heeft geen website.' },
+        { id: 'call', label: 'Bel', icon: 'tabler:phone', href: provider.phone && `tel:${provider.phone}` },
+        { id: 'directions', label: 'Route', icon: 'tabler:map-pin', href: provider.routeUrl },
+        ...(booking ? [{ id: 'booking', label: 'Afspraak', icon: 'tabler:calendar', href: provider.bookingUrl }] : []),
+        { id: 'website', label: 'Website', icon: 'tabler:external-link', href: provider.website },
     ]
 }

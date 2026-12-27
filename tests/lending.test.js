@@ -8,7 +8,13 @@ test('De hoofdactie staat vooraan en alleen fysieke leenpunten krijgen contactkn
     for (const provider of lendingFlow.providers) {
         const [primary, ...contacts] = getLendingActions(provider, 'boormachine')
         assert.equal(primary.primary, true)
-        assert.equal(primary.id, provider.action)
+        if (provider.id === 'peerby') {
+            assert.equal(primary.id, 'app-store')
+            assert.equal(primary.href, 'https://apps.apple.com/nl/app/peerby/id611218631')
+        } else {
+            assert.equal(primary.id, provider.action)
+            assert.equal(primary.href, undefined)
+        }
         assert.ok(contacts.every(action => !action.primary))
         assert.deepEqual(contacts.map(action => action.id), provider.type === 'app' ? [] : ['call', 'directions', 'website'])
     }

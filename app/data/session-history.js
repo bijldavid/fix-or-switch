@@ -1,4 +1,6 @@
-import { lendingFlow, newFlow, professionalRepairFlow, secondhandFlow } from './provider-flows.js'
+import {
+    getProvider, getProviderCard, getProviderFlow, lendingFlow, newFlow, professionalRepairFlow, secondhandFlow,
+} from './provider-flows.js'
 import { prototypeItem } from './search-items.js'
 
 function yesterday(now) {
@@ -20,6 +22,39 @@ export function demoVisits(now = new Date()) {
 
 const dateFormat = new Intl.DateTimeFormat('nl-NL', { dateStyle: 'long' })
 
+export const historyFlowOptions = [professionalRepairFlow, lendingFlow, secondhandFlow, newFlow].map(flow => ({
+    value: flow.id, label: flow.title,
+}))
+
+// Oudere favorieten bevatten alleen een sleutel, eerst zelfs alleen de slug van de reparateur.
+export function readFavorites(stored) {
+    const records = []
+    for (const entry of stored) {
+        let { flow, id, savedAt } = entry ?? {}
+        if (typeof entry === 'string') {
+            [flow, id] = entry.includes(':') ? entry.split(':') : [professionalRepairFlow.id, entry]
+        }
+        if (getProvider(flow, id)) {
+            records.push({ flow, id, savedAt: Number.isFinite(Date.parse(savedAt)) ? savedAt : null })
+        }
+    }
+    return records
+}
+
+export function toggleSavedProvider(records, flow, id, now = new Date()) {
+    const others = records.filter(record => record.flow !== flow || record.id !== id)
+    if (others.length === records.length) others.push({ flow, id, savedAt: now.toISOString() })
+    return others
+}
+
+// Favorieten worden achteraan toegevoegd. Een nieuw bezoek verandert de volgorde niet.
+export function getFavoriteCards(records, filterFlow) {
+    return records.filter(entry => !filterFlow || entry.flow === filterFlow).reverse().map(entry => ({
+        ...entry,
+        provider: getProviderCard(getProviderFlow(entry.flow), getProvider(entry.flow, entry.id)),
+    }))
+}
+
 // Bezoeken worden ook in useProviderHistory per richting, aanbieder en product samengevoegd.
 export function sessionId({ flow, id, term }) {
     return `${flow}:${id}:${term}`
@@ -39,8 +74,9 @@ export function pendingSessions(sessions, choices) {
 }
 
 export function sessionDateLabel(session, now = new Date()) {
-    if (!session.visitedAt) return 'Eerder'
-    const date = dateFormat.format(new Date(session.visitedAt))
+    const timestamp = session.savedAt ?? session.visitedAt
+    if (!timestamp) return 'Eerder'
+    const date = dateFormat.format(new Date(timestamp))
     if (date === dateFormat.format(now)) return 'Vandaag'
     if (date === dateFormat.format(yesterday(now))) return 'Gisteren'
     return date
