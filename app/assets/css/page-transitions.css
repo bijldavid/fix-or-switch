@@ -9,6 +9,7 @@
     background: var(--neutral-200);
     border-radius: 5rem;
     corner-shape: squircle;
+    overflow: hidden;
 }
 
 .app-shell,
