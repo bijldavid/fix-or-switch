@@ -1,24 +1,49 @@
 <template>
-    <div class="pills">
-        <label v-for="(label, value) in options" :key="value" class="shadow"
-            :class="{ 'white-card': selection !== value }">
-            <ClearableRadio v-if="optional" v-model="selection" :name="name" class="visually-hidden" :value="value" />
-            <input v-else v-model="selection" type="radio" :name="name" class="visually-hidden" :value="value" required>
-            {{ label }}
-        </label>
+    <div class="choice-group">
+        <h2 :id="headingId">{{ question }} <span v-if="optional">Optioneel</span></h2>
+        <div class="pills" role="radiogroup" :aria-labelledby="headingId" :aria-required="!optional">
+            <label v-for="(label, value) in options" :key="value" class="shadow"
+                :class="{ 'white-card': selection !== value }">
+                <ClearableRadio v-if="optional" v-model="selection" :name="name" class="visually-hidden" :value="value" />
+                <input v-else v-model="selection" type="radio" :name="name" class="visually-hidden" :value="value" required>
+                {{ label }}
+            </label>
+        </div>
     </div>
 </template>
 
 <script setup>
 defineProps({
+    question: { type: String, required: true },
     name: { type: String, required: true },
     options: { type: Object, required: true },
     optional: Boolean,
 })
 const selection = defineModel({ type: String, required: true })
+const headingId = useId()
 </script>
 
 <style scoped>
+/* Keep the question in normal flow to avoid extra legend height on first layout in iOS. */
+.choice-group {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+}
+
+h2 {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+
+h2 span {
+    margin-left: auto;
+    font-size: var(--small-text);
+    font-weight: 400;
+    color: var(--neutral-600);
+}
+
 .pills {
     display: flex;
     flex-wrap: wrap;
@@ -26,6 +51,7 @@ const selection = defineModel({ type: String, required: true })
 }
 
 .pills label {
+    position: relative;
     display: grid;
     place-items: center;
     padding: .75rem;

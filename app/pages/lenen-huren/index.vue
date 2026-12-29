@@ -73,10 +73,8 @@
                 <DateField id="lend-date" v-model="startDate" name="startDate" />
             </div>
 
-            <fieldset>
-                <legend>Hoe lang wil je hem lenen? <span>Optioneel</span></legend>
-                <ChoicePills v-model="duration" name="duration" :options="durations" optional />
-            </fieldset>
+            <ChoicePills v-model="duration" name="duration" :options="durations"
+                question="Hoe lang wil je hem lenen?" optional />
         </div>
 
         <footer class="actions">
@@ -311,8 +309,7 @@ main .message .field {
     gap: .5rem;
 }
 
-main .field label,
-main .lend-search legend {
+main .field label {
     font: 500 var(--h2-size) cal-sans-ui, sans-serif;
     color: var(--neutral-900);
 }
@@ -402,8 +399,7 @@ main .lend-search .field {
     gap: .5rem;
 }
 
-main .lend-search .field label,
-main .lend-search legend {
+main .lend-search .field label {
     display: flex;
     align-items: center;
     width: 100%;
@@ -411,15 +407,11 @@ main .lend-search legend {
     line-height: 1.15em;
 }
 
-main .lend-search .field label span,
-main .lend-search legend span {
+main .lend-search .field label span {
     margin-left: auto;
     font-size: var(--small-text);
     font-weight: 400;
     color: var(--neutral-600);
 }
 
-main .lend-search legend {
-    margin-bottom: 1rem;
-}
 </style>

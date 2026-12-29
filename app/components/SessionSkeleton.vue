@@ -33,12 +33,12 @@ svg {
     width: 100%;
     aspect-ratio: 1;
     border-radius: .75rem;
-    background: var(--neutral-400);
+    background: var(--neutral-300);
 }
 
 p {
     color: var(--neutral-700);
-    letter-spacing: -.01em;
+    line-height: 1.4em;
 }
 
 p::after {

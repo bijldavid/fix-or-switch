@@ -2,10 +2,8 @@
     <div class="page-content">
         <main>
             <form id="situatie-form" @submit.prevent="showSuggestions">
-                <fieldset>
-                    <legend>Wat is je situatie?</legend>
-                    <ChoicePills v-model="situatie" name="situatie" :options="situationLabels" />
-                </fieldset>
+                <ChoicePills v-model="situatie" name="situatie" :options="situationLabels"
+                    question="Wat is je situatie?" />
 
                 <template v-if="situatie === 'optie0'">
                     <SituationField id="merk" v-model="merk" label="Merk of model"
@@ -16,10 +14,8 @@
 
                 <span class="hr"></span>
 
-                <fieldset>
-                    <legend>Hoe vaak heb je deze {{ product }} nodig?</legend>
-                    <ChoicePills v-model="frequentie" name="frequentie" :options="frequencyLabels" />
-                </fieldset>
+                <ChoicePills v-model="frequentie" name="frequentie" :options="frequencyLabels"
+                    :question="`Hoe vaak heb je deze ${product} nodig?`" />
 
                 <span class="hr"></span>
 
@@ -60,10 +56,6 @@ definePageMeta({
 </script>
 
 <style scoped>
-legend {
-    margin-bottom: 1rem;
-}
-
 .page-content {
     display: flex;
     flex: 1;
@@ -95,7 +87,6 @@ main form :deep(.text-suggestions) {
     scroll-margin-bottom: calc(var(--block-padding) + 3.25rem);
 }
 
-legend,
 main form :deep(fieldset > label) {
     display: flex;
     align-items: center;
