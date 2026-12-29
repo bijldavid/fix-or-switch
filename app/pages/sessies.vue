@@ -1,28 +1,33 @@
 <template>
-    <HistoryOverview v-slot="{ entries }" v-model="filters" title="Vorige sessies" :by-date="byDate" :groups="groups"
+    <HistoryOverview v-model="filters" title="Vorige sessies" :by-date="byDate" :groups="hasSessions ? groups : []"
         :count-label="results.length === 1 ? '1 sessie' : results.length + ' sessies'"
-        :empty-message="sessions.length ? 'Geen sessies met deze filters.' : 'Zodra je een aanbieder bekijkt, verschijnt die hier.'">
-        <SessionList :sessions="entries" :favorites="favorites" @open="startSession">
-            <template #outcome="{ session }">
-                <NuxtLink v-if="session.choice" :to="editChoiceRoute(session.choice)" class="outcome recorded">
-                    <Icon name="tabler:circle-check-filled" aria-hidden="true" />
-                    Keuze vastgelegd • {{ impactById[session.choice.outcome].recordedLabel }}
-                    <span class="visually-hidden">Keuze voor {{ session.term }} aanpassen</span>
-                </NuxtLink>
-                <NuxtLink v-else :to="sessionChoiceRoute(session)" class="outcome">
-                    Wat heb je uiteindelijk gedaan?
-                    <span class="visually-hidden">Keuze voor {{ session.term }} toevoegen</span>
-                    <Icon name="tabler:plus" aria-hidden="true" />
-                </NuxtLink>
-            </template>
-        </SessionList>
+        empty-message="Geen sessies met deze filters.">
+        <template v-if="!hasSessions" #empty>
+            <SessionSkeleton />
+        </template>
+        <template #default="{ entries }">
+            <SessionList :sessions="entries" :favorites="favorites" @open="startSession">
+                <template #outcome="{ session }">
+                    <NuxtLink v-if="session.choice" :to="editChoiceRoute(session.choice)" class="outcome recorded">
+                        <Icon name="tabler:circle-check-filled" aria-hidden="true" />
+                        Keuze vastgelegd • {{ impactById[session.choice.outcome].recordedLabel }}
+                        <span class="visually-hidden">Keuze voor {{ session.term }} aanpassen</span>
+                    </NuxtLink>
+                    <NuxtLink v-else :to="sessionChoiceRoute(session)" class="outcome">
+                        Wat heb je uiteindelijk gedaan?
+                        <span class="visually-hidden">Keuze voor {{ session.term }} toevoegen</span>
+                        <Icon name="tabler:plus" aria-hidden="true" />
+                    </NuxtLink>
+                </template>
+            </SessionList>
+        </template>
     </HistoryOverview>
 </template>
 
 <script setup>
 import { choicesBySession, groupSessionsByDate, historyFlowOptions, sessionId } from '~/data/session-history.js'
 import { impactById } from '~/data/impact.js'
-import { editChoiceRoute, sessionChoiceRoute } from '~/utils/navigation.js'
+import { editChoiceRoute, isEmptyDemo, sessionChoiceRoute } from '~/utils/navigation.js'
 
 definePageMeta({
     layout: 'breadcrumbs',
@@ -30,7 +35,9 @@ definePageMeta({
     showFooter: true,
 })
 
+const route = useRoute()
 const { sessions, favorites, startSession } = useProviderHistory()
+const hasSessions = computed(() => !isEmptyDemo(route) && sessions.value.length > 0)
 const { choices } = useImpactChoices()
 const groups = [
     {
@@ -43,7 +50,7 @@ const groups = [
     },
 ]
 const filters = ref({})
-const results = computed(() => sessions.value.filter(session =>
+const results = computed(() => !hasSessions.value ? [] : sessions.value.filter(session =>
     (!filters.value.flow || session.flow === filters.value.flow) &&
     (!filters.value.favorite || favorites.value.includes(session.key))
 ))

@@ -97,17 +97,16 @@ test('Kaartje, motivatie en praktische info volgen dezelfde bedrijfsgegevens', (
     assert.ok(reasons.some(text => text.includes(info.Afstand)))
 })
 
-test('Alle reparateurs hebben contactacties en MediaMarkt opent ook de App Store', () => {
+test('Alle reparateurs tonen eerst de afspraakknop en openen de kaartlocatie in Google Maps', () => {
     for (const company of professionalRepairFlow.providers) {
-        const actions = getProfessionalRepairActions(company)
-        if (company.id === 'mediamarkt') {
-            const primary = actions.shift()
-            assert.equal(primary.primary, true)
-            assert.equal(primary.id, 'app-store')
-            assert.equal(primary.href, 'https://apps.apple.com/nl/app/mediamarkt-nederland/id573907448')
-        }
-        assert.deepEqual(actions.map(action => action.id), ['call', 'directions', 'booking', 'website'])
+        const [primary, ...actions] = getProfessionalRepairActions(company)
+        assert.equal(primary.id, 'booking')
+        assert.equal(primary.primary, true)
+        assert.deepEqual(actions.map(action => action.id), ['call', 'directions', 'website'])
         assert.ok(actions.every(action => !action.primary))
+        const route = new URL(actions[1].href)
+        assert.equal(route.origin + route.pathname, 'https://www.google.com/maps/dir/')
+        assert.equal(route.searchParams.get('destination'), [...company.mapCoordinates].reverse().join(','))
         assert.equal(actions.at(-1).href, company.website)
     }
 })

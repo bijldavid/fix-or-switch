@@ -4,16 +4,16 @@
             <div class="suggestion-heading">
                 <DataScanner v-if="isLoading" />
                 <h2 :class="{ thinking: isLoading }" aria-live="polite" aria-atomic="true">
-                    {{ isLoading ? loadingMessages[loadingMessageIndex] : 'Op basis van jouw situatie, raden wij aan:'
+                    {{ isLoading ? loadingMessages[loadingMessageIndex] : 'Kies wat je wilt doen'
                     }}
                 </h2>
                 <InfoPopover v-if="!isLoading" label="Uitleg bij de suggesties">
                     <div class="suggesties-popover">
                         <div>
                             <Icon name="tabler:sparkles-filled" class="icon" />
-                            <p>Slimme AI functionaliteit</p>
+                            <p>Waarom deze opties?</p>
                         </div>
-                        <p>We rangschikken deze suggesties op jouw situatie en hoe vaak je het product nodig hebt.</p>
+                        <p>Je ziet opties om te lenen, huren of kopen. Is je product kapot? Dan kun je ook kiezen voor reparatie.</p>
                     </div>
                 </InfoPopover>
             </div>
@@ -33,10 +33,10 @@
                         <AppImage src="/images/Laten repareren.webp" alt="" />
                         <div>
                             <h3>{{ professionalRepairFlow.title }}</h3>
-                            <p>Laat jouw {{ product }} nakijken of herstellen</p>
+                            <p>Vind een reparateur in de buurt</p>
                         </div>
                         <div class="label-container">
-                            <p class="label best-match">Best match</p>
+                            <p class="label best-match">Beste keuze</p>
                             <p class="opties">{{ optionCountLabel(professionalRepairFlow.providers.length) }}</p>
                         </div>
                         <Icon name="tabler:chevron-right" class="chevron" />
@@ -47,11 +47,11 @@
                         <AppImage src="/images/huren.webp" alt="" />
                         <div>
                             <h3>{{ lendingFlow.title }}</h3>
-                            <p>Handig als je hem maar af en toe nodig hebt</p>
+                            <p>Vraag iemand of zoek een uitleenpunt</p>
                         </div>
                         <div class="label-container">
                             <p v-if="situationIsBroken" class="label duurzaam">Duurzaam</p>
-                            <p v-else class="label best-match">Best match</p>
+                            <p v-else class="label best-match">Beste keuze</p>
                             <p class="opties">{{ optionCountLabel(lendingFlow.providers.length) }}</p>
                         </div>
                         <Icon name="tabler:chevron-right" class="chevron" />
@@ -62,7 +62,7 @@
                         <AppImage src="/images/Zelf repareren.webp" alt="" />
                         <div>
                             <h3>{{ homeRepairFlow.title }}</h3>
-                            <p>Volg een do-it-yourself stappenplan</p>
+                            <p>Bekijk handleidingen en video’s</p>
                         </div>
                         <div class="label-container">
                             <p class="opties">{{ optionCountLabel(homeRepairOptions.length) }}</p>
@@ -75,7 +75,7 @@
                         <AppImage src="/images/Tweedehands.webp" alt="" />
                         <div>
                             <h3>{{ secondhandFlow.title }}</h3>
-                            <p>Kijk of een gebruikt alternatief past</p>
+                            <p>Zoek een gebruikte {{ product }}</p>
                         </div>
                         <div class="label-container">
                             <p class="label budget">Budget</p>
@@ -89,7 +89,7 @@
                         <AppImage src="/images/Nieuew.webp" alt="" />
                         <div>
                             <h3>{{ newFlow.title }}</h3>
-                            <p>Als repareren of lenen niet past</p>
+                            <p>Vergelijk winkels en webshops</p>
                         </div>
                         <div class="label-container">
                             <p class="opties">{{ optionCountLabel(newFlow.providers.length) }}</p>
@@ -119,9 +119,9 @@ function optionCountLabel(count) {
 const isLoading = ref(!useIsBackNavigation().value)
 const loadingMessageIndex = ref(0)
 const loadingMessages = [
-    'Gegevens ophalen...',
-    'Vergelijken...',
-    'Bronnen raadplegen...',
+    'Je situatie bekijken…',
+    'Opties vergelijken…',
+    'Opties verzamelen…',
 ]
 let loadingMessageInterval
 let loadingTimeout

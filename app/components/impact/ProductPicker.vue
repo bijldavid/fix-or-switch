@@ -1,36 +1,66 @@
 <template>
-    <section class="product-picker" :class="{ searching }" @keydown.esc.prevent="setSearching(false)">
-        <label for="impact-product">Om welk product gaat het?</label>
-        <search class="item-search">
-            <label class="field white-card shadow">
-                <Icon :name="item && !searching ? getIcon(item) : 'tabler:search'" aria-hidden="true" />
-                <input id="impact-product" ref="searchInput" type="search" placeholder="Zoek een item"
-                    autocomplete="off" :value="searching ? query : term" @focus="setSearching(true)"
-                    @input="query = $event.target.value" @keydown.enter.prevent="select(searchItems(query)[0])">
-                <Icon v-if="item && !searching" name="tabler:pencil" class="edit-icon" aria-hidden="true" />
-            </label>
-            <button type="button" class="cancel" :inert="!searching" @click="setSearching(false)">
-                <span>Annuleer</span>
-            </button>
-        </search>
+    <div class="product-picker" :class="{ searching }" @keydown.esc.prevent="setSearching(false)">
+        <header>
+            <h2><label for="impact-product">Om welk product gaat het?</label></h2>
+            <p v-if="sessions.length">Kies een eerdere sessie of zoek een ander product.</p>
+            <p v-else>Zoek een product of kies er een uit de lijst.</p>
+            <search class="item-search">
+                <div class="field white-card shadow">
+                    <Icon name="tabler:search" aria-hidden="true" />
+                    <input id="impact-product" ref="searchInput" v-model="query" type="search"
+                        autocomplete="off" placeholder="Zoek een product" @focus="setSearching(true)"
+                        @keydown.enter.prevent="select(searchItems(query)[0])">
+                </div>
+                <button type="button" class="cancel" :inert="!searching" @click="setSearching(false)">
+                    <span>Annuleer</span>
+                </button>
+            </search>
+        </header>
         <SearchResults v-if="searching" selectable :query="query" :history="history"
             @category-toggle="searchInput.blur()" @open="(_, product) => select(product)" />
-    </section>
+        <template v-else>
+            <section v-if="sessions.length">
+                <h2>Uit je eerdere sessies</h2>
+                <ul class="session-list">
+                    <li v-for="session in sessions" :key="sessionId(session)">
+                        <SessionCard class="suggestion" :item="session.item" :detail="sessionDateLabel(session)"
+                            :to="sessionChoiceRoute(session)">
+                            <span class="visually-hidden">Keuze vastleggen voor bekeken optie</span>
+                            {{ session.label }} • {{ session.provider.name }}
+                            <template #action>
+                                <span class="add-choice" aria-hidden="true">
+                                    <Icon name="tabler:plus" class="icon" />
+                                </span>
+                            </template>
+                        </SessionCard>
+                    </li>
+                </ul>
+            </section>
+            <section>
+                <h2>Veelgekozen producten</h2>
+                <SearchChips :items="popularProducts" @open="(_, product) => select(product)" />
+            </section>
+        </template>
+    </div>
 </template>
 
 <script setup>
-import { findItem, getIcon, searchItems } from '~/data/search-items.js'
+import { findItem, searchItems } from '~/data/search-items.js'
+import { sessionDateLabel, sessionId } from '~/data/session-history.js'
+import { sessionChoiceRoute } from '~/utils/navigation.js'
 
-defineProps({ history: { type: Array, required: true } })
-const term = defineModel({ type: String, required: true })
-const searching = defineModel('searching', { type: Boolean, required: true })
-const item = computed(() => findItem(term.value))
-const { searchInput, query, setSearching } = useItemSearch(searching, { viewTransition: false })
+defineProps({
+    history: { type: Array, required: true },
+    sessions: { type: Array, required: true },
+})
+const emit = defineEmits(['select'])
+const popularProducts = ['Telefoon', 'Laptop', 'Boormachine', 'Waterkoker', 'Koptelefoon', 'Fiets'].map(findItem)
+const { searchInput, query, searching, setSearching } = useItemSearch(ref(false), { viewTransition: false })
 
 function select(product) {
     if (!product) return
-    term.value = product.term
-    setSearching(false)
+    searchInput.value.blur()
+    emit('select', product)
 }
 </script>
 
@@ -38,11 +68,20 @@ function select(product) {
 .product-picker {
     display: flex;
     flex-direction: column;
-    gap: .875rem;
+    gap: 1.5rem;
 }
 
 .product-picker.searching {
     flex: 1;
+}
+
+header p {
+    margin-block: .5rem 1rem;
+    line-height: 1.4;
+}
+
+section h2 {
+    margin-bottom: .875rem;
 }
 
 /* Laat het veld meebewegen met de natuurlijke breedte van Annuleer. */
@@ -81,17 +120,25 @@ function select(product) {
     }
 }
 
-label {
-    font: 500 var(--h2-size)/1.15 cal-sans-ui, sans-serif;
+.session-card.suggestion {
+    overflow: hidden;
+    padding-right: 0;
+}
+
+.add-choice {
+    display: grid;
+    place-items: center;
+    align-self: stretch;
+    flex: 0 0 2.375rem;
+    margin-block: calc(-1 * var(--card-padding));
+    margin-left: .5rem;
+    border-left: 1px solid #fff;
+    background: #f8f6f1;
     color: var(--neutral-900);
-    cursor: text;
 }
 
-.edit-icon {
-    margin-left: auto;
-}
-
-.field:has(.edit-icon) input {
-    padding-right: 3rem;
+.add-choice .icon {
+    width: 1.125rem;
+    height: 1.125rem;
 }
 </style>

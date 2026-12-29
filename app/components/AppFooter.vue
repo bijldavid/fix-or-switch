@@ -3,7 +3,7 @@
         <nav aria-label="Hoofdnavigatie">
             <ul>
                 <li v-for="tab in navigationTabs" :key="tab.to">
-                    <NuxtLink :to="tab.to" :class="{ active: route.path.startsWith(tab.to + '/') }">
+                    <NuxtLink :to="demoTabPath(route, tab.to)" :class="{ active: route.path.startsWith(tab.to + '/') }">
                         <Icon :name="tab.icon" class="icon" aria-hidden="true" />
                         {{ tab.label }}
                     </NuxtLink>
@@ -14,7 +14,7 @@
 </template>
 
 <script setup>
-import { navigationTabs } from '~/utils/navigation.js'
+import { demoTabPath, navigationTabs } from '~/utils/navigation.js'
 
 const route = useRoute()
 </script>

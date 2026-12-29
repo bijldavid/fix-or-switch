@@ -76,13 +76,13 @@ const avoidedShare = {
     [homeRepairFlow.id]: 0.8,
     [lendingFlow.id]: 0.9,
     [secondhandFlow.id]: 0.6,
-    [notPurchased.id]: 1,
 }
 export const carKmPerKg = 5
 
 function estimateChoice(choice) {
     const { term, outcome, brand, paidCents } = choice
     if (outcome === newFlow.id) return { choice, reason: 'Nieuw gekocht' }
+    if (outcome === notPurchased.id) return { choice, reason: 'Niet gekocht' }
 
     const item = findItem(term)
     const example = item && (productExamples[term] ?? categoryExamples[item.category])
@@ -95,8 +95,6 @@ function estimateChoice(choice) {
         kg: Math.round(example.kg * share * 10) / 10,
     }
 
-    // Bij ‘Niet gekocht’ vragen we geen prijs. Alleen een ingevulde nul betekent gratis.
-    if (outcome === notPurchased.id) return { choice, environment, reason: 'Geen aankoop gedaan' }
     if (!Number.isSafeInteger(paidCents) || paidCents < 0) {
         return { choice, environment, reason: 'Geen bedrag ingevuld' }
     }

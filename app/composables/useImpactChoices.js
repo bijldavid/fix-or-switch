@@ -7,6 +7,7 @@ const storageKey = 'fix-or-switch:impact-choices'
 export function useImpactChoices() {
     const choices = useState(storageKey, () => [])
     const ready = useState('impact-loaded', () => false)
+    const confirmation = useState('impact-confirmation', () => '')
     const error = ref('')
 
     function restore() {
@@ -25,10 +26,11 @@ export function useImpactChoices() {
         else restore()
     }
 
-    function store(next) {
+    function store(next, message = 'Keuze opgeslagen') {
         try {
             sessionStorage.setItem(storageKey, JSON.stringify(next))
             choices.value = next
+            confirmation.value = message
             return true
         } catch {
             error.value = 'De wijziging is niet opgeslagen. Controleer de opslagruimte en instellingen van je browser.'
@@ -51,8 +53,8 @@ export function useImpactChoices() {
     }
 
     function removeChoice(id) {
-        return store(choices.value.filter(choice => choice.id !== id))
+        return store(choices.value.filter(choice => choice.id !== id), 'Keuze verwijderd')
     }
 
-    return { choices, ready, error, saveChoice, removeChoice }
+    return { choices, ready, error, confirmation, saveChoice, removeChoice }
 }

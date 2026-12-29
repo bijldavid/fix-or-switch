@@ -60,10 +60,10 @@ test('Alleen een gekoppelde keuze vervangt een suggestie, ook na opnieuw laden v
     const sessions = demoVisits()
     const manual = { term: sessions[0].term, outcome: 'nieuw', session: null }
     const linked = { ...manual, session: { ...sessions[0], visitedAt: '2026-10-10' } }
-    assert.deepEqual(pendingSessions(sessions, [manual]), sessions.slice(0, 3))
-    assert.deepEqual(pendingSessions(sessions, [linked]), sessions.slice(1, 4))
-    assert.deepEqual(pendingSessions(sessions, [{ ...linked, outcome: 'zelf-repareren' }]), sessions.slice(1, 4))
-    assert.deepEqual(pendingSessions(sessions, []), sessions.slice(0, 3))
+    assert.deepEqual(pendingSessions(sessions, [manual]), sessions)
+    assert.deepEqual(pendingSessions(sessions, [linked]), sessions.slice(1))
+    assert.deepEqual(pendingSessions(sessions, [{ ...linked, outcome: 'zelf-repareren' }]), sessions.slice(1))
+    assert.deepEqual(pendingSessions(sessions, []), sessions)
     assert.deepEqual(pendingSessions(sessions, sessions.map(session => ({ session }))), [])
 
     const other = { ...sessions[0], term: 'Hamer' }

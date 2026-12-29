@@ -38,10 +38,11 @@ export function useProviderHistory() {
     const history = computed(() => terms.value.map(findItem).filter(Boolean))
     const sessions = computed(() => visits.value.map(resolveSession).filter(Boolean))
 
-    function startSession(event, item, session) {
+    function startSession(event, item, session, situation) {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button > 0) return
         clearSessionData()
         window.sessionStorage.setItem(sessionDataKeys.item, session?.term ?? prototypeItem.term)
+        if (!session && situation) window.sessionStorage.setItem(sessionDataKeys.situation, situation)
         if (session) {
             for (const field of visitFields(session.flow)) {
                 if (session[field]) window.sessionStorage.setItem(sessionDataKeys[field], session[field])

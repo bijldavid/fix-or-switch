@@ -1,6 +1,6 @@
 <template>
     <fieldset class="repair-options">
-        <legend :class="{ 'visually-hidden': !label }">{{ label || 'Ga jij graag zelf aan de slag?' }}</legend>
+        <legend :class="{ 'visually-hidden': !label }">{{ label || 'Repareer je graag zelf?' }}</legend>
         <label v-for="option in repairOptions" :key="option.value" class="radio-card shadow"
             :class="{ 'white-card': repair !== option.value }">
             <Icon :name="option.icon" class="icon" aria-hidden="true" />

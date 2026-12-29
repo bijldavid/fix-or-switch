@@ -139,7 +139,7 @@
 }
 
 /* Home search */
-.hero .item-search .field {
+.home:is(.classic, .searching) .hero .item-search .field {
     view-transition-name: search-field;
 }
 

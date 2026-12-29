@@ -1,5 +1,5 @@
 import { formatPrice, formatDuration } from './repair-companies.js'
-import { getAppStoreAction, getLocationActions } from './provider-options.js'
+import { getLocationActions } from './provider-options.js'
 import { formatDistance } from '../utils/provider-display.js'
 
 export const professionalRepairFilters = [
@@ -55,7 +55,5 @@ export function getProfessionalRepairReasons(company, product, frequency) {
 }
 
 export function getProfessionalRepairActions(company) {
-    const actions = getLocationActions(company, { booking: true })
-    if (company.appStoreUrl) actions.unshift(getAppStoreAction(company))
-    return actions
+    return getLocationActions(company, { booking: true })
 }

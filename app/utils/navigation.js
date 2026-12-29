@@ -10,6 +10,15 @@ export function isNavigationTab(path) {
     return navigationTabs.some(tab => tab.to === path)
 }
 
+export function isEmptyDemo(route) {
+    return route.query.empty === '1'
+}
+
+export function demoTabPath(route, path) {
+    if (isEmptyDemo(route) && (path === homePath || path === '/sessies')) return `${path}?empty=1`
+    return path
+}
+
 export function sessionChoiceRoute(session) {
     return { path: '/impact/keuze', query: { sessie: session.key, product: session.term } }
 }

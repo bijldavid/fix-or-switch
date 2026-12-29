@@ -9,7 +9,7 @@ De reparatiepagina’s gebruiken de bestaande Nuxt-layouts en delen hun onderdel
 | Richting | Start | Overzicht | Detail |
 | --- | --- | --- | --- |
 | Laten repareren | `/laten-repareren` | Direct bij de start | `/laten-repareren/:slug` |
-| Lenen of huren | `/lenen-huren` | `/lenen-huren/aanbod` na ‘Zelf op zoek gaan’ of via een andere kaart | `/lenen-huren/aanbod/:slug` |
+| Lenen of huren | `/lenen-huren` | `/lenen-huren/aanbod` na ‘Uitleenpunt zoeken’ of via een andere kaart | `/lenen-huren/aanbod/:slug` |
 | Tweedehands kopen | `/tweedehands` | Direct bij de start | `/tweedehands/:slug` |
 | Nieuw kopen | `/nieuw` | Direct bij de start | `/nieuw/:slug` |
 | Zelf repareren | `/zelf-repareren` | Zo nodig gegevens aanvullen, daarna filterbare hulpbronnen | Externe handleiding of video |
@@ -38,7 +38,7 @@ De [overzichtspagina](../app/pages/laten-repareren/index.vue) en [Favorieten](..
 
 | Ontwerpen | Kop | Acties | Onderste deel |
 | --- | --- | --- | --- |
-| 040 | Fysieke locatie met foto of bestaande placeholder | Eventuele App Store-link, bel, route, afspraak, website | Redenen, praktische info, locatie, reviews |
+| 040 | Fysieke locatie met foto of bestaande placeholder | Afspraak maken, met daaronder bel, route en website | Redenen, praktische info met eventuele App Store-link, locatie, reviews |
 | 150, 151, 340, 440 | Fysieke locatie | Hoofdactie, daarna overige acties en contactknoppen | Dezelfde secties met andere gegevens |
 | 152, 341, 441 | Compact met logo, type en eventueel een score | App Store of extern zoeken | Redenen en praktische info |
 

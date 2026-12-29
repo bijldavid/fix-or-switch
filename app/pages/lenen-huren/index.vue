@@ -2,7 +2,7 @@
     <main :class="{ choosing: !method }">
         <section class="intro">
             <div>
-                <h2>Een {{ product }} lenen</h2>
+                <h2>Een {{ product }} lenen of huren</h2>
                 <p class="label duurzaam">Duurzaam</p>
             </div>
             <p>Heb je de {{ product }} maar even nodig? Dan kan lenen duurzamer zijn dan kopen.</p>
@@ -11,7 +11,7 @@
         <span class="hr" aria-hidden="true"></span>
 
         <fieldset class="lend-method">
-            <legend>Hoe wil je een {{ product }} lenen?</legend>
+            <legend>Hoe wil je een {{ product }} vinden?</legend>
             <div class="methods">
                 <label for="lend-message" class="radio-card shadow" :class="{ 'white-card': method !== 'message' }">
                     <ClearableRadio id="lend-message" v-model="method" name="method" value="message" />
@@ -23,7 +23,7 @@
                 <label for="lend-search" class="radio-card shadow" :class="{ 'white-card': method !== 'search' }">
                     <ClearableRadio id="lend-search" v-model="method" name="method" value="search" />
                     <Icon name="tabler:building-store" class="icon" aria-hidden="true" />
-                    <span class="method-title">Zelf op zoek gaan</span>
+                    <span class="method-title">Uitleenpunt zoeken</span>
                     <span class="radio-description">Bekijk het aanbod bij jou in de buurt</span>
                 </label>
             </div>
@@ -33,8 +33,8 @@
 
         <section v-if="method === 'message'" class="message white-card shadow">
             <header>
-                <h2>Vraag het aan je omgeving</h2>
-                <p>Maak een bericht dat je direct kunt delen.</p>
+                <h2>Maak een leenverzoek</h2>
+                <p>Vul in wanneer en waarvoor je de {{ product }} nodig hebt.</p>
             </header>
 
             <div class="field">
@@ -75,25 +75,18 @@
 
             <fieldset>
                 <legend>Hoe lang wil je hem lenen? <span>Optioneel</span></legend>
-                <div class="durations">
-                    <label v-for="option in durations" :key="option.value" :for="`duration-${option.value}`"
-                        class="shadow" :class="{ 'white-card': duration !== option.value }">
-                        <ClearableRadio :id="`duration-${option.value}`" v-model="duration" name="duration"
-                            class="visually-hidden" :value="option.value" />
-                        {{ option.label }}
-                    </label>
-                </div>
+                <ChoicePills v-model="duration" name="duration" :options="durations" optional />
             </fieldset>
         </div>
 
         <footer class="actions">
             <button v-if="method !== 'message'" type="button" class="btn btn-primary"
                 :class="{ 'btn-disabled': !canSearch }" :disabled="!canSearch" @click="showOffers">
-                Bekijk mijn mogelijkheden
+                Bekijk het aanbod in de buurt
             </button>
             <p v-if="noOffers" role="status">Er zijn nog geen uitleenpunten beschikbaar.</p>
             <button type="button" class="btn btn-secondary" @click="navigateBack">
-                Bekijk andere opties
+                Terug naar alle opties
             </button>
         </footer>
     </main>
@@ -114,12 +107,7 @@ const navigateBack = usePreviousStep()
 const method = useSessionStorage(sessionDataKeys.lendingMethod)
 const startDate = useSessionStorage(sessionDataKeys.lendingDate)
 const duration = useSessionStorage(sessionDataKeys.lendingDuration)
-const durations = [
-    { value: 'day', label: 'Een dag' },
-    { value: 'weekend', label: 'Een weekend' },
-    { value: 'week', label: 'Een week' },
-    { value: 'longer', label: 'Langer' },
-]
+const durations = { day: 'Een dag', weekend: 'Een weekend', week: 'Een week', longer: 'Langer' }
 
 const canSearch = computed(() => method.value === 'search')
 const noOffers = ref(false)
@@ -329,6 +317,11 @@ main .lend-search legend {
     color: var(--neutral-900);
 }
 
+main .message .field input[type="text"] {
+    background: var(--neutral-200);
+    border-color: var(--neutral-300);
+}
+
 main .message .preview {
     display: flex;
     flex-direction: column;
@@ -428,34 +421,5 @@ main .lend-search legend span {
 
 main .lend-search legend {
     margin-bottom: 1rem;
-}
-
-main .durations {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .5rem;
-}
-
-main .durations label {
-    display: grid;
-    place-items: center;
-    padding: .75rem;
-    border-radius: .875rem;
-    background: var(--neutral-100);
-    color: var(--neutral-900);
-    font: 400 var(--p-size) cal-sans-ui, sans-serif;
-    cursor: pointer;
-}
-
-main .durations label:has(input:checked) {
-    background: var(--blue);
-    color: var(--neutral-100);
-}
-
-@media (max-width: 23rem) {
-    main .durations {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-    }
 }
 </style>

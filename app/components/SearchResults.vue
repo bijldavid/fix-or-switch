@@ -9,11 +9,11 @@
             </button>
         </div>
 
-        <hr>
+        <hr v-if="history.length || query.trim() || selectedCategory">
 
         <div ref="results" class="results">
             <section v-if="query.trim()" class="suggestions">
-                <h2>Suggesties</h2>
+                <h2>Zoekresultaten</h2>
                 <ul v-if="suggestions.length" class="white-card shadow">
                     <li v-for="item in suggestions" :key="item.term">
                         <component :is="result.tag" v-bind="result.attrs" class="result" @click="$emit('open', $event, item)">
@@ -26,17 +26,10 @@
                 <p v-else role="status">Geen suggesties. Probeer een andere zoekterm.</p>
             </section>
 
-            <section v-else-if="!selectedCategory" class="history">
+            <section v-else-if="!selectedCategory && history.length" class="history">
                 <h2>Zoekgeschiedenis</h2>
-                <ul>
-                    <li v-for="item in history.slice(0, 4)" :key="item.term">
-                        <component :is="result.tag" v-bind="result.attrs" class="result white-card shadow"
-                            @click="$emit('open', $event, item)">
-                            <Icon name="tabler:history" aria-hidden="true" />
-                            {{ item.label ?? item.term }}
-                        </component>
-                    </li>
-                </ul>
+                <SearchChips :items="history.slice(0, 4)" icon="tabler:history" :to="result.attrs.to"
+                    @open="(event, item) => $emit('open', event, item)" />
             </section>
 
             <section v-if="selectedCategory" class="category-items">
@@ -184,28 +177,6 @@ header {
     width: 1rem;
     height: 1rem;
     margin-left: auto;
-}
-
-.history ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .5rem
-}
-
-.history .result {
-    background: var(--neutral-100);
-    padding: .625rem .875rem .625rem .75rem;
-    border-radius: .875rem;
-    color: var(--neutral-700);
-}
-
-.history svg {
-    width: 1rem;
-    height: 1rem;
-}
-
-.history svg :deep(path) {
-    stroke-width: 1.125px;
 }
 
 .suggestions ul {

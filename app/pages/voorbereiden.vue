@@ -14,14 +14,13 @@ definePageMeta({
     layout: 'preparing',
 })
 
-const guest = 'gast' in useRoute().query
 const onboarding = useOnboarding().value
-const message = ref(guest ? 'Als gast starten…' : 'Profiel instellen…')
+const message = ref('Profiel instellen…')
 const timeouts = []
 
 function nextMessage() {
-    if (!guest && (onboarding.preferences.length || onboarding.repair)) return 'Voorkeuren toepassen…'
-    if (!guest && hasOnboardingLocation(onboarding)) return 'Locatie instellen…'
+    if (onboarding.preferences.length || onboarding.repair) return 'Voorkeuren toepassen…'
+    if (hasOnboardingLocation(onboarding)) return 'Locatie instellen…'
     return 'Overzicht laden…'
 }
 

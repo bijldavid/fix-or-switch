@@ -63,7 +63,7 @@
                     </ul>
                     <template v-else>
                         <h3>{{ slide.info }}</h3>
-                        <p>We vergelijken je keuzes altijd met nieuw kopen. De cijfers zijn fictief.</p>
+                        <p>We vergelijken repareren, lenen, huren en tweedehands kopen met nieuw kopen. De cijfers zijn fictief.</p>
                         <p v-if="slide.metric === 'environment'">
                             Per type keuze schatten we welk deel van de uitstoot je bespaart.
                             In deze demo staat 1 kg CO₂e voor {{ carKmPerKg }} km autorijden.

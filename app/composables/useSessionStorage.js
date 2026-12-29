@@ -31,7 +31,8 @@ export function useSessionStorage(key, initialValue = '') {
     function restore() {
         const stored = window.sessionStorage.getItem(key)
         if (isField) {
-            value.value = stored ?? initialValue
+            // De oude optie 'Ik heb nog geen product' valt nu onder 'Ik heb iets nodig'.
+            value.value = key === sessionDataKeys.situation && stored === 'optie2' ? 'optie1' : stored ?? initialValue
             return
         }
         if (stored === null) return

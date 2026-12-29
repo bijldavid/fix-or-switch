@@ -1,6 +1,6 @@
 <template>
-    <OnboardingStep label="Zelf aan de slag" title="Ga jij graag zelf aan de slag?"
-        description="We houden rekening met hoe graag jij zelf iets probeert te repareren.">
+    <OnboardingStep label="Repareren" title="Repareer je graag zelf?"
+        description="Geef aan of je zelf wilt repareren, hulp wilt of het liever uitbesteedt.">
         <ProfileRepair v-model="onboarding.repair" />
     </OnboardingStep>
 </template>

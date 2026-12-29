@@ -3,7 +3,14 @@
         :actions="getProfessionalRepairActions(company)" :practical-info="getPracticalInfo(company)"
         :reasons="getProfessionalRepairReasons(company, product, frequencyLabels[frequency])"
         :reviews-to="{ name: 'laten-repareren-slug-reviews', params: { slug: company.id } }"
-        @toggle-favorite="toggleFavorite(professionalRepairFlow.id, company.id)" @show-options="navigateBack" />
+        @toggle-favorite="toggleFavorite(professionalRepairFlow.id, company.id)" @show-options="navigateBack">
+        <template v-if="company.appStoreUrl" #extra-info>
+            <a :href="company.appStoreUrl" class="store-link">
+                <Icon name="tabler:brand-appstore" aria-hidden="true" />
+                Bekijk {{ company.name }} in de App Store
+            </a>
+        </template>
+    </ProviderDetail>
 </template>
 
 <script setup>
@@ -29,3 +36,13 @@ const isFavorite = computed(() => hasFavorite(professionalRepairFlow.id, company
 
 onMounted(() => recordVisit(professionalRepairFlow.id, company.value.id, item.term))
 </script>
+
+<style scoped>
+.store-link {
+    display: flex;
+    align-items: center;
+    gap: .375rem;
+    color: var(--blue);
+    font-size: var(--h3-size);
+}
+</style>

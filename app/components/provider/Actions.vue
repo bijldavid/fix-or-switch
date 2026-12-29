@@ -1,7 +1,8 @@
 <template>
     <ul class="actions" :style="{ '--columns': columns }">
         <li v-for="action in actions" :key="action.id" :class="{ 'primary-action': action.primary }">
-            <a v-if="action.href" :href="action.href" class="white-card shadow">
+            <a v-if="action.href" :href="action.href" class="white-card shadow"
+                :target="action.id === 'directions' ? '_blank' : undefined" rel="noopener noreferrer">
                 <Icon :name="action.icon" class="icon" aria-hidden="true" />
                 {{ action.label }}
             </a>

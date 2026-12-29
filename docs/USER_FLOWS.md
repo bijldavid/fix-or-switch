@@ -42,9 +42,10 @@ Met het hartje op de detailpagina bewaar je een aanbieder onder **Profiel › Fa
 
 | Nummer(s) | Wat de gebruiker ziet of doet | Betekenis voor de opbouw |
 | --- | --- | --- |
-| 000, 001, 002 | Home, zoeken met een horizontale rij categorieën en maximaal vier recente zoektermen | Tijdens het typen vervangen suggesties uit de hele catalogus de zoekgeschiedenis. Annuleren sluit het zoekscherm en wist de invoer en categoriekeuze. |
+| 005 | Home met twee zoekknoppen | Beide openen de zoekweergave en selecteren alvast de bijbehorende situatie. De oude Home is bereikbaar via `/home?layout=classic`. |
+| 000, 001, 002 | Oorspronkelijke Home, zoeken met een horizontale rij categorieën en maximaal vier recente zoektermen | Tijdens het typen vervangen suggesties uit de hele catalogus de zoekgeschiedenis. Annuleren sluit het zoekscherm en wist de invoer en categoriekeuze. |
 | 003, 004 | Gekozen categorie met het aantal items en alle producten in twee kolommen | Tik nogmaals op de categorie om de selectie op te heffen. Tijdens het typen verschijnen de zoeksuggesties boven de volledige categorie. |
-| 010, 011, 110 | Leeg formulier, defect product of nog geen product | Eén situatieformulier. Ook vervangen is een keuze. De huidige code bepaalt welke velden verschijnen. |
+| 010, 011, 110 | Situatie en gebruiksfrequentie | Kies ‘Er is iets kapot’ of ‘Ik heb iets nodig’. Alleen bij een defect verschijnen de velden voor merk en probleem. De keuze van Home is aanpasbaar. |
 | 020, 120, 220, 221, 320, 420 | Suggesties met uiteenlopende tickets, volgorde en labels | Eén pagina. 221 toont ontbrekende informatie. 320 en 420 delen dezelfde koopkeuzes. |
 | 030 | Reparateurs op kaart en in lijst | Afstand, prijs en snelheid. Het huidige inklapgedrag en filtermenu blijven leidend. |
 | 040, 050 | Reparateur en reviews | Detail met contactacties, praktische informatie en een link naar beoordelingen. |
@@ -57,8 +58,8 @@ Met het hartje op de detailpagina bewaar je een aanbieder onder **Profiel › Fa
 | 230, 231 | Hulpbronnen of eerst meer informatie vragen | Bij een ontbrekend veld toont 231 het formulier met de bekende waarden. Het ticket werkt direct bij. Na verzenden of bij twee vooraf ingevulde velden toont 230 de bronnen met filters voor type en moeilijkheid. De waarschuwing biedt een overstap naar Laten repareren. |
 | 330, 340, 341 | Tweedehands overzicht, fysieke winkel en Marktplaats | Filter op type, afstand en prijs. Toon informatie over onder meer garantie en assortiment. |
 | 430, 440, 441 | Nieuw overzicht, fysieke winkel en online winkel | Dezelfde opbouw als tweedehands, met eigen aanbod, prijzen, argumenten en garanties. |
-| 500, 501 | Impact zonder en met keuzes | De vijf neutrale segmenten tonen de lege staat. Na de eerste registratie volgt de verdeling uit de vastgelegde keuzes. Swipe naar milieu-impact of financiële besparing. |
-| 510, 511 | Keuze vanuit een sessie of handmatig toevoegen | Vanuit Sessies of een suggestie staat het product vast. Handmatig kies je een product uit de zoekcatalogus. Na opslaan of verwijderen opent de eerste slide van Impact. |
+| 500, 501 | Impact zonder en met keuzes | Onder ‘Leg een keuze vast’ staat eerst een lege kaart. Na de eerste registratie tonen de kaarten per keuze de uitkomst, vermeden uitstoot of besparing van de actieve slide. |
+| 510, 511 | Een product kiezen en de uitkomst vastleggen | Via ‘Leg een keuze vast’ kies je een openstaande sessie of een product uit de catalogus. Bij een sessie is de bekeken optie alvast geselecteerd. Alleen product en uitkomst zijn verplicht. Na opslaan of verwijderen opent de eerste slide van Impact. |
 
 ## Welke keuzes staan nog open?
 

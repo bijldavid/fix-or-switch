@@ -34,7 +34,7 @@
         <ProviderActions v-if="actions.length" :provider-name="provider.name" :actions="actions" />
 
         <section class="company-match">
-            <h3>Waarom {{ provider.shortName ?? provider.name }} past</h3>
+            <h3>Waarom kiezen voor {{ provider.shortName ?? provider.name }}?</h3>
             <ul class="white-card shadow">
                 <li v-for="reason in reasons" :key="reason">{{ reason }}</li>
             </ul>
@@ -45,6 +45,7 @@
         <section class="company-info">
             <h3>Praktische info</h3>
             <p>{{ provider.description }}</p>
+            <slot name="extra-info" />
             <ul>
                 <li v-for="info in practicalInfo" :key="info.label">
                     <span class="info-icon"><Icon :name="info.icon" class="icon" aria-hidden="true" /></span>

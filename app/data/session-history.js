@@ -15,8 +15,8 @@ export function demoVisits(now = new Date()) {
             brand: 'Bosch EasyDrill', damage: 'De accu laadt niet meer op', visitedAt: yesterday(now).toISOString() },
         { flow: newFlow.id, term: 'Laptop', id: 'coolblue', situation: 'optie1', frequency: 'optie2' },
         { flow: secondhandFlow.id, term: 'Koffiezetapparaat', id: 'marktplaats', situation: 'optie1', frequency: 'optie1' },
-        { flow: lendingFlow.id, term: 'Camera', id: 'peerby', situation: 'optie2', frequency: 'optie0' },
-        { flow: lendingFlow.id, term: 'Schuurmachine', id: 'blue-thumb', situation: 'optie2', frequency: 'optie0' },
+        { flow: lendingFlow.id, term: 'Camera', id: 'peerby', situation: 'optie1', frequency: 'optie0' },
+        { flow: lendingFlow.id, term: 'Schuurmachine', id: 'blue-thumb', situation: 'optie1', frequency: 'optie0' },
     ]
 }
 
@@ -70,7 +70,7 @@ export function choicesBySession(choices) {
 
 export function pendingSessions(sessions, choices) {
     const recorded = choicesBySession(choices)
-    return sessions.filter(session => !recorded.has(sessionId(session))).slice(0, 3)
+    return sessions.filter(session => !recorded.has(sessionId(session)))
 }
 
 export function sessionDateLabel(session, now = new Date()) {

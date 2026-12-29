@@ -16,7 +16,7 @@
             <footer>
                 <button type="submit" form="onboarding-form" class="btn btn-primary"
                     :class="{ 'btn-disabled': !canAdvance }" :disabled="!canAdvance">
-                    {{ step === steps.length ? 'Aan de slag!' : 'Volgende' }}
+                    {{ step === steps.length ? 'Profiel opslaan' : 'Volgende' }}
                 </button>
                 <button type="button" class="skip" @click="skip">
                     Vraag overslaan

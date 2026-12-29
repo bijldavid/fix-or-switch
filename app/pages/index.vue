@@ -12,13 +12,15 @@
 
         <footer>
             <div>
-                <h1>Nieuw kopen kan altijd nog.</h1>
-                <p>Ontdek alternatieven die passen bij jou en jouw situatie.</p>
+                <h1>Repareren, lenen of kopen?</h1>
+                <p>Zoek een product en vergelijk reparateurs, uitleenpunten en winkels in de buurt.</p>
             </div>
             <nav>
-                <NuxtLink class="btn btn-inverted" to="/onboarding/profiel">Beginnen</NuxtLink>
-                <NuxtLink class="btn btn-outline" to="/voorbereiden?gast">Ga door als een gast</NuxtLink>
+                <NuxtLink class="btn btn-inverted" to="/home" @click="startSearch">Zoek direct een product</NuxtLink>
+                <NuxtLink class="btn btn-outline" to="/onboarding/profiel">Stel je profiel in</NuxtLink>
             </nav>
+            <input ref="firstInput" type="search" class="visually-hidden" tabindex="-1" inert
+                aria-label="Zoek een product" @input="directSearch = $event.target.value">
         </footer>
     </main>
 </template>
@@ -27,9 +29,24 @@
 definePageMeta({
     layout: 'start',
 })
+
+const directSearch = useDirectSearch()
+const firstInput = ref(null)
+
+function startSearch(event) {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button > 0) return
+    // Open the mobile keyboard within the tap and pass early keystrokes to Home.
+    directSearch.value = ''
+    firstInput.value.inert = false
+    firstInput.value.focus({ preventScroll: true })
+}
 </script>
 
 <style scoped>
+input[type="search"] {
+    font-size: 16px;
+}
+
 main {
     --logo-height: 10rem;
     display: flex;
@@ -165,7 +182,7 @@ main footer div h1 {
 
 main footer div p {
     color: var(--blue-accent);
-    max-width: 30ch;
+    max-width: 38ch;
     text-align: center;
     line-height: 1.4em;
 }

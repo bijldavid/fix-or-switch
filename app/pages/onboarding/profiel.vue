@@ -1,6 +1,6 @@
 <template>
-    <OnboardingStep label="Persoonlijke gegevens" title="Hoe mogen we je noemen?"
-        description="Even kennismaken! Laten we Fix or Switch een beetje persoonlijker maken. Je kunt je profiel later altijd aanpassen.">
+    <OnboardingStep label="Persoonlijke gegevens" title="Stel je profiel in"
+        description="Vul je naam in of kies een profielfoto. Je kunt beide later aanpassen.">
         <ProfilePersonalFields v-model:username="onboarding.username" v-model:photo="onboarding.photo"
             v-model:custom-photo="onboarding.customPhoto" />
     </OnboardingStep>

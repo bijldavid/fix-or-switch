@@ -1,7 +1,18 @@
 <template>
     <section>
-        <h2>{{ headings[metric] }}</h2>
-        <ul id="impact-choices" class="session-list">
+        <header>
+            <h2>{{ entries.length ? headings[metric] : headings.choices }}</h2>
+            <p role="status">
+                <Transition name="confirmation" appear>
+                    <span v-if="confirmation">
+                        <Icon name="tabler:circle-check" aria-hidden="true" />
+                        {{ confirmation }}
+                    </span>
+                </Transition>
+            </p>
+        </header>
+        <SessionSkeleton v-if="!entries.length">Hier verschijnen je keuzes zodra je er een vastlegt.</SessionSkeleton>
+        <ul v-else id="impact-choices" class="session-list">
             <li v-for="{ choice, environment, money, reason } in visibleEntries" :key="choice.id">
                 <SessionCard :item="findItem(choice.term)" :to="editChoiceRoute(choice)">
                     <template #detail>
@@ -51,6 +62,7 @@ import { editChoiceRoute } from '~/utils/navigation.js'
 const props = defineProps({
     entries: { type: Array, required: true },
     metric: { type: String, required: true },
+    confirmation: String,
 })
 
 const headings = {
@@ -79,8 +91,31 @@ function formatDate(date) {
 </script>
 
 <style scoped>
-h2 {
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .375rem;
     margin-bottom: .875rem;
+}
+
+header span {
+    display: flex;
+    align-items: center;
+    gap: .25rem;
+    color: var(--green);
+    font-weight: 500;
+}
+
+.confirmation-enter-active,
+.confirmation-leave-active {
+    transition: opacity .2s ease;
+}
+
+.confirmation-enter-from,
+.confirmation-leave-to {
+    opacity: 0;
 }
 
 strong {

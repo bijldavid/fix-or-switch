@@ -3,7 +3,7 @@
         <header>
             <h2>{{ title }}</h2>
             <p aria-live="polite">{{ countLabel }}</p>
-            <ProviderFilters v-model="filters" :groups="groups" />
+            <ProviderFilters v-if="groups.length" v-model="filters" :groups="groups" />
         </header>
 
         <div v-if="activeFilters.length" class="selected-filters">
@@ -19,10 +19,12 @@
             <slot :entries="entries" />
         </section>
 
-        <p v-if="!byDate.size" class="empty white-card" role="status">
-            {{ emptyMessage }}
-            <button v-if="activeFilters.length" type="button" @click="filters = {}">Wis filters</button>
-        </p>
+        <slot v-if="!byDate.size" name="empty">
+            <p class="empty white-card" role="status">
+                {{ emptyMessage }}
+                <button v-if="activeFilters.length" type="button" @click="filters = {}">Wis filters</button>
+            </p>
+        </slot>
     </main>
 </template>
 

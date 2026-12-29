@@ -3,10 +3,8 @@
         <template v-if="!showGuides">
             <section class="warning-message">
                 <Icon name="tabler:alert-hexagon" class="icon" aria-hidden="true" />
-                <h2>Vertel ons iets meer</h2>
-                <p>Om passende reparatiehandleidingen te vinden, hebben we wat meer informatie nodig over je {{ product
-                }}.
-                </p>
+                <h2>Beschrijf het probleem</h2>
+                <p>Vul het merk of model van je {{ product }} in en vertel wat er stuk is.</p>
             </section>
 
             <span class="hr"></span>
@@ -27,14 +25,14 @@
                 </fieldset>
 
                 <button class="btn btn-primary" type="submit" :disabled="!hasDetails"
-                    :class="{ 'btn-disabled': !hasDetails }">{{ homeRepairFlow.title }}</button>
+                    :class="{ 'btn-disabled': !hasDetails }">Zoek reparatiehandleidingen</button>
             </form>
         </template>
 
         <template v-else>
             <section class="intro">
-                <h2 ref="heading" tabindex="-1">Zelf aan de slag</h2>
-                <p>We hebben handleidingen en video’s gevonden die mogelijk passen bij jouw probleem.</p>
+                <h2 ref="heading" tabindex="-1">Reparatiehandleidingen en video’s</h2>
+                <p>Kies een handleiding of video die past bij je {{ product }} en het probleem.</p>
             </section>
 
             <section class="guides" aria-label="Handleidingen en video’s">
@@ -63,7 +61,7 @@
                         </button>
                     </div>
                     <NuxtLink :to="professionalRepairFlow.startPath" class="btn btn-primary" replace>
-                        Toch laten repareren
+                        Zoek een reparateur
                     </NuxtLink>
                 </aside>
             </Transition>

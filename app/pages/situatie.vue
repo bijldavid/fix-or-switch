@@ -3,15 +3,8 @@
         <main>
             <form id="situatie-form" @submit.prevent="showSuggestions">
                 <fieldset>
-                    <legend class="visually-hidden">Situatie</legend>
-                    <label for="situatie">Wat is je situatie?</label>
-                    <div class="select-field">
-                        <select id="situatie" name="situatie" v-model="situatie" required>
-                            <option value="" selected disabled hidden>Kies een situatie</option>
-                            <option v-for="(label, value) in situationLabels" :key="value" :value="value">{{ label }}</option>
-                        </select>
-                        <Icon name="tabler:chevron-down" class="select-chevron" aria-hidden="true" />
-                    </div>
+                    <legend>Wat is je situatie?</legend>
+                    <ChoicePills v-model="situatie" name="situatie" :options="situationLabels" />
                 </fieldset>
 
                 <template v-if="situatie === 'optie0'">
@@ -24,27 +17,20 @@
                 <span class="hr"></span>
 
                 <fieldset>
-                    <legend class="visually-hidden">Frequentie</legend>
-                    <label for="frequentie">Hoe vaak heb je jouw {{ product }} nodig?</label>
-                    <div class="select-field">
-                        <select id="frequentie" name="frequentie" v-model="frequentie" required>
-                            <option value="" selected disabled hidden>Geef een tijdsindicatie</option>
-                            <option v-for="(label, value) in frequencyLabels" :key="value" :value="value">{{ label }}</option>
-                        </select>
-                        <Icon name="tabler:chevron-down" class="select-chevron" aria-hidden="true" />
-                    </div>
+                    <legend>Hoe vaak heb je deze {{ product }} nodig?</legend>
+                    <ChoicePills v-model="frequentie" name="frequentie" :options="frequencyLabels" />
                 </fieldset>
 
                 <span class="hr"></span>
 
-                <SituationField id="overig" v-model="overig" label="Overig"
-                    placeholder="Geef extra informatie" :options="extras" />
+                <SituationField id="overig" v-model="overig" label="Wat wil je nog meegeven?"
+                    placeholder="Bijvoorbeeld je budget of wanneer je het nodig hebt" :options="extras" />
             </form>
         </main>
 
         <button type="submit" form="situatie-form" class="btn btn-primary" :class="{ 'btn-disabled': !canSubmit }"
             :disabled="!canSubmit">
-            Bekijk mijn mogelijkheden
+            Bekijk mijn opties
         </button>
     </div>
 </template>
@@ -74,14 +60,8 @@ definePageMeta({
 </script>
 
 <style scoped>
-@supports (appearance: base-select) and selector(::picker(select)) {
-    .select-field option {
-        padding-inline-start: 1.75rem;
-    }
-
-    .select-field option::checkmark {
-        left: .625rem;
-    }
+legend {
+    margin-bottom: 1rem;
 }
 
 .page-content {
@@ -115,7 +95,8 @@ main form :deep(.text-suggestions) {
     scroll-margin-bottom: calc(var(--block-padding) + 3.25rem);
 }
 
-main form :deep(fieldset label) {
+legend,
+main form :deep(fieldset > label) {
     display: flex;
     align-items: center;
     width: 100%;

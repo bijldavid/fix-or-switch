@@ -4,7 +4,7 @@
             <Icon :name="getIcon(item)" class="icon" aria-hidden="true" />
             <div>
                 <h2>{{ item.term }}</h2>
-                <p>{{ subtitle }}</p>
+                <p v-if="subtitle">{{ subtitle }}</p>
             </div>
             <button v-if="editLabel" type="button" :aria-label="editLabel"
                 @click="$emit('edit')">

@@ -55,7 +55,7 @@ test('Gratis lenen telt financieel mee, een ontbrekende prijs en niet kopen niet
         { ...loan, paidCents: null },
         { ...loan, outcome: 'niet-gekocht', paidCents: null },
     ])
-    assert.deepEqual(environment, { count: 3, kg: 67.2, km: 336 })
+    assert.deepEqual(environment, { count: 2, kg: 43.2, km: 216 })
     assert.deepEqual(money, { count: 1, spentCents: 0, newCents: 7500, savedCents: 7500 })
 })
 
@@ -84,13 +84,20 @@ test('De uitsplitsing per keuze telt op tot de grafieken, ook voorbij de eerste 
     assert.equal(entries[1].money.savedCents, 0)
     assert.equal(entries[2].money, undefined)
     assert.equal(entries[2].environment.kg, 21.6)
-    assert.equal(entries[3].environment.percent, 100)
+    assert.equal(entries[3].environment, undefined)
     assert.equal(entries[3].money, undefined)
     assert.equal(entries[4].environment, undefined)
     assert.equal(entries[4].money, undefined)
     assert.equal(entries[5].money.savedCents, -425)
     assert.deepEqual(money, { count: 3, spentCents: 15425, newCents: 22500, savedCents: 7075 })
-    assert.deepEqual(environment, { count: 5, kg: 105.6, km: 528 })
+    assert.deepEqual(environment, { count: 4, kg: 81.6, km: 408 })
+})
+
+test('Niet gekocht telt alleen in de legenda, ook bij een eerder opgeslagen prijs', () => {
+    const { counts, environment, money } = summarizeImpact([{ ...loan, outcome: 'niet-gekocht', paidCents: 500 }])
+    assert.equal(counts['niet-gekocht'], 1)
+    assert.equal(environment.count, 0)
+    assert.equal(money.count, 0)
 })
 
 test('Een kaart zonder schatting heeft een reden en krijgt geen verzonnen nulwaarde', () => {
@@ -111,11 +118,11 @@ test('Een kaart zonder schatting heeft een reden en krijgt geen verzonnen nulwaa
 
 test('Alle producten en alternatieven hebben voorbeeldwaarden, een onbekend product niet', () => {
     for (const { id } of impactOptions) {
-        if (id === 'nieuw') continue
+        if (id === 'nieuw' || id === 'niet-gekocht') continue
         const summary = summarizeImpact(items.map(({ term }) => ({ ...loan, term, outcome: id })))
         assert.equal(summary.environment.count, items.length)
         assert.ok(Number.isFinite(summary.environment.kg) && summary.environment.kg > 0)
-        if (id !== 'niet-gekocht') assert.ok(summary.money.newCents > 0)
+        assert.ok(summary.money.newCents > 0)
     }
     const unknown = summarizeImpact([{ ...loan, term: 'Onbekend' }])
     assert.equal(unknown.environment.count, 0)

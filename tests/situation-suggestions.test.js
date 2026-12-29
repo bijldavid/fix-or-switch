@@ -27,10 +27,10 @@ test('Een gekozen antwoord en vrije tekst worden niet opnieuw voorgesteld', () =
 test('Overig toont algemene suggesties en voorbeelden die bij de situatie passen', () => {
     const common = extraSuggestions('')
     assert.ok(common.length > 0)
-    for (const [situation, keyword] of [['optie0', 'garantie'], ['optie1', 'vermogen'], ['optie2', 'plank']]) {
+    for (const [situation, keyword] of [['optie0', 'garantie'], ['optie1', 'vermogen'], ['optie1', 'plank']]) {
         const options = extraSuggestions(situation)
         assert.ok(options.some(text => text.includes(keyword)))
         assert.ok(common.every(text => options.includes(text)))
     }
-    assert.ok(!extraSuggestions('optie2').some(text => text.includes('garantie')))
+    assert.ok(!extraSuggestions('optie1').some(text => text.includes('garantie')))
 })

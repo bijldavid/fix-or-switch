@@ -15,8 +15,10 @@ export const problems = [
 
 const extraBySituation = {
     optie0: ['Ik heb nog garantie', 'Ik heb de bon nog', 'Ik heb al een andere accu geprobeerd'],
-    optie1: ['Ik wil meer vermogen', 'Ik wil mijn accu’s blijven gebruiken', 'Ik zoek een lichter model'],
-    optie2: ['Ik wil een plank ophangen', 'Ik moet in beton boren', 'Ik ga meubels monteren'],
+    optie1: [
+        'Ik wil een plank ophangen', 'Ik moet in beton boren', 'Ik ga meubels monteren',
+        'Ik wil meer vermogen', 'Ik wil mijn accu’s blijven gebruiken', 'Ik zoek een lichter model',
+    ],
 }
 
 export function extraSuggestions(situation) {

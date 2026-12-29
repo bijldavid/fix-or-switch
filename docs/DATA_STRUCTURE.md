@@ -20,7 +20,7 @@
 | [session-history.js](../app/data/session-history.js) | Vijf voorbeeldbezoeken, de indeling per lokale kalenderdag en de koppeling met keuzes op basis van richting, aanbieder en product. |
 | [useImpactChoices.js](../app/composables/useImpactChoices.js) | Bewaart eigen keuzes in `sessionStorage` onder `fix-or-switch:impact-choices` tot de volgende refresh. Een gekoppelde keuze bewaart de oorspronkelijke sessie apart. Handmatige keuzes hebben geen sessie. |
 | [product-models.js](../app/data/product-models.js) | Suggesties voor merk of model en fictieve nieuwprijzen per product en merk of model. Bij een onbekend model valt de prijs terug op het merk als dat één prijs heeft, daarna op het product of de categorie. |
-| [impact.js](../app/data/impact.js) | Vergelijkt alternatieven altijd met nieuw kopen. De fictieve CO₂e-waarden hangen af van product of categorie en van de gemaakte keuze. De prijsvergelijking vereist een betaald bedrag in centen. Nul betekent gratis, `null` betekent onbekend. ‘Niet gekocht’ telt alleen mee voor de milieuvergelijking. |
+| [impact.js](../app/data/impact.js) | Vergelijkt alternatieven altijd met nieuw kopen. De fictieve CO₂e-waarden hangen af van product of categorie en van de gemaakte keuze. De prijsvergelijking vereist een betaald bedrag in centen. Nul betekent gratis, `null` betekent onbekend. ‘Niet gekocht’ telt alleen mee in de verdeling van keuzes. |
 | [reset-demo.client.js](../app/plugins/reset-demo.client.js) | Verwijdert bij een refresh de sleutels met prefix `fix-or-switch:` uit `sessionStorage` voordat de pagina de demo opent. |
 
 ## Afbeeldingen van aanbieders

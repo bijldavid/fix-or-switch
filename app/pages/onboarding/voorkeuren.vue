@@ -1,6 +1,6 @@
 <template>
-    <OnboardingStep label="Jouw voorkeuren" title="Wat vind jij belangrijk?"
-        description="We stemmen onze suggesties af op wat jij belangrijk vindt.">
+    <OnboardingStep label="Jouw voorkeuren" title="Wat telt mee bij je keuze?"
+        description="Kies wat je belangrijk vindt bij repareren, lenen of kopen.">
         <ProfilePreferences v-model="onboarding.preferences" />
     </OnboardingStep>
 </template>

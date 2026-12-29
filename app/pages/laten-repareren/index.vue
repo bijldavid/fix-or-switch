@@ -1,5 +1,5 @@
 <template>
-    <ProviderOverview :flow-id="professionalRepairFlow.id" title="Reparatie opties" map-label="Kaart met reparatieopties in Amsterdam"
+    <ProviderOverview :flow-id="professionalRepairFlow.id" title="Reparateurs in de buurt" map-label="Kaart met reparatieopties in Amsterdam"
         :providers="providers" :filter-groups="professionalRepairFilters" />
 </template>
 

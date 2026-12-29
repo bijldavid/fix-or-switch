@@ -10,7 +10,7 @@ Bij de herstructurering van 12 december 2026 zijn in lokaal Chrome op 393 × 852
 
 ## 2. Afgerond · lenen en kopen aansluiten
 
-**Lenen of huren** opent het aanbod via ‘Zelf op zoek gaan’. **Tweedehands kopen** en **Nieuw kopen** openen direct het gedeelde overzicht. Gebruik De Gereedschapsbank en Marktplaats of GAMMA en Bol om de verschillen tussen winkels en apps te controleren.
+**Lenen of huren** opent het aanbod via ‘Uitleenpunt zoeken’. **Tweedehands kopen** en **Nieuw kopen** openen direct het gedeelde overzicht. Gebruik De Gereedschapsbank en Marktplaats of GAMMA en Bol om de verschillen tussen winkels en apps te controleren.
 
 ## 3. Afgerond · Zelf repareren
 
@@ -19,11 +19,11 @@ Bij de herstructurering van 12 december 2026 zijn in lokaal Chrome op 393 × 852
 ## Controlelijst voor de bestaande app
 
 - [ ] Kies in stap 2 drie voorkeuren. Bij 3/3 zijn alleen de gekozen kaarten nog actief. Maak één keuze ongedaan en kies een andere. Teruggaan behoudt de keuzes en overslaan wist ze.
-- [ ] Stap 4 begint met Nederland in beeld. Tik op de locatieknop of typ drie tekens. De kaart zoomt één keer in op Amsterdam, de stip verschijnt en ‘Aan de slag!’ wordt actief. Spaties tellen niet mee. Wis de keuze of ga terug naar twee tekens om Nederland weer te zien.
+- [ ] Stap 4 begint met Nederland in beeld. Tik op de locatieknop of typ drie tekens. De kaart zoomt één keer in op Amsterdam, de stip verschijnt en ‘Profiel opslaan’ wordt actief. Spaties tellen niet mee. Wis de keuze of ga terug naar twee tekens om Nederland weer te zien.
 - [ ] Tik een gekozen profielfoto, reparatievoorkeur of leenduur opnieuw aan om de keuze te wissen. Controleer ook met de spatiebalk. Bij een filter zoals ‘Gratis’ wordt ‘Alles’ weer actief.
 - [ ] Zoeken en annuleren werken met toetsenbord en aanraking. Ook Waterkoker opent de boormachine. De zoekgeschiedenis houdt de werkelijke zoekterm.
 - [ ] Kies Gereedschap en typ ‘telefoon’. De suggestie Telefoon verschijnt boven de volledige categorie Gereedschap. Na annuleren en opnieuw openen zijn het zoekveld en de categoriekeuze leeg.
-- [ ] Bij ‘kapot’ verschijnen vijf suggesties. Bij vervangen of nog geen bezit verschijnen drie. Het potlood opent Situatie met de eerder ingevulde waarden.
+- [ ] Bij ‘Er is iets kapot’ verschijnen vijf suggesties. Bij ‘Ik heb iets nodig’ verschijnen drie. Het potlood opent Situatie met de eerder ingevulde waarden.
 - [ ] Home → Situatie animeert de hele layout. Situatie → Suggesties breidt het ticket uit. Richting het overzicht blijft het ticket staan. Detail en Reviews wisselen onder één vaste header.
 - [ ] Controleer voor- en achteruit navigeren en een directe link naar Reviews. De naam van de aanbieder klopt. Een nieuwe pagina begint bovenaan, ook na scrollen op de vorige.
 - [ ] Alle zes reparateurs zijn bereikbaar via lijst en kaart. Dezelfde filters sturen beide aan. Een weggefilterde selectie verdwijnt ook uit de popup.

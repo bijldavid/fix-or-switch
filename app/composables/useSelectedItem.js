@@ -11,9 +11,8 @@ export function useSelectedItem() {
     const product = item.term.toLowerCase()
     const icon = getIcon(item)
     const situationLabels = {
-        optie0: `Mijn ${product} ${item.plural ? 'zijn' : 'is'} kapot`,
-        optie1: `Ik wil mijn huidige ${product} vervangen`,
-        optie2: `Ik heb nog geen ${product}`,
+        optie0: 'Er is iets kapot',
+        optie1: 'Ik heb iets nodig',
     }
 
     return { item, product, icon, situationLabels }

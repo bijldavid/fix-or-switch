@@ -24,10 +24,16 @@ export function getAppStoreAction(provider) {
 }
 
 export function getLocationActions(provider, { booking = false } = {}) {
+    const [longitude, latitude] = provider.mapCoordinates ?? []
+    const directions = latitude != null && longitude != null
+        ? `https://www.google.com/maps/dir/?api=1&destination=${latitude}%2C${longitude}`
+        : provider.routeUrl
     return [
+        ...(booking ? [{
+            id: 'booking', primary: true, label: 'Afspraak maken', icon: 'tabler:calendar', href: provider.bookingUrl,
+        }] : []),
         { id: 'call', label: 'Bel', icon: 'tabler:phone', href: provider.phone && `tel:${provider.phone}` },
-        { id: 'directions', label: 'Route', icon: 'tabler:map-pin', href: provider.routeUrl },
-        ...(booking ? [{ id: 'booking', label: 'Afspraak', icon: 'tabler:calendar', href: provider.bookingUrl }] : []),
+        { id: 'directions', label: 'Route', icon: 'tabler:map-pin', href: directions },
         { id: 'website', label: 'Website', icon: 'tabler:external-link', href: provider.website },
     ]
 }

@@ -1,7 +1,7 @@
 <template>
     <ProviderOverview
         :flow-id="lendingFlow.id"
-        title="Uitleenpunten"
+        title="Uitleenpunten in de buurt"
         map-label="Kaart met uitleenpunten in Amsterdam"
         :providers="providers"
         :filter-groups="lendingFilters"

@@ -14,7 +14,7 @@ export const repairOptions = [
     {
         value: 'myself',
         icon: 'tabler:tool',
-        label: 'Zelf aan de slag',
+        label: 'Zelf repareren',
         description: 'Ik vind het leuk om zelf dingen te repareren.',
     },
 ]

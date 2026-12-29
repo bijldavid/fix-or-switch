@@ -1,11 +1,11 @@
 <template>
     <main>
-        <ImpactChoiceForm v-if="ready && !missing" :initial="initial" :session="session" :history="history"
-            @save="save" @remove="remove" />
+        <ImpactChoiceForm v-if="ready && item" :item="item" :initial="initial" :session="session"
+            :edit-product="!session" @edit-product="changeProduct" @save="save" @remove="remove" />
         <p v-if="error" role="alert">{{ error }}</p>
-        <p v-else-if="ready && missing" role="status">
-            Deze keuze of sessie is niet meer beschikbaar.
-            <NuxtLink to="/impact">Terug naar Impact</NuxtLink>
+        <p v-else-if="ready && !item" role="status">
+            Dit product of deze keuze is niet meer beschikbaar.
+            <NuxtLink to="/impact/product">Kies een product</NuxtLink>
         </p>
     </main>
 </template>
@@ -17,37 +17,61 @@ import { choicesBySession, sessionId } from '~/data/session-history.js'
 definePageMeta({
     layout: 'breadcrumbs',
     parentPage: 'impact',
-    returnTo: '/sessies',
+    returnTo: ['/sessies', '/impact/product'],
+    middleware: [(to, from) => {
+        if (!to.query.product && !to.query.bewerken && !to.query.sessie) {
+            return navigateTo('/impact/product', { replace: true })
+        }
+        // Alleen bij Impact → product → keuze kunnen we na opslaan twee stappen terug.
+        to.meta.viaProduct = from.fullPath === '/impact/product' && useRouter().options.history.state.back === '/impact'
+    }],
     headerTitle: route => route.query.bewerken ? 'Keuze aanpassen'
-        : findItem(route.query.product)?.term ?? 'Keuze toevoegen',
+        : findItem(route.query.product)?.term ?? 'Keuze vastleggen',
 })
 
-const { query } = useRoute()
-const { sessions, history } = useProviderHistory()
+const router = useRouter()
+const { query, meta } = useRoute()
+const { sessions } = useProviderHistory()
 const { choices, ready, error, saveChoice, removeChoice } = useImpactChoices()
-// Terug volgt het vorige overzicht. Na een wijziging tonen we de bijgewerkte grafieken.
-const showImpact = usePreviousStep({ parentOnly: true })
+const showOverview = usePreviousStep({ parentOnly: true })
 
 const initial = shallowRef(null)
 const session = shallowRef(null)
-const missing = computed(() => (query.bewerken && !initial.value) || (query.sessie && !session.value))
+const item = shallowRef(null)
 
 // Houd het formulier tijdens de teruganimatie intact, ook na verwijderen.
 function prepareForm() {
     if (query.bewerken) {
-        initial.value = choices.value.find(choice => choice.id === query.bewerken) ?? null
+        initial.value = choices.value.find(choice => choice.id === query.bewerken)
+        if (!initial.value) return
     } else if (query.sessie) {
         session.value = sessions.value.find(entry => entry.key === query.sessie && entry.term === query.product)
+        if (!session.value) return
         // Een eerder geopende link mag geen tweede keuze voor dezelfde sessie maken.
-        if (session.value) {
-            initial.value = choicesBySession(choices.value).get(sessionId(session.value)) ?? null
-        }
+        initial.value = choicesBySession(choices.value).get(sessionId(session.value)) ?? null
     }
-    if (initial.value?.session) session.value = resolveSession(initial.value.session)
+    if (initial.value?.session) {
+        session.value = resolveSession(initial.value.session)
+        if (!session.value) return
+    }
+    item.value = session.value?.item ?? findItem(query.product ?? initial.value?.term)
 }
 
 if (ready.value) prepareForm()
 else onMounted(prepareForm)
+
+function changeProduct() {
+    if (initial.value) {
+        return navigateTo({ path: '/impact/product', query: { bewerken: initial.value.id } }, { replace: true })
+    }
+    if (router.options.history.state.back === '/impact/product') return router.back()
+    return navigateTo('/impact/product', { replace: true })
+}
+
+function showImpact() {
+    if (meta.viaProduct) return router.go(-2)
+    return showOverview()
+}
 
 function save(values) {
     if (saveChoice(values, initial.value, session.value)) showImpact()
@@ -60,9 +84,7 @@ function remove() {
 
 <style scoped>
 main {
-    display: flex;
-    flex-direction: column;
-    flex: 1 0 auto;
+    padding-top: 1.33rem;
 }
 
 main > p {
