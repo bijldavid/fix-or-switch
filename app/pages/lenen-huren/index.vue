@@ -10,24 +10,8 @@
 
         <span class="hr" aria-hidden="true"></span>
 
-        <fieldset class="lend-method">
-            <legend>Hoe wil je een {{ product }} vinden?</legend>
-            <div class="methods">
-                <label for="lend-message" class="radio-card shadow" :class="{ 'white-card': method !== 'message' }">
-                    <ClearableRadio id="lend-message" v-model="method" name="method" value="message" />
-                    <Icon name="tabler:users" class="icon" aria-hidden="true" />
-                    <span class="method-title">Bericht versturen</span>
-                    <span class="radio-description">Vraag het aan vrienden, familie of buren</span>
-                </label>
-
-                <label for="lend-search" class="radio-card shadow" :class="{ 'white-card': method !== 'search' }">
-                    <ClearableRadio id="lend-search" v-model="method" name="method" value="search" />
-                    <Icon name="tabler:building-store" class="icon" aria-hidden="true" />
-                    <span class="method-title">Uitleenpunt zoeken</span>
-                    <span class="radio-description">Bekijk het aanbod bij jou in de buurt</span>
-                </label>
-            </div>
-        </fieldset>
+        <ChoiceCards v-model="method" name="method" :options="methods" clearable
+            :question="`Hoe wil je een ${product} vinden?`" />
 
         <span v-if="method" class="hr" aria-hidden="true"></span>
 
@@ -103,6 +87,18 @@ definePageMeta({
 const { product } = useSelectedItem()
 const navigateBack = usePreviousStep()
 const method = useSessionStorage(sessionDataKeys.lendingMethod)
+const methods = {
+    message: {
+        label: 'Bericht versturen',
+        icon: 'tabler:users',
+        description: 'Vraag het aan vrienden, familie of buren',
+    },
+    search: {
+        label: 'Uitleenpunt zoeken',
+        icon: 'tabler:building-store',
+        description: 'Bekijk het aanbod bij jou in de buurt',
+    },
+}
 const startDate = useSessionStorage(sessionDataKeys.lendingDate)
 const duration = useSessionStorage(sessionDataKeys.lendingDuration)
 const durations = { day: 'Een dag', weekend: 'Een weekend', week: 'Een week', longer: 'Langer' }
@@ -239,47 +235,6 @@ main .intro>div .label {
 
 main .intro>p {
     line-height: 1.4em;
-}
-
-/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
-/* METHODES                                            */
-/* - - - - - - - - - - - - - - - - - - - - - - - - - - */
-
-main .lend-method {
-    display: flex;
-    flex-direction: column;
-}
-
-main .lend-method legend {
-    font-family: cal-sans-ui, sans-serif;
-    font-weight: 500;
-    font-size: var(--h2-size);
-    margin-bottom: 1rem;
-}
-
-main .lend-method .methods {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    /* Keep the second icon on a whole pixel on odd-width screens. */
-    grid-template-columns: round(down, calc(50% - .25rem), 1px) 1fr;
-    gap: .5rem;
-}
-
-main .lend-method .methods label {
-    position: relative;
-    flex-direction: column;
-    gap: .25rem;
-    padding: .875rem;
-}
-
-main .lend-method .methods label input[type="radio"] {
-    position: absolute;
-    top: .875rem;
-    right: .875rem;
-}
-
-main .lend-method .methods label .method-title {
-    margin-top: .5rem;
 }
 
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - */

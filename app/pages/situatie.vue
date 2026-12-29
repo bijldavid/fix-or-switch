@@ -2,7 +2,7 @@
     <div class="page-content">
         <main>
             <form id="situatie-form" @submit.prevent="showSuggestions">
-                <ChoicePills v-model="situatie" name="situatie" :options="situationLabels"
+                <ChoiceCards v-model="situatie" name="situatie" :options="situations"
                     question="Wat is je situatie?" />
 
                 <template v-if="situatie === 'optie0'">
@@ -19,7 +19,7 @@
 
                 <span class="hr"></span>
 
-                <SituationField id="overig" v-model="overig" label="Wat wil je nog meegeven?"
+                <SituationField id="overig" v-model="overig" label="Overige informatie"
                     placeholder="Bijvoorbeeld je budget of wanneer je het nodig hebt" :options="extras" />
             </form>
         </main>
@@ -36,6 +36,18 @@ import { sessionDataKeys } from '~/composables/useSessionStorage'
 import { extraSuggestions, models, problems } from '~/data/situation-suggestions.js'
 
 const { product, situationLabels } = useSelectedItem()
+const situations = {
+    optie0: {
+        label: situationLabels.optie0,
+        icon: 'tabler:tool',
+        description: 'Repareer het zelf of zoek een reparateur',
+    },
+    optie1: {
+        label: situationLabels.optie1,
+        icon: 'tabler:shopping-bag',
+        description: 'Bekijk wat je kunt lenen, huren of kopen',
+    },
+}
 const situatie = useSessionStorage(sessionDataKeys.situation)
 const frequentie = useSessionStorage(sessionDataKeys.frequency)
 const merk = useSessionStorage(sessionDataKeys.brand)

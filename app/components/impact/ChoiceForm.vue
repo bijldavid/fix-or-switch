@@ -1,6 +1,6 @@
 <template>
     <form class="choice-form" novalidate @submit.prevent="save">
-        <ProductTicket :item="item" :subtitle="session ? 'Vanuit een eerdere sessie' : ''"
+        <ProductTicket :item="item" :subtitle="session ? 'Vanuit een eerdere sessie' : undefined"
             :details="sessionDetails" :edit-label="editProduct ? 'Ander product kiezen' : ''"
             @edit="$emit('edit-product')" />
 
