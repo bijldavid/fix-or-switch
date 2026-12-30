@@ -2,7 +2,7 @@
 
 [Fix or Switch](../README.md) · [Gebruikersroutes](USER_FLOWS.md) · [Gegevensmodel](DATA_STRUCTURE.md)
 
-*Werking van het prototype op 29 december 2026.*
+*Werking van het prototype op 30 december 2026.*
 
 Een bezoek aan een reparateur in de app vertelt ons dat iemand een mogelijkheid heeft bekeken. Of de reparatie daarna echt is uitgevoerd, weet alleen de gebruiker. Met **Impact** kan diegene de uitkomst achteraf vastleggen, ook als de uiteindelijke keuze afwijkt van wat er in de app is bekeken.
 
@@ -14,7 +14,8 @@ Een bezoek aan een reparateur in de app vertelt ons dat iemand een mogelijkheid 
 | --- | --- | --- |
 | Een keuze in de donut | Een product uit de catalogus, één keuze en een druk op **Keuze opslaan**. | Een neutrale ring met vijf gelijke stukken en ‘Nog geen keuzes vastgelegd’. |
 | Een milieuschatting | Een vastgelegde reparatie, leen- of huuractie of tweedehands aankoop. Prijs en merk mogen leeg blijven. | ‘Nog geen schatting’ en een streepje bij de autokilometers. |
-| Een financiële vergelijking | Een reparatie, leen- of huuractie of tweedehands aankoop met een ingevuld bedrag. Vul bij gratis **0** in. | ‘Nog geen schatting’ met lege balken voor de uitgaven en de nieuwprijs. |
+| Een financiële besparing | Een reparatie of tweedehands aankoop met een ingevuld bedrag. Vul bij gratis **0** in. | ‘Nog geen schatting’. |
+| Geleend of gehuurd | Minstens één keer lenen of huren. Vul bij gratis **0** in. | Bij een leeg bedrag toont de kaart ‘Geen bedrag ingevuld’. |
 | Een specifiekere nieuwprijs | Een merk of model waarvoor het gekozen product een voorbeeldprijs heeft. | De app gebruikt de prijs van het product of de categorie. |
 
 Datum en aanbieder zijn altijd optioneel. De app vraagt niet of de gebruiker anders iets nieuws had gekocht. Nieuw kopen is voor alle schattingen het vaste vergelijkingspunt.
@@ -31,7 +32,7 @@ Het openen van een detailpagina van een aanbieder bij **Laten repareren**, **Len
 
 De geschiedenis bewaart de oplossingsrichting, aanbieder, het product en het bezoekmoment. Ingevulde gegevens uit Situatie reizen mee, waaronder merk of model, defect, frequentie en overige toelichting. Bij lenen kunnen ook de leendatum en duur meegaan. Impact gebruikt hiervan maar een deel.
 
-De combinatie **bekeken richting + aanbieder + product** bepaalt of het om dezelfde sessie gaat. Nog eens hetzelfde product bij dezelfde aanbieder in dezelfde richting bekijken zet dat bezoek opnieuw bovenaan. De bezoekdatum is geen onderdeel van de koppeling. Wie twee afzonderlijke gebeurtenissen wil registreren, kan de tweede handmatig toevoegen.
+Elke sessie heeft **één kaart**. Ga je terug en bekijk je een andere aanbieder, dan toont de kaart de laatst bekeken aanbieder, ook als je van richting wisselt. Open je een eerdere sessie, dan blijft een vastgelegde keuze eraan gekoppeld. Start je vanaf Home een nieuwe zoekopdracht, dan krijg je bij het eerste bezoek een aparte kaart, ook als je hetzelfde product bij dezelfde aanbieder bekijkt.
 
 ### Hoe leg ik een keuze vast?
 
@@ -79,7 +80,7 @@ Iedere registratie telt precies één keer. Het bedrag, het merk en de datum ver
 | --- | --- | ---: | --- |
 | Laten repareren | Paars | 70% | Met bedrag |
 | Zelf repareren | Rood | 80% | Met bedrag |
-| Lenen / huren | Geel | 90% | Met bedrag |
+| Lenen / huren | Geel | 90% | Alleen in het overzicht per keuze |
 | Tweedehands kopen | Groen | 60% | Met bedrag |
 | Nieuw kopen | Lichtblauw | Geen schatting | Geen schatting |
 | Niet gekocht | Donkerblauw | Geen schatting | Geen schatting |
@@ -96,7 +97,7 @@ De app rondt elke uitkomst af op één decimaal in kilogram CO₂-equivalent (CO
 
 De kaarten laten het percentage en de basiswaarde zien. De infoknop licht de vergelijking toe. Omdat alle percentages positief zijn, kan dit model geen extra uitstoot door bijvoorbeeld transport, onderdelen of een korte levensduur laten zien.
 
-### Financiële besparing
+### Financiële impact
 
 De app zoekt per keuze een fictieve nieuwprijs in deze volgorde.
 
@@ -106,9 +107,15 @@ De app zoekt per keuze een fictieve nieuwprijs in deze volgorde.
 
 Suggesties helpen bij het typen. Niet elk voorgesteld merk heeft een eigen prijs. De gebruiker kan ook zelf tekst invullen. De app zoekt geen actuele winkelprijzen op.
 
-**Verschil per keuze = geschatte nieuwprijs − ingevuld bedrag.**
+**Besparing bij reparatie of tweedehands kopen = geschatte nieuwprijs − ingevuld bedrag.**
 
-De app rekent in hele centen. Een positieve uitkomst verschijnt groen op de kaart, een negatieve rood en nul neutraal. De twee balken vergelijken de som van de ingevoerde bedragen met de som van de bijbehorende nieuwprijzen. Alleen keuzes die financieel meetellen komen in beide sommen. Bij een negatief totaal toont de app hoeveel er meer is betaald.
+De app rekent in hele centen. Een positieve uitkomst verschijnt groen op de kaart, een negatieve rood en nul neutraal. Het bedrag bovenaan is de totale mogelijke besparing ten opzichte van nieuw kopen. Bij een negatief totaal toont de app hoeveel er meer is betaald.
+
+De balken **Betaald** en **Nieuwprijs** vergelijken de totale kosten met de geschatte nieuwprijs. Alleen reparaties en tweedehands aankopen met een ingevuld bedrag tellen mee voor de grafiek en de besparing op Impact en Home.
+
+#### Geleend of gehuurd
+
+Bij lenen of huren kun je een product tijdelijk gebruiken zonder dat het van jou wordt. Daarom telt het prijsverschil niet mee als besparing. Onder **Financieel overzicht per keuze** toont de kaart ‘Geleend / gehuurd’ met het betaalde bedrag of ‘Geen bedrag ingevuld’.
 
 **Nieuw kopen** en **Niet gekocht** tellen mee in de donut. Beide blijven buiten de milieu- en geldschattingen op Impact en Home, ook als er eerder een bedrag was opgeslagen. Bij **Niet gekocht** kan de gebruiker nog aan het twijfelen zijn.
 
@@ -119,12 +126,12 @@ Begin met een lege Impact-pagina. Tik voor elke registratie op **Leg een keuze v
 | Stap | Wat doet de gebruiker? | Milieu-impact van die keuze | Financieel verschil van die keuze |
 | --- | --- | ---: | ---: |
 | 1 | Kies onder **Uit je eerdere sessies** de boormachine bij Toolfix Amsterdam. Laat **Laten repareren** en **Bosch EasyDrill** staan. Vul € 30 in en sla op. | 24 × 70% = 16,8 kg CO₂e | € 109 − € 30 = +€ 79 |
-| 2 | Tik onder **Veelgekozen producten** op **Waterkoker**. Kies **Lenen / huren**, laat merk en bedrag leeg en sla op. | 9 × 90% = 8,1 kg CO₂e | Onbekend, telt niet mee |
+| 2 | Tik onder **Veelgekozen producten** op **Waterkoker**. Kies **Lenen / huren**, laat merk en bedrag leeg en sla op. | 9 × 90% = 8,1 kg CO₂e | ‘Geleend / gehuurd’ en ‘Geen bedrag ingevuld’ |
 | 3 | Zoek **Laptop** via het zoekveld. Kies **Tweedehands kopen** en vul € 650 in. Open **Extra informatie**, vul **Lenovo IdeaPad** in en sla op. | 220 × 60% = 132 kg CO₂e | € 599 − € 650 = −€ 51 |
 
-De donut toont **3 keuzes** in drie gelijke delen. De milieuschatting is **156,9 kg CO₂e**, vergelijkbaar met **785 km** autorijden volgens de demo. De financiële balken tonen **€ 680 betaald** en **€ 708 nieuwprijs**. Het verschil is **€ 28 mogelijk bespaard**.
+De donut toont **3 keuzes** in drie gelijke delen. De milieuschatting is **156,9 kg CO₂e**, vergelijkbaar met **785 km** autorijden volgens de demo. Bij **Financiële impact** zie je het verschil tussen € 708 nieuwprijs en € 680 betaald, dus **€ 28 mogelijk bespaard**.
 
-Open daarna de waterkoker en vul **€ 0** in. De algemene nieuwprijs van € 35 telt nu mee. Het financiële verschil stijgt naar **€ 63**. De donut en milieuschatting blijven gelijk.
+Open daarna de waterkoker en vul **€ 0** in. Op de kaart van de waterkoker staat nu **€ 0,00 betaald**. De balken blijven gelijk. De besparing blijft **€ 28**. De donut en de milieuschatting blijven gelijk.
 
 ## 6. Terugkijken, aanpassen en verwijderen
 
@@ -149,7 +156,7 @@ Open daarna de waterkoker en vul **€ 0** in. De algemene nieuwprijs van € 35
 
 Onder `fix-or-switch:impact-choices` staat per keuze een unieke identificatie, het product, de gekozen uitkomst, het merk of model, de datum, het betaalde bedrag in centen en de aanbieder. Een leeg bedrag wordt opgeslagen als `null`, gratis als `0`.
 
-Bij een gekoppelde keuze bewaart de app daarnaast de oorspronkelijke richting, de identificatie van de aanbieder, het product, het bezoekmoment en het toen ingevulde merk of model. Zo kan het formulier het oorspronkelijke ticket en de latere keuze naast elkaar tonen. De volledige bezoekgeschiedenis staat apart onder `fix-or-switch:visits`.
+Bij een gekoppelde keuze bewaart de app daarnaast de sessie-ID, de oorspronkelijke richting, de identificatie van de aanbieder, het product, het bezoekmoment en het toen ingevulde merk of model. Zo kan het formulier het oorspronkelijke ticket en de latere keuze naast elkaar tonen. Onder `fix-or-switch:visits` staat het laatste bezoek per sessie.
 
 De grafieken worden telkens opnieuw berekend uit de opgeslagen keuzes en de huidige voorbeeldwaarden. Een wijziging in de prijstabel zou dus ook de schatting voor een eerder opgeslagen keuze veranderen.
 

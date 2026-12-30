@@ -58,7 +58,7 @@ Met het hartje op de detailpagina bewaar je een aanbieder onder **Profiel › Fa
 | 230, 231 | Hulpbronnen of eerst meer informatie vragen | Bij een ontbrekend veld toont 231 het formulier met de bekende waarden. Het ticket werkt direct bij. Na verzenden of bij twee vooraf ingevulde velden toont 230 de bronnen met filters voor type en moeilijkheid. De waarschuwing biedt een overstap naar Laten repareren. |
 | 330, 340, 341 | Tweedehands overzicht, fysieke winkel en Marktplaats | Filter op type, afstand en prijs. Toon informatie over onder meer garantie en assortiment. |
 | 430, 440, 441 | Nieuw overzicht, fysieke winkel en online winkel | Dezelfde opbouw als tweedehands, met eigen aanbod, prijzen, argumenten en garanties. |
-| 500, 501 | Impact zonder en met keuzes | Onder ‘Leg een keuze vast’ staat eerst een lege kaart. Na de eerste registratie tonen de kaarten per keuze de uitkomst, vermeden uitstoot of besparing van de actieve slide. |
+| 500, 501 | Impact zonder en met keuzes | Onder ‘Leg een keuze vast’ staat eerst een lege kaart. Na de eerste registratie tonen de kaarten per keuze de uitkomst, vermeden uitstoot of financiële gegevens van de actieve slide. Bij lenen en huren toont de financiële kaart de kosten van tijdelijk gebruik. |
 | 510, 511 | Een product kiezen en de uitkomst vastleggen | Via ‘Leg een keuze vast’ kies je een openstaande sessie of een product uit de catalogus. Bij een sessie is de bekeken optie alvast geselecteerd. Alleen product en uitkomst zijn verplicht. Na opslaan of verwijderen opent de eerste slide van Impact. |
 
 ## Welke keuzes staan nog open?

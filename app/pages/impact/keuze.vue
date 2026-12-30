@@ -45,7 +45,7 @@ function prepareForm() {
         initial.value = choices.value.find(choice => choice.id === query.bewerken)
         if (!initial.value) return
     } else if (query.sessie) {
-        session.value = sessions.value.find(entry => entry.key === query.sessie && entry.term === query.product)
+        session.value = sessions.value.find(entry => entry.sessionId === query.sessie && entry.term === query.product)
         if (!session.value) return
         // Een eerder geopende link mag geen tweede keuze voor dezelfde sessie maken.
         initial.value = choicesBySession(choices.value).get(sessionId(session.value)) ?? null

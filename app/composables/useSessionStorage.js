@@ -1,6 +1,7 @@
 import { onMounted, ref, watch } from 'vue'
 
 export const sessionDataKeys = {
+    sessionId: 'fix-or-switch:session-id',
     item: 'fix-or-switch:item',
     situation: 'fix-or-switch:situation',
     frequency: 'fix-or-switch:frequency',

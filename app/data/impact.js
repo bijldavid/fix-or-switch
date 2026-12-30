@@ -20,6 +20,7 @@ export const impactOptions = [
 export const impactById = Object.fromEntries(impactOptions.map(option => [option.id, option]))
 
 const euros = new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' })
+const wholeEuros = new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 })
 const number = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 1 })
 
 export function formatCO2(kg) {
@@ -28,6 +29,15 @@ export function formatCO2(kg) {
 
 export function formatEuros(cents) {
     return Number.isSafeInteger(cents) ? euros.format(cents / 100) : ''
+}
+
+export function shortPrice(cents) {
+    return Number.isSafeInteger(cents) && cents % 100 === 0 ? wholeEuros.format(cents / 100) : formatEuros(cents)
+}
+
+export function formatDifference(cents) {
+    const sign = cents > 0 ? '+' : cents < 0 ? '−' : ''
+    return sign + formatEuros(Math.abs(cents))
 }
 
 // Fictieve nieuwprijzen in euro's en uitstoot in kg CO₂e voor de demo.
@@ -86,30 +96,38 @@ function estimateChoice(choice) {
 
     const item = findItem(term)
     const example = item && (productExamples[term] ?? categoryExamples[item.category])
-    if (!example) return { choice, reason: 'Geen schatting beschikbaar' }
+    const newPrice = modelPrice(term, brand) ?? example?.price
+    const newCents = Number.isFinite(newPrice) ? newPrice * 100 : null
+    const spentCents = Number.isSafeInteger(paidCents) && paidCents >= 0 ? paidCents : null
+    const entry = { choice }
+
+    // Bij tijdelijk gebruik is het verschil met de nieuwprijs geen besparing.
+    if (outcome === lendingFlow.id) {
+        entry.access = { newCents, spentCents }
+    } else if (newCents === null) {
+        entry.reason = 'Geen schatting beschikbaar'
+    } else if (spentCents === null) {
+        entry.reason = 'Geen bedrag ingevuld'
+    } else {
+        entry.money = { newCents, spentCents, savedCents: newCents - spentCents }
+    }
+
+    if (!example) return { ...entry, reason: 'Geen schatting beschikbaar' }
 
     const share = avoidedShare[outcome]
-    const environment = {
+    entry.environment = {
         newKg: example.kg,
         percent: Math.round(share * 100),
         kg: Math.round(example.kg * share * 10) / 10,
     }
-
-    if (!Number.isSafeInteger(paidCents) || paidCents < 0) {
-        return { choice, environment, reason: 'Geen bedrag ingevuld' }
-    }
-
-    const newCents = (modelPrice(term, brand) ?? example.price) * 100
-    return {
-        choice, environment,
-        money: { newCents, spentCents: paidCents, savedCents: newCents - paidCents },
-    }
+    return entry
 }
 
 export function summarizeImpact(choices) {
     const counts = Object.fromEntries(impactOptions.map(({ id }) => [id, 0]))
     const environment = { count: 0, kg: 0, km: 0 }
     const money = { count: 0, spentCents: 0, newCents: 0, savedCents: 0 }
+    const access = { count: 0, paidCount: 0, spentCents: null, newCents: 0 }
 
     const entries = choices.filter(choice => Object.hasOwn(counts, choice.outcome)).map(estimateChoice)
     for (const entry of entries) {
@@ -124,9 +142,19 @@ export function summarizeImpact(choices) {
             money.newCents += entry.money.newCents
             money.savedCents += entry.money.savedCents
         }
+        if (entry.access) {
+            access.count++
+            const { spentCents, newCents } = entry.access
+            if (spentCents !== null) {
+                access.paidCount++
+                access.spentCents = (access.spentCents ?? 0) + spentCents
+            }
+            if (newCents === null) access.newCents = null
+            else if (access.newCents !== null) access.newCents += newCents
+        }
     }
 
     environment.kg = Math.round(environment.kg * 10) / 10
     environment.km = Math.round(environment.kg * carKmPerKg)
-    return { counts, environment, money, entries }
+    return { counts, environment, money, access, entries }
 }

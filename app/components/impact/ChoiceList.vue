@@ -13,7 +13,7 @@
         </header>
         <SessionSkeleton v-if="!entries.length">Hier verschijnen je keuzes zodra je er een vastlegt.</SessionSkeleton>
         <ul v-else id="impact-choices" class="session-list">
-            <li v-for="{ choice, environment, money, reason } in visibleEntries" :key="choice.id">
+            <li v-for="{ choice, environment, money, access, reason } in visibleEntries" :key="choice.id">
                 <SessionCard :item="findItem(choice.term)" :to="editChoiceRoute(choice)">
                     <template #detail>
                         <template v-if="metric === 'choices'">
@@ -22,9 +22,13 @@
                         <strong v-else-if="metric === 'environment' && environment">
                             {{ formatCO2(environment.kg) }}
                         </strong>
+                        <template v-else-if="metric === 'money' && access">
+                            <span v-if="access.spentCents === null">Geen bedrag ingevuld</span>
+                            <strong v-else>{{ formatEuros(access.spentCents) }} <span class="paid">betaald</span></strong>
+                        </template>
                         <strong v-else-if="metric === 'money' && money"
                             :class="{ gain: money.savedCents > 0, loss: money.savedCents < 0 }">
-                            {{ difference(money.savedCents) }}
+                            {{ formatDifference(money.savedCents) }}
                         </strong>
                         <span v-else>Telt niet mee</span>
                     </template>
@@ -35,6 +39,9 @@
                     </template>
                     <span v-else-if="metric === 'environment' && environment" class="calculation">
                         {{ environment.percent }}% van {{ formatCO2(environment.newKg) }}
+                    </span>
+                    <span v-else-if="metric === 'money' && access" class="calculation">
+                        {{ impactById[choice.outcome].recordedLabel }}
                     </span>
                     <span v-else-if="metric === 'money' && money" class="calculation">
                         Betaald {{ shortPrice(money.spentCents) }} · Nieuw {{ shortPrice(money.newCents) }}
@@ -55,7 +62,7 @@
 </template>
 
 <script setup>
-import { formatCO2, formatEuros, impactById } from '~/data/impact.js'
+import { formatCO2, formatDifference, formatEuros, impactById, shortPrice } from '~/data/impact.js'
 import { findItem } from '~/data/search-items.js'
 import { editChoiceRoute } from '~/utils/navigation.js'
 
@@ -68,22 +75,12 @@ const props = defineProps({
 const headings = {
     choices: 'Vastgelegde keuzes',
     environment: 'Vermeden uitstoot per keuze',
-    money: 'Besparing per keuze',
+    money: 'Financieel overzicht per keuze',
 }
 const limit = 5
 const expanded = ref(false)
 const visibleEntries = computed(() => expanded.value ? props.entries : props.entries.slice(0, limit))
 const dateFormat = new Intl.DateTimeFormat('nl-NL', { dateStyle: 'short' })
-const wholeEuros = new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 })
-
-function shortPrice(cents) {
-    return cents % 100 === 0 ? wholeEuros.format(cents / 100) : formatEuros(cents)
-}
-
-function difference(cents) {
-    const sign = cents > 0 ? '+' : cents < 0 ? '−' : ''
-    return sign + formatEuros(Math.abs(cents))
-}
 
 function formatDate(date) {
     return dateFormat.format(new Date(`${date}T00:00:00`))
@@ -132,6 +129,11 @@ strong {
 
 .loss {
     color: var(--red);
+}
+
+.paid {
+    font-weight: 400;
+    color: var(--neutral-700);
 }
 
 .calculation {

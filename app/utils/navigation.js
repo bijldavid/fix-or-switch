@@ -20,7 +20,7 @@ export function demoTabPath(route, path) {
 }
 
 export function sessionChoiceRoute(session) {
-    return { path: '/impact/keuze', query: { sessie: session.key, product: session.term } }
+    return { path: '/impact/keuze', query: { sessie: session.sessionId, product: session.term } }
 }
 
 export function editChoiceRoute(choice) {

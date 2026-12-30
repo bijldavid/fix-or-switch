@@ -1,5 +1,5 @@
 import { getProviderFlow, lendingFlow, providerPath, professionalRepairFlow } from '~/data/provider-flows.js'
-import { demoVisits, readFavorites, toggleSavedProvider } from '~/data/session-history.js'
+import { demoVisits, readFavorites, sessionId, toggleSavedProvider, updateSessionVisits } from '~/data/session-history.js'
 import { findItem, prototypeItem } from '~/data/search-items.js'
 import { clearSessionData, sessionDataKeys, useSessionStorage } from './useSessionStorage'
 
@@ -19,6 +19,7 @@ export function resolveSession(visit) {
 
     return {
         ...visit,
+        sessionId: sessionId(visit),
         visitedAt: Number.isFinite(Date.parse(visit.visitedAt)) ? visit.visitedAt : null,
         flow: flow.id,
         label: flow.historyLabel,
@@ -44,6 +45,7 @@ export function useProviderHistory() {
         window.sessionStorage.setItem(sessionDataKeys.item, session?.term ?? prototypeItem.term)
         if (!session && situation) window.sessionStorage.setItem(sessionDataKeys.situation, situation)
         if (session) {
+            window.sessionStorage.setItem(sessionDataKeys.sessionId, session.sessionId)
             for (const field of visitFields(session.flow)) {
                 if (session[field]) window.sessionStorage.setItem(sessionDataKeys[field], session[field])
             }
@@ -60,15 +62,18 @@ export function useProviderHistory() {
     function recordVisit(flow, id, defaultTerm) {
         const term = window.sessionStorage.getItem(sessionDataKeys.item) || defaultTerm
         if (!term) return
-        const visit = { flow, id, term, visitedAt: new Date().toISOString() }
+        // Ook een rechtstreeks geopende detailpagina kan het eerste bezoek zijn.
+        let activeId = window.sessionStorage.getItem(sessionDataKeys.sessionId)
+        if (!activeId) {
+            activeId = crypto.randomUUID?.() ?? String(Date.now())
+            window.sessionStorage.setItem(sessionDataKeys.sessionId, activeId)
+        }
+        const visit = { sessionId: activeId, flow, id, term, visitedAt: new Date().toISOString() }
         for (const field of visitFields(flow)) {
             const value = window.sessionStorage.getItem(sessionDataKeys[field])
             if (value) visit[field] = value
         }
-        const others = visits.value.filter(visit =>
-            (visit.flow ?? professionalRepairFlow.id) !== flow || visit.id !== id || visit.term !== term
-        )
-        visits.value = [visit, ...others]
+        visits.value = updateSessionVisits(visits.value, visit)
     }
 
     function hasFavorite(flow, id) {

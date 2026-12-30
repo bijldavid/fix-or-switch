@@ -55,9 +55,14 @@ export function getFavoriteCards(records, filterFlow) {
     }))
 }
 
-// Bezoeken worden ook in useProviderHistory per richting, aanbieder en product samengevoegd.
-export function sessionId({ flow, id, term }) {
-    return `${flow}:${id}:${term}`
+// Voorbeeldsessies en oudere bezoeken en keuzes hebben nog geen eigen sessie-ID.
+export function sessionId(visit) {
+    return visit.sessionId ?? `${visit.flow ?? professionalRepairFlow.id}:${visit.id}:${visit.term}`
+}
+
+export function updateSessionVisits(visits, visit) {
+    const key = sessionId(visit)
+    return [visit, ...visits.filter(previous => sessionId(previous) !== key)]
 }
 
 export function choicesBySession(choices) {

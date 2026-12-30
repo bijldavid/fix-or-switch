@@ -17,10 +17,10 @@
 | [provider-display.js](../app/utils/provider-display.js) | Gedeelde opmaak van afstand, score en sterren en de standaardbanner. |
 | [useSessionStorage.js](../app/composables/useSessionStorage.js) | De huidige situatie, frequentie, merk, schade, overige tekst en productkeuze per tabblad. |
 | [useProviderHistory.js](../app/composables/useProviderHistory.js) | Zoekgeschiedenis, bezoeken en favorieten. Deze blijven bewaard bij een nieuwe sessie in hetzelfde tabblad. |
-| [session-history.js](../app/data/session-history.js) | Vijf voorbeeldbezoeken, de indeling per lokale kalenderdag en de koppeling met keuzes op basis van richting, aanbieder en product. |
+| [session-history.js](../app/data/session-history.js) | Vijf voorbeeldsessies, het laatste bezoek per sessie, de indeling per lokale kalenderdag en de koppeling met keuzes via de sessie-ID. |
 | [useImpactChoices.js](../app/composables/useImpactChoices.js) | Bewaart eigen keuzes in `sessionStorage` onder `fix-or-switch:impact-choices` tot de volgende refresh. Een gekoppelde keuze bewaart de oorspronkelijke sessie apart. Handmatige keuzes hebben geen sessie. |
 | [product-models.js](../app/data/product-models.js) | Suggesties voor merk of model en fictieve nieuwprijzen per product en merk of model. Bij een onbekend model valt de prijs terug op het merk als dat één prijs heeft, daarna op het product of de categorie. |
-| [impact.js](../app/data/impact.js) | Vergelijkt alternatieven altijd met nieuw kopen. De fictieve CO₂e-waarden hangen af van product of categorie en van de gemaakte keuze. De prijsvergelijking vereist een betaald bedrag in centen. Nul betekent gratis, `null` betekent onbekend. ‘Niet gekocht’ telt alleen mee in de verdeling van keuzes. |
+| [impact.js](../app/data/impact.js) | De fictieve CO₂e-waarden hangen af van product of categorie en van de gemaakte keuze. Alleen reparaties en tweedehands aankopen met een bedrag tellen mee voor de besparing (`money`). Lenen en huren hebben een apart overzicht (`access`) met de uitgaven en de geschatte nieuwprijs. Bedragen staan in centen. Nul betekent gratis, `null` betekent onbekend. ‘Niet gekocht’ telt alleen mee in de verdeling van keuzes. |
 | [reset-demo.client.js](../app/plugins/reset-demo.client.js) | Verwijdert bij een refresh de sleutels met prefix `fix-or-switch:` uit `sessionStorage` voordat de pagina de demo opent. |
 
 ## Afbeeldingen van aanbieders
@@ -43,10 +43,12 @@ Een aanbieder kan dus tegelijk een fysiek uitleenpunt zijn, een website hebben e
 
 ## Navigatie en geschiedenis
 
-Een bezoek bevat de richting, aanbieder, het product en de sessiekeuzes, inclusief ingevulde situatievelden en bij lenen de gekozen datum en duur. Dezelfde combinatie van richting, aanbieder en product komt bij een volgend bezoek weer bovenaan onder Vandaag.
+Elke sessie krijgt bij het eerste bezoek aan een aanbieder een eigen `sessionId`. Het tabblad bewaart die onder `fix-or-switch:session-id`. Een nieuwe zoekopdracht vanaf Home wist de actieve ID. Een bestaande sessie openen herstelt de ID. Voor voorbeeldsessies en oudere gegevens zonder ID vormt de combinatie van richting, aanbieder en product de oorspronkelijke sleutel.
+
+Bij elk volgend bezoek komt dezelfde kaart bovenaan onder Vandaag met de laatst bekeken richting, aanbieder, het product en de ingevulde situatievelden. Bij lenen bewaart de kaart ook de gekozen datum en duur.
 
 ```json
-{ "flow": "laten-repareren", "id": "fix-go", "term": "Boormachine", "frequency": "optie0", "situation": "optie0" }
+{ "sessionId": "s1", "flow": "laten-repareren", "id": "fix-go", "term": "Boormachine", "frequency": "optie0", "situation": "optie0" }
 ```
 
 - De functie `providerPath(flow, id)` maakt de detailbestemming voor de lijst, de popup van een grote stip en eerdere sessies. Een kleine stip verwijst naar het overzicht van de andere richting met de betreffende aanbieder geselecteerd.

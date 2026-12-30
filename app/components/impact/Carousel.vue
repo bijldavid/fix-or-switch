@@ -11,9 +11,9 @@
                     <AppImage src="/images/Milieu-impact.webp" alt="" draggable="false" />
                     <p class="result">
                         <strong>{{ environment.count ? formatCO2(environment.kg) : 'Nog geen schatting' }}</strong>
-                        <span v-if="environment.count">mogelijk vermeden uitstoot</span>
+                        <span v-if="environment.count">mogelijk vermeden uitstoot<br>ten opzichte van nieuw kopen</span>
                     </p>
-                    <div class="details driving">
+                    <div class="details note">
                         <Icon name="tabler:car" aria-hidden="true" />
                         <p>Vergelijkbaar met de uitstoot van
                             <b>{{ environment.count ? environment.km.toLocaleString('nl-NL') : '—' }} km autorijden</b>
@@ -25,8 +25,10 @@
                     <p class="result">
                         <strong>{{ money.count ? formatEuros(Math.abs(money.savedCents)) : 'Nog geen schatting' }}</strong>
                         <span v-if="money.count">
-                            {{ money.savedCents < 0 ? 'meer betaald dan de geschatte nieuwprijs' : 'mogelijk bespaard' }}
+                            {{ money.savedCents < 0 ? 'meer betaald' : 'mogelijk bespaard' }}
+                            door reparatie en tweedehands kopen
                         </span>
+                        <span v-else>voor reparaties en tweedehands aankopen</span>
                     </p>
                     <dl class="details costs">
                         <div v-for="bar in comparison" :key="bar.label">
@@ -63,16 +65,24 @@
                     </ul>
                     <template v-else>
                         <h3>{{ slide.info }}</h3>
-                        <p>We vergelijken repareren, lenen, huren en tweedehands kopen met nieuw kopen. De cijfers zijn fictief.</p>
-                        <p v-if="slide.metric === 'environment'">
-                            Per type keuze schatten we welk deel van de uitstoot je bespaart.
-                            In deze demo staat 1 kg CO₂e voor {{ carKmPerKg }} km autorijden.
-                        </p>
-                        <p v-else>
-                            We gebruiken de nieuwprijs van het merk of model als we die kennen.
-                            Anders gebruiken we een gemiddelde voor het product.
-                            We trekken het betaalde bedrag ervan af. Zonder bedrag telt de keuze niet mee.
-                        </p>
+                        <template v-if="slide.metric === 'environment'">
+                            <p>We vergelijken repareren, lenen, huren en tweedehands kopen met nieuw kopen. De cijfers zijn fictief.</p>
+                            <p>
+                                Per type keuze schatten we welk deel van de uitstoot je bespaart.
+                                In deze demo staat 1 kg CO₂e voor {{ carKmPerKg }} km autorijden.
+                            </p>
+                        </template>
+                        <template v-else>
+                            <p>
+                                Voor reparaties en tweedehands aankopen vergelijken we wat je betaalde met de
+                                geschatte nieuwprijs. Het totaal laat zien hoeveel je mogelijk bespaarde of
+                                extra betaalde. De nieuwprijzen in deze demo zijn fictief.
+                            </p>
+                            <p>
+                                Bij lenen en huren gebruik je iets tijdelijk. Daarom tellen deze keuzes niet mee
+                                in de besparing en de grafiek. Je ziet wat je betaalde in het overzicht per keuze.
+                            </p>
+                        </template>
                     </template>
                 </InfoPopover>
             </section>
@@ -102,7 +112,7 @@ const emit = defineEmits(['change'])
 const slides = [
     { metric: 'choices', title: 'Jouw keuzes', info: 'Legenda van jouw keuzes' },
     { metric: 'environment', title: 'Milieu-impact', info: 'Hoe schatten we de uitstoot?' },
-    { metric: 'money', title: 'Financiële besparing', info: 'Hoe berekenen we je besparing?' },
+    { metric: 'money', title: 'Financiële impact', info: 'Hoe bepalen we je financiële impact?' },
 ]
 const track = ref(null)
 const current = ref(0)
@@ -311,9 +321,11 @@ function move(delta) {
 
 .result {
     display: grid;
+    max-width: var(--diameter);
     gap: .375rem;
     line-height: 1.35;
     color: var(--neutral-700);
+    text-wrap: balance;
 }
 
 .result strong {
@@ -328,14 +340,14 @@ function move(delta) {
     text-align: left;
 }
 
-.driving {
+.note {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: .75rem;
 }
 
-.driving svg {
+.note svg {
     flex: none;
     width: 2.5rem;
     height: 2.5rem;
@@ -344,13 +356,13 @@ function move(delta) {
     background: var(--neutral-300);
 }
 
-.driving p {
+.note p {
+    display: grid;
+    gap: .25rem;
     color: inherit;
 }
 
-.driving b {
-    display: block;
-    margin-top: .25rem;
+.note b {
     font-size: var(--h2-size);
     font-weight: 500;
     color: var(--neutral-900);

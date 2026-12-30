@@ -4,8 +4,9 @@ import { getProvider, getProviderFlow, providerPath } from '../app/data/provider
 import { findItem, getIcon } from '../app/data/search-items.js'
 import {
     choicesBySession, demoVisits, getFavoriteCards, groupSessionsByDate, pendingSessions, readFavorites, sessionId,
-    toggleSavedProvider,
+    toggleSavedProvider, updateSessionVisits,
 } from '../app/data/session-history.js'
+import { sessionChoiceRoute } from '../app/utils/navigation.js'
 
 test('De vijf demosessies openen verschillende aanbieders in alle vier de richtingen', () => {
     const visits = demoVisits()
@@ -23,6 +24,36 @@ test('De demosessies tonen vijf herkenbare apparaten met verschillende iconen', 
     const icons = demoVisits().map(({ term }) => getIcon(findItem(term)))
     assert.ok(icons.every(Boolean))
     assert.equal(new Set(icons).size, 5)
+})
+
+test('Een sessie toont alleen de laatst bekeken aanbieder, ook na wisselen van richting', () => {
+    const previous = demoVisits()
+    const first = { sessionId: 'a', flow: 'lenen-huren', id: 'peerby', term: 'Boormachine', lendingDuration: '2' }
+    let visits = updateSessionVisits(previous, first)
+    const second = { ...first, id: 'blue-thumb' }
+    visits = updateSessionVisits(visits, second)
+    assert.deepEqual(visits, [second, ...previous])
+
+    const latest = { sessionId: 'a', flow: 'nieuw', id: 'coolblue', term: first.term, visitedAt: '2026-12-30' }
+    assert.deepEqual(updateSessionVisits(visits, latest), [latest, ...previous])
+})
+
+test('Nieuwe sessies voor hetzelfde product bij dezelfde aanbieder hebben elk een eigen kaart en keuze', () => {
+    const first = { sessionId: 'a', flow: 'nieuw', id: 'coolblue', term: 'Boormachine' }
+    const second = { ...first, sessionId: 'b' }
+    const visits = updateSessionVisits([first], second)
+    assert.deepEqual(visits, [second, first])
+    assert.notEqual(sessionChoiceRoute(first).query.sessie, sessionChoiceRoute(second).query.sessie)
+    assert.deepEqual(pendingSessions(visits, [{ session: first }]), [second])
+})
+
+test('Een hervatte demosessie komt bovenaan en houdt de keuze bij een andere aanbieder', () => {
+    const visits = demoVisits()
+    const original = visits.at(-1)
+    const resumed = { ...original, sessionId: sessionId(original), id: 'peerby' }
+    const updated = updateSessionVisits(visits, resumed)
+    assert.deepEqual(updated, [resumed, ...visits.slice(0, -1)])
+    assert.deepEqual(pendingSessions(updated, [{ session: original }]), visits.slice(0, -1))
 })
 
 test('De favorieten tonen de nieuwste bewaarde aanbieder eerst, met dezelfde kaart en link als in het aanbod', () => {

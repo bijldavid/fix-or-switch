@@ -46,6 +46,7 @@ export function useImpactChoices() {
 
         // Bewaar de bekeken optie apart van de uitkomst, ook als het bezoek later uit de demo verdwijnt.
         const source = session && {
+            sessionId: session.sessionId,
             flow: session.flow, id: session.id, term: session.term, visitedAt: session.visitedAt, brand: session.brand,
         }
         const id = crypto.randomUUID?.() ?? String(Date.now())

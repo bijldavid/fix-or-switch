@@ -1,6 +1,6 @@
 <template>
     <ul class="session-list">
-        <li v-for="session in sessions" :key="session.key + session.term"
+        <li v-for="session in sessions" :key="session.sessionId"
             :class="{ 'white-card shadow': $slots.outcome }">
             <SessionCard :item="session.item" :to="session.to" :favorite="favorites.includes(session.key)"
                 :detail="showDate && session.visitedAt ? sessionDateLabel(session) : undefined"

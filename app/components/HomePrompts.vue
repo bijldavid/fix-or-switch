@@ -1,6 +1,6 @@
 <template>
     <section class="prompts">
-        <h1>Waar kunnen we je mee helpen?</h1>
+        <h1 class="visually-hidden">Fix or Switch</h1>
         <section v-for="card in cards" :key="card.situation" class="prompt" :class="card.theme">
             <AppImage :src="card.artwork" alt="" />
             <h2>{{ card.title }}<br>{{ card.secondLine }}</h2>
@@ -40,10 +40,6 @@ const cards = [
     gap: .875rem;
     padding-bottom: 1.25rem;
     border-bottom: 1px solid var(--neutral-400);
-}
-
-h1 {
-    font: 500 var(--h2-size)/1.2 cal-sans-ui, sans-serif;
 }
 
 .prompt {
