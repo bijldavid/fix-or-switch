@@ -87,7 +87,7 @@ Iedere registratie telt precies één keer. Het bedrag, het merk en de datum ver
 
 Eén gebruikte categorie vult de hele ring. Bij meerdere categorieën verdeelt de app de ring naar aantallen, met kleine openingen tussen de segmenten. Het totaal staat in het midden. De kaarten tonen per product de kleur, keuze en eventuele datum.
 
-### Milieu-impact
+### Geschatte klimaatimpact
 
 De app zoekt de fictieve uitstoot van een nieuw exemplaar van het product op. Heeft het product geen eigen waarde, dan gebruikt de app de waarde van de categorie. De uitkomst hierboven bepaalt welk vast percentage daarvan meetelt.
 
@@ -95,7 +95,7 @@ De app zoekt de fictieve uitstoot van een nieuw exemplaar van het product op. He
 
 De app rondt elke uitkomst af op één decimaal in kilogram CO₂-equivalent (CO₂e) en telt deze resultaten op. Voor de vergelijking met autorijden vermenigvuldigt de app het totaal met **5 km per kg CO₂e** en rondt af op hele kilometers. De vergelijking gaat alleen over uitstoot. De gebruiker heeft die kilometers niet aantoonbaar minder gereden.
 
-De kaarten laten het percentage en de basiswaarde zien. De infoknop licht de vergelijking toe. Omdat alle percentages positief zijn, kan dit model geen extra uitstoot door bijvoorbeeld transport, onderdelen of een korte levensduur laten zien.
+Op de Impact-pagina ronden we de schattingen af op hele kilo’s en vanaf 100 km op tientallen kilometers. Onder 1 kg blijft één decimaal zichtbaar. De kaarten laten het percentage en de basiswaarde zien. De infoknop licht de vergelijking toe. Omdat alle percentages positief zijn, kan dit model geen extra uitstoot door bijvoorbeeld transport, onderdelen of een korte levensduur laten zien.
 
 ### Financiële impact
 
@@ -109,9 +109,9 @@ Suggesties helpen bij het typen. Niet elk voorgesteld merk heeft een eigen prijs
 
 **Besparing bij reparatie of tweedehands kopen = geschatte nieuwprijs − ingevuld bedrag.**
 
-De app rekent in hele centen. Een positieve uitkomst verschijnt groen op de kaart, een negatieve rood en nul neutraal. Het bedrag bovenaan is de totale mogelijke besparing ten opzichte van nieuw kopen. Bij een negatief totaal toont de app hoeveel er meer is betaald.
+De app rekent in hele centen. De Impact-pagina toont geschatte verschillen in hele euro’s en markeert verschillen onder één euro met ‘< € 1’. Ingevulde bedragen blijven exact. Een positieve uitkomst verschijnt groen op de kaart, een negatieve rood en nul neutraal. Het bedrag bovenaan is de totale mogelijke besparing ten opzichte van nieuw kopen. Bij een negatief totaal toont de app hoeveel er meer is betaald.
 
-De balken **Betaald** en **Nieuwprijs** vergelijken de totale kosten met de geschatte nieuwprijs. Alleen reparaties en tweedehands aankopen met een ingevuld bedrag tellen mee voor de grafiek en de besparing op Impact en Home.
+De balken **Betaald** en **Nieuw (ca.)** vergelijken de totale kosten met de geschatte nieuwprijs. Alleen reparaties en tweedehands aankopen met een ingevuld bedrag tellen mee voor de grafiek en de besparing op Impact en Home.
 
 #### Geleend of gehuurd
 
@@ -123,13 +123,13 @@ Bij lenen of huren kun je een product tijdelijk gebruiken zonder dat het van jou
 
 Begin met een lege Impact-pagina. Tik voor elke registratie op **Leg een keuze vast**. De drie onderstaande registraties laten zien waarom het aantal keuzes per grafiek kan verschillen.
 
-| Stap | Wat doet de gebruiker? | Milieu-impact van die keuze | Financieel verschil van die keuze |
+| Stap | Wat doet de gebruiker? | Geschatte klimaatimpact van die keuze | Financieel verschil van die keuze |
 | --- | --- | ---: | ---: |
 | 1 | Kies onder **Uit je eerdere sessies** de boormachine bij Toolfix Amsterdam. Laat **Laten repareren** en **Bosch EasyDrill** staan. Vul € 30 in en sla op. | 24 × 70% = 16,8 kg CO₂e | € 109 − € 30 = +€ 79 |
 | 2 | Tik onder **Veelgekozen producten** op **Waterkoker**. Kies **Lenen / huren**, laat merk en bedrag leeg en sla op. | 9 × 90% = 8,1 kg CO₂e | ‘Geleend / gehuurd’ en ‘Geen bedrag ingevuld’ |
 | 3 | Zoek **Laptop** via het zoekveld. Kies **Tweedehands kopen** en vul € 650 in. Open **Extra informatie**, vul **Lenovo IdeaPad** in en sla op. | 220 × 60% = 132 kg CO₂e | € 599 − € 650 = −€ 51 |
 
-De donut toont **3 keuzes** in drie gelijke delen. De milieuschatting is **156,9 kg CO₂e**, vergelijkbaar met **785 km** autorijden volgens de demo. Bij **Financiële impact** zie je het verschil tussen € 708 nieuwprijs en € 680 betaald, dus **€ 28 mogelijk bespaard**.
+De donut toont **3 keuzes** in drie gelijke delen. De slide rondt 156,9 kg CO₂e af op **157 kg CO₂e**, vergelijkbaar met **circa 790 km** autorijden volgens de demo. Bij **Financiële impact** zie je het verschil tussen € 708 nieuwprijs en € 680 betaald, dus **€ 28 mogelijk bespaard**.
 
 Open daarna de waterkoker en vul **€ 0** in. Op de kaart van de waterkoker staat nu **€ 0,00 betaald**. De balken blijven gelijk. De besparing blijft **€ 28**. De donut en de milieuschatting blijven gelijk.
 

@@ -20,7 +20,7 @@
                             <time v-if="choice.date" :datetime="choice.date">{{ formatDate(choice.date) }}</time>
                         </template>
                         <strong v-else-if="metric === 'environment' && environment">
-                            {{ formatCO2(environment.kg) }}
+                            {{ formatEstimatedCO2(environment.kg) }}
                         </strong>
                         <template v-else-if="metric === 'money' && access">
                             <span v-if="access.spentCents === null">Geen bedrag ingevuld</span>
@@ -44,7 +44,7 @@
                         {{ impactById[choice.outcome].recordedLabel }}
                     </span>
                     <span v-else-if="metric === 'money' && money" class="calculation">
-                        Betaald {{ shortPrice(money.spentCents) }} · Nieuw {{ shortPrice(money.newCents) }}
+                        Betaald {{ shortPrice(money.spentCents) }} · Nieuw ca. {{ shortPrice(money.newCents) }}
                     </span>
                     <template v-else>{{ reason }}</template>
                     <template #action>
@@ -62,7 +62,7 @@
 </template>
 
 <script setup>
-import { formatCO2, formatDifference, formatEuros, impactById, shortPrice } from '~/data/impact.js'
+import { formatCO2, formatEstimatedCO2, formatDifference, formatEuros, impactById, shortPrice } from '~/data/impact.js'
 import { findItem } from '~/data/search-items.js'
 import { editChoiceRoute } from '~/utils/navigation.js'
 
@@ -74,7 +74,7 @@ const props = defineProps({
 
 const headings = {
     choices: 'Vastgelegde keuzes',
-    environment: 'Vermeden uitstoot per keuze',
+    environment: 'Geschatte klimaatimpact per keuze',
     money: 'Financieel overzicht per keuze',
 }
 const limit = 5

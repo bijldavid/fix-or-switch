@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { formatDifference, formatEuros, impactOptions, shortPrice, summarizeImpact } from '../app/data/impact.js'
+import { formatEstimatedCO2, formatEstimatedEuros, formatDifference, formatEuros, impactOptions, shortPrice, summarizeImpact } from '../app/data/impact.js'
 import { modelPrice } from '../app/data/product-models.js'
 import { items } from '../app/data/search-items.js'
 
@@ -14,9 +14,17 @@ test('De europrijs toont nul en centen, maar laat een ontbrekend bedrag leeg', (
     assert.equal(shortPrice(null), '')
     assert.match(shortPrice(5000), /^€\s50$/)
     assert.match(shortPrice(1250), /^€\s12,50$/)
-    assert.match(formatDifference(1295), /^\+€\s12,95$/)
-    assert.match(formatDifference(-1295), /^−€\s12,95$/)
-    assert.match(formatDifference(0), /^€\s0,00$/)
+})
+
+test('Geschatte verschillen worden afgerond zonder kleine bedragen als nul te tonen', () => {
+    assert.equal(formatEstimatedCO2(156.9), '157 kg CO₂e')
+    assert.equal(formatEstimatedCO2(0.6), '0,6 kg CO₂e')
+    assert.equal(formatEstimatedEuros(null), '')
+    assert.match(formatEstimatedEuros(45), /^< €\s1$/)
+    assert.match(formatDifference(1295), /^\+€\s13$/)
+    assert.match(formatDifference(-1295), /^−€\s13$/)
+    assert.match(formatDifference(-25), /^< €\s1 nadeel$/)
+    assert.match(formatDifference(0), /^€\s0$/)
 })
 
 test('De legenda telt alle keuzes en de vergelijking met nieuw vereist geen aankoopintentie', () => {

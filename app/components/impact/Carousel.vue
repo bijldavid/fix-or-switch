@@ -10,23 +10,23 @@
                 <div v-else-if="slide.metric === 'environment'" class="estimate">
                     <AppImage src="/images/Milieu-impact.webp" alt="" draggable="false" />
                     <p class="result">
-                        <strong>{{ environment.count ? formatCO2(environment.kg) : 'Nog geen schatting' }}</strong>
-                        <span v-if="environment.count">mogelijk vermeden uitstoot<br>ten opzichte van nieuw kopen</span>
+                        <strong>{{ environment.count ? formatEstimatedCO2(environment.kg) : 'Nog geen schatting' }}</strong>
+                        <span v-if="environment.count">mogelijk minder uitstoot<br>ten opzichte van nieuw kopen</span>
                     </p>
                     <div class="details note">
                         <Icon name="tabler:car" aria-hidden="true" />
                         <p>Vergelijkbaar met de uitstoot van
-                            <b>{{ environment.count ? environment.km.toLocaleString('nl-NL') : '—' }} km autorijden</b>
+                            <b>{{ environment.count ? 'circa ' + drivingKm.toLocaleString('nl-NL') : '—' }} km autorijden</b>
                         </p>
                     </div>
                 </div>
                 <div v-else class="estimate">
                     <AppImage src="/images/financiele-besparing.webp" alt="" draggable="false" />
                     <p class="result">
-                        <strong>{{ money.count ? formatEuros(Math.abs(money.savedCents)) : 'Nog geen schatting' }}</strong>
+                        <strong>{{ money.count ? formatEstimatedEuros(Math.abs(money.savedCents)) : 'Nog geen schatting' }}</strong>
                         <span v-if="money.count">
-                            {{ money.savedCents < 0 ? 'meer betaald' : 'mogelijk bespaard' }}
-                            door reparatie en tweedehands kopen
+                            {{ money.savedCents < 0 ? 'geschatte meerkosten' : 'geschatte besparing' }}<br>
+                            ten opzichte van nieuw kopen
                         </span>
                         <span v-else>voor reparaties en tweedehands aankopen</span>
                     </p>
@@ -37,7 +37,7 @@
                                 <span class="bar" aria-hidden="true">
                                     <span v-if="money.count" :style="{ width: bar.width }"></span>
                                 </span>
-                                <span v-if="money.count">{{ formatEuros(bar.amount) }}</span>
+                                <span v-if="money.count">{{ bar.amount }}</span>
                                 <span v-else>
                                     <span aria-hidden="true">—</span>
                                     <span class="visually-hidden">Geen gegevens</span>
@@ -66,22 +66,12 @@
                     <template v-else>
                         <h3>{{ slide.info }}</h3>
                         <template v-if="slide.metric === 'environment'">
-                            <p>We vergelijken repareren, lenen, huren en tweedehands kopen met nieuw kopen. De cijfers zijn fictief.</p>
-                            <p>
-                                Per type keuze schatten we welk deel van de uitstoot je bespaart.
-                                In deze demo staat 1 kg CO₂e voor {{ carKmPerKg }} km autorijden.
-                            </p>
+                            <p>We vergelijken je keuzes met nieuw kopen. Per soort keuze schatten we met een vast percentage hoeveel uitstoot je mogelijk vermijdt.</p>
+                            <p>Dit prototype gebruikt fictieve uitstootcijfers en rekent met {{ carKmPerKg }} km autorijden per kg CO₂e.</p>
                         </template>
                         <template v-else>
-                            <p>
-                                Voor reparaties en tweedehands aankopen vergelijken we wat je betaalde met de
-                                geschatte nieuwprijs. Het totaal laat zien hoeveel je mogelijk bespaarde of
-                                extra betaalde. De nieuwprijzen in deze demo zijn fictief.
-                            </p>
-                            <p>
-                                Bij lenen en huren gebruik je iets tijdelijk. Daarom tellen deze keuzes niet mee
-                                in de besparing en de grafiek. Je ziet wat je betaalde in het overzicht per keuze.
-                            </p>
+                            <p>We nemen aan dat je anders nieuw zou kopen. Het prototype vergelijkt je uitgaven aan reparaties en tweedehands aankopen met fictieve nieuwprijzen.</p>
+                            <p>Geleende of gehuurde spullen gebruik je tijdelijk. Daarom tellen ze niet mee in het totaal of de grafiek.</p>
                         </template>
                     </template>
                 </InfoPopover>
@@ -103,7 +93,7 @@
 </template>
 
 <script setup>
-import { carKmPerKg, formatCO2, formatEuros, impactOptions } from '~/data/impact.js'
+import { carKmPerKg, formatEstimatedCO2, formatEstimatedEuros, formatEuros, impactOptions } from '~/data/impact.js'
 
 const props = defineProps({
     summary: { type: Object, required: true },
@@ -111,8 +101,8 @@ const props = defineProps({
 const emit = defineEmits(['change'])
 const slides = [
     { metric: 'choices', title: 'Jouw keuzes', info: 'Legenda van jouw keuzes' },
-    { metric: 'environment', title: 'Milieu-impact', info: 'Hoe schatten we de uitstoot?' },
-    { metric: 'money', title: 'Financiële impact', info: 'Hoe bepalen we je financiële impact?' },
+    { metric: 'environment', title: 'Geschatte klimaatimpact', info: 'Hoe schatten we de klimaatimpact?' },
+    { metric: 'money', title: 'Financiële impact', info: 'Hoe schatten we de financiële impact?' },
 ]
 const track = ref(null)
 const current = ref(0)
@@ -121,13 +111,17 @@ watch(current, index => {
     emit('change', slides[index].metric)
 })
 const environment = computed(() => props.summary.environment)
+const drivingKm = computed(() => {
+    const { km } = environment.value
+    return km < 100 ? km : Math.round(km / 10) * 10
+})
 const money = computed(() => props.summary.money)
 const comparison = computed(() => {
     const { spentCents, newCents } = money.value
     const largest = Math.max(spentCents, newCents, 1)
     return [
-        { label: 'Betaald', amount: spentCents, width: `${100 * spentCents / largest}%` },
-        { label: 'Nieuwprijs', amount: newCents, width: `${100 * newCents / largest}%` },
+        { label: 'Betaald', amount: formatEuros(spentCents), width: `${100 * spentCents / largest}%` },
+        { label: 'Nieuw (ca.)', amount: formatEstimatedEuros(newCents), width: `${100 * newCents / largest}%` },
     ]
 })
 

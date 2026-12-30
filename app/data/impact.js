@@ -27,6 +27,10 @@ export function formatCO2(kg) {
     return `${number.format(kg)} kg CO₂e`
 }
 
+export function formatEstimatedCO2(kg) {
+    return formatCO2(kg < 1 ? kg : Math.round(kg))
+}
+
 export function formatEuros(cents) {
     return Number.isSafeInteger(cents) ? euros.format(cents / 100) : ''
 }
@@ -35,9 +39,17 @@ export function shortPrice(cents) {
     return Number.isSafeInteger(cents) && cents % 100 === 0 ? wholeEuros.format(cents / 100) : formatEuros(cents)
 }
 
+export function formatEstimatedEuros(cents) {
+    if (!Number.isSafeInteger(cents)) return ''
+    if (cents > 0 && cents < 100) return '< ' + wholeEuros.format(1)
+    return wholeEuros.format(cents / 100)
+}
+
 export function formatDifference(cents) {
+    const amount = formatEstimatedEuros(Math.abs(cents))
+    if (cents && Math.abs(cents) < 100) return amount + (cents > 0 ? ' voordeel' : ' nadeel')
     const sign = cents > 0 ? '+' : cents < 0 ? '−' : ''
-    return sign + formatEuros(Math.abs(cents))
+    return sign + amount
 }
 
 // Fictieve nieuwprijzen in euro's en uitstoot in kg CO₂e voor de demo.
